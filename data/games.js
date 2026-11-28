@@ -102,6 +102,12 @@ window.B5GAMES = {
       tags:["make","learning"], added:"2026-10-12", art:"/practice/jump-lab-art/box.webp", fill:"bright", motif:"blocks", year:"Whenever you make it"
     },
     {
+      id:"goblin-watch", title:"Goblin Watch", href:"/practice/goblin-watch.html",
+      blurb:"Real Christmas traditions from round the world keep sneaky goblins off the tree. Build a maze of colanders, radishes and parols, flick goblins, then travel to the next country with your towers.",
+      meta:"For Christmas Around the World &middot; quick trip about 15 minutes &middot; daily challenge &middot; saves on this device",
+      tags:["cc","fun"], added:"2026-11-28", art:"/games/art/goblin-watch/box.webp", fill:"teal", motif:"stars", year:"This Christmas"
+    },
+    {
       id:"good-goose", title:"Good Goose", href:"/practice/good-goose.html",
       blurb:"A snowy 3D village and one very sneaky goose. Do 60 secret good deeds, collect 24 hats, join the honk choir, then see if the village can catch you.",
       meta:"For Giving Tuesday &middot; 12 places to open up &middot; saves on this device",

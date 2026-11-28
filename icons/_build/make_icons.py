@@ -289,6 +289,16 @@ ICONS = {
         '<path d="M16 38Q27 30 37 41Q26 47 16 38Z" fill="%s"/>' % C +
         eyes(45, 45, 13, 2.2) +
         '<path d="M22 52v7M32 52v7M19 59h6M29 59h6" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % O),
+    "icons/goblin-watch": (P,
+        '<path d="M6 26L20 32L18 42Z" fill="%s"/>' % T +
+        '<path d="M58 26L44 32L46 42Z" fill="%s"/>' % T +
+        '<ellipse cx="32" cy="40" rx="16" ry="15" fill="%s"/>' % T +
+        '<path d="M15 30Q32 2 49 30Z" fill="%s"/>' % O +
+        '<path d="M22 22h20" stroke="%s" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5"/>' % P +
+        '<rect x="12" y="28" width="40" height="5" rx="2.5" fill="%s"/>' % O +
+        eyes(25, 39, 40, 2.6) +
+        '<path d="M26 48q6 4 12 0" fill="none" stroke="%s" stroke-width="2.5" stroke-linecap="round"/>' % K +
+        '<path d="M31 47l2 4 2-4z" fill="%s"/>' % P),
     "icons/pigeon-post": (P,
         '<path d="M6 30L20 26L20 38Z" fill="%s"/>' % T +
         '<ellipse cx="30" cy="36" rx="17" ry="11" fill="%s"/>' % T +

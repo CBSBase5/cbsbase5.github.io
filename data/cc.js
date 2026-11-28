@@ -494,7 +494,7 @@ window.B5CC = {
         {"i":"book","t":"Share a family tradition","mins":10,"need":[],"steps":["Think of something your family does in winter, big or tiny. It does not have to be Christmas.","Draw it, or tell it.","Hear someone else's."],"easier":"Pass, or share a made up one.","bigger":"Make a class book of traditions."}
       ],
       jobs:["baker","musician","travel","photo2"],
-      game:null,
+      game:{ title:"Goblin Watch", href:"/practice/goblin-watch.html", verb:"Play", blurb:"Real Christmas traditions from round the world keep sneaky goblins off the tree." },
       look:{ bg:"#0b6e4f", bg2:"#08a045", ink:"#ffffff", pop:"#e63946", pop2:"#ffd166", motif:"tree", pattern:"snow", scene:"christmas", effect:"snow", fx:["#ffffff"] }
     },
     {

@@ -7,6 +7,18 @@ function ext(col, n, dark){
 function T(txt, style){ return '<span style="display:inline-block;'+style+'">'+txt+'</span>'; }
 
 var COVERS = {
+  "goblin-watch": {
+    vars:{base:"#0b3d2e",base2:"#06261c",accent:"#e63946",sub:"#ffd166",ribbon:"#e63946",ribbonInk:"#fffdf8",s1:"#e63946",s2:"#20adca",s3:"#ffd166"},
+    chip:"TOWERS", shotStyle:"image-rendering:pixelated",
+    title:T("GOBLIN WATCH","font:900 100px/0.92 Archivo;color:#fffdf8;-webkit-text-stroke:5px #0a2f38;paint-order:stroke fill;"+ext("#e63946",8,"#000")),
+    sub:"SAVE THE TREE",
+    ribbon:"BUILD &middot; FLICK &middot; TRAVEL",
+    burst:["12","COUNTRIES!"],
+    tag:"A CHRISTMAS AROUND THE WORLD GAME",
+    small:"Real Christmas traditions from round the world keep sneaky goblins off the tree.",
+    players:"1<br>PLAYER",
+    spine:T("GOBLIN WATCH","font:900 42px/1 Archivo;color:#fffdf8;"+ext("#e63946",4,"#000"))
+  },
   "the-hush": {
     vars:{base:"#141a33",base2:"#0b0f22",accent:"#ef7724",sub:"#7fe0f8",ribbon:"#ef7724",ribbonInk:"#fffdf8",s1:"#ef7724",s2:"#20adca",s3:"#f3d36b"},
     chip:"CARDS", shotStyle:"image-rendering:pixelated",
