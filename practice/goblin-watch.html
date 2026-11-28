@@ -480,6 +480,9 @@ body.big .card,body.big .tmenu,body.big .dcard,body.big .tpicks{zoom:1.15}
 .gwcard small{font-size:12px;color:#355;text-align:center}
 .gwcard.mine{border-image-source:var(--f-gold)}
 
+@keyframes nudge{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px) rotate(-4deg)}60%{transform:translateY(-4px) rotate(3deg)}}
+.tcard.nudge{animation:nudge .45s ease}
+
 </style>
 </head>
 <body>
@@ -2065,7 +2068,8 @@ function makeEnemy(type) {
     anim: Math.random() * 6, read: 0, slamT: 2 + Math.random() * 2, sumT: 4, healT: 2, face: 1, fs: 1, spawnT: 0 };
   if (e.boss) {
     var base = type === 'cat' && !G.endless && G.stop >= tripLen(G.R) ? 520 : def.hp;
-    e.hp = e.max = base * (1 + 0.07 * G.R.gw) * G.diff.hp;
+    e.hp = e.max = base * (1 + 0.07 * G.R.gw) * G.diff.hp * (G.mazeMul || 1) * (lateTrip() && type === 'cat' ? 1.25 : 1);
+    e.finale = type === 'cat' && lateTrip() && G.stop >= tripLen(G.R);
     G.cat = e; AU.catMode = true; AU.play('cat'); AU.play('sting');
     G.letterbox = SAVE.calm === true ? 0 : 2.2; juice(3, 0, 1.1);
     UI.banner(BOSS_NAMES[type] + '!', type === 'cat' ? 'It wants a new jumper' : type === 'king' ? 'Brings friends' : 'Drops witches');
@@ -2080,6 +2084,7 @@ function seeEnemy(type) {
 function spawnEnemy(type, spawnIdx) {
   seeEnemy(type);
   var s = G.spawns[spawnIdx % G.spawns.length], e = makeEnemy(type);
+  if (!e.boss && type !== 'gold' && Math.random() < eliteChance()) { e.elite = true; e.hp *= 1.8; e.max *= 1.8; e.spd *= 1.1; e.pies *= 1.5; }
   e.x = s[0] + 0.5; e.y = s[1] + 0.5; e.cx = e.tx = s[0]; e.cy = e.ty = s[1];
   if (e.fly) { e.x = -0.6; e.y = 1 + Math.random() * 8; e.wob = Math.random() * 6; }
   else { e.spawnT = e.boss ? 0.8 : 0.5; addFx({ type: 'dirt', x: s[0] + 0.5, y: s[1] + 0.6, life: 0.6 }); }
@@ -2101,6 +2106,15 @@ function damage(e, dmg, o) {
   if (e.dead || e.under) return;
   o = o || {};
   e.hp -= dmg; e.hitT = 0.08; e.hurtT = 0.2;
+  if (e.finale && !e.phase2 && e.hp < e.max * 0.5) {
+    e.phase2 = true; e.hp = e.max * 0.6; e.spd *= 1.35; e.stun = 0; e.slow = 0;
+    G.letterbox = SAVE.calm === true ? 0 : 2.2; juice(4, 0.15, 1.2); AU.play('cat'); AU.play('sting');
+    addFx({ type: 'slam', x: e.x, y: e.y, life: 0.6 }); say('MRRROWWW!', e.x, e.y - 2, 2, '#ff6b5e');
+    UI.banner('The Yule Cat is FURIOUS!', 'Here come its friends');
+    for (var pq = 0; pq < 4; pq++) spawnAt('goblin', e); spawnAt('witch', e); spawnAt('witch', e);
+    G.towers.forEach(function (t) { if (dist(t.cx + 0.5, t.cy + 0.5, e.x, e.y) < 3) { t.stunT = 1.2; t.wob = 0.5; } });
+    return;
+  }
   if (Math.random() < 0.45 || e.boss) addFx({ type: 'hit', x: e.x + (Math.random() - 0.5) * 0.3, y: e.y - 0.5 - Math.random() * 0.3, life: 0.18 });
   if (e.boss) juice(0.8);
   if (o.stun) e.stun = Math.max(e.stun, o.stun * (e.boss ? 0.2 : 1));
@@ -2117,7 +2131,7 @@ function shoo(e, o) {
   }
   if (e.type === 'gold') { for (var gq = 0; gq < 10; gq++) G.pickups.push({ x: e.x, y: e.y, n: 3, t: 0, life: 6, vx: (Math.random() - 0.5) * 5, vy: -3 - Math.random() * 2, z: 0 }); addFx({ type: 'confetti', x: e.x, y: e.y - 0.5, life: 1.2 }); AU.play('gold'); juice(2, 0.12, 0.5); say('Pie shower!', e.x, e.y - 1.4, 1.2, '#f7cd4a'); }
   var gw = G.R.gw;
-  G.pieBank = (G.pieBank || 0) + e.pies * 0.6 * (12 / (12 + gw)) * G.diff.pies * G.pieMul + ((o && o.bonusPie) || 0) + (e.slow > 0 && P('silver') ? 0.6 : 0);
+  G.pieBank = (G.pieBank || 0) + e.pies * 0.6 * (12 / (12 + gw)) * G.diff.pies * G.pieMul * pieTaper() + ((o && o.bonusPie) || 0) + (e.slow > 0 && P('silver') ? 0.6 : 0);
   var n = Math.floor(G.pieBank);
   if (n >= 1) { G.pieBank -= n; G.pickups.push({ x: e.x, y: e.y, n: n, t: 0, life: 4.5, vx: (Math.random() - 0.5) * 1.5, vy: -2.5, z: 0 }); }
   addFx({ type: 'poof', x: e.x, y: e.y, life: 0.45 });
@@ -2171,6 +2185,8 @@ function updateEnemy(e, dt) {
     if (e.boss) { addFx({ type: 'step', x: e.x - 0.5, y: e.y + 0.15, life: 0.4, big: 1 }); addFx({ type: 'step', x: e.x + 0.5, y: e.y + 0.15, life: 0.4, big: 1 }); G.towers.forEach(function (t) { if (dist(t.cx + 0.5, t.cy + 0.5, e.x, e.y) < 2.5) t.wob = 0.35; }); }
     else if (Math.random() < 0.35) addFx({ type: 'step', x: e.x - 0.15 * (e.face || 1), y: e.y + 0.15, life: 0.35 });
   }
+  if (G.fedUp) { e.stun = 0; e.knock = 0; e.slow = 0; }
+  if (e.phase2 && Math.random() < dt * 9) addFx({ type: 'ember', x: e.x + (Math.random() - 0.5), y: e.y - 0.5 - Math.random(), life: 0.6, vx: Math.random() - 0.5 });
   if (e.stun > 0) { e.stun -= dt; return; }
   if (G.disco.t > 0) return;
   /* special behaviours */
@@ -2180,7 +2196,7 @@ function updateEnemy(e, dt) {
   }
   if (e.type === 'healer') {
     e.healT -= dt;
-    if (e.healT <= 0) { e.healT = 2.6; G.enemies.forEach(function (o) { if (!o.dead && o !== e && !o.boss && dist(o.x, o.y, e.x, e.y) < 2.1 && o.hp < o.max) { o.hp = Math.min(o.max, o.hp + o.max * 0.22); addFx({ type: 'heal', x: o.x, y: o.y - 0.8, life: 0.7 }); } }); addFx({ type: 'healring', x: e.x, y: e.y, life: 0.5 }); }
+    if (e.healT <= 0 && !G.fedUp) { e.healT = 2.6; G.enemies.forEach(function (o) { if (!o.dead && o !== e && !o.boss && !o.elite && dist(o.x, o.y, e.x, e.y) < 2.1 && o.hp < o.max) { o.hp = Math.min(o.max, o.hp + o.max * 0.22); addFx({ type: 'heal', x: o.x, y: o.y - 0.8, life: 0.7 }); } }); addFx({ type: 'healring', x: e.x, y: e.y, life: 0.5 }); }
   }
   if (e.type === 'gold' && Math.random() < dt * 14) addFx({ type: 'twinkle', x: e.x + (Math.random() - 0.5) * 0.6, y: e.y - 0.2 - Math.random() * 0.6, life: 0.5 });
   if (e.type === 'grabber' && !e.carry && !e.under) {
@@ -2509,6 +2525,12 @@ function prepNext() {
   } else G.next = null;
   if (UI.renderPreview) UI.renderPreview();
 }
+/* the back half of a full trip pushes back: bigger mazes bring tougher goblins, big pie stashes earn less */
+function lateTrip() { return G && !G.endless && !G.R.daily && tripLen(G.R) === 8 && G.stop >= 4; }
+function mazeExcess() { return lateTrip() ? Math.max(0, G.towers.length - (8 + 4 * G.stop)) : 0; }
+function mazeMul() { return Math.min(2.2, 1 + 0.015 * mazeExcess()); }
+function pieTaper() { return lateTrip() ? 1 / (1 + Math.max(0, G.pies - 150) / 250) : 1; }
+function eliteChance() { return lateTrip() && G.stop >= 6 ? [0.3, 0.4, 0.5][Math.min(2, G.stop - 6)] : 0; }
 function ruleOf() { return G && !G.endless ? G.code : null; }
 function updateRules(dt) {
   if (G.state !== 'wave') return;
@@ -2528,16 +2550,20 @@ function startWave() {
   G.hpMul = (1 - 0.07 * Math.min(G.R.helps || 0, 3)) * (1 + 0.08 * gw + 0.0068 * gw * gw + 0.012 * Math.pow(Math.max(0, gw - 12), 2)) * G.diff.hp * (G.endless ? 1 + 0.004 * gw * gw : 1);
   if (G.endless && spawnCount(G.R) > G.spawns.length) ensureSpawns(spawnCount(G.R));
   var entries = G.next; G.next = null; if (UI.renderPreview) UI.renderPreview();
+  G.mazeMul = mazeMul(); G.hpMul *= G.mazeMul;
+  var extraN = Math.min(12, Math.floor(mazeExcess() / 6));
+  if (extraN > 0) { var pool = enemyPool(G.R), last = entries.length ? entries[entries.length - 1].t : 0; for (var xi = 0; xi < extraN; xi++) entries.push({ type: pick(pool), t: Math.random() * (last + 2), spawn: Math.floor(Math.random() * G.spawns.length) }); entries.sort(function (a, b) { return a.t - b.t; }); }
   G.pieMul = 1;
   if (G.R.gamble) { G.R.gamble = false; G.pieMul = 2; var extra = entries.map(function (e) { return { type: e.type === 'cat' || e.type === 'king' || e.type === 'queen' ? 'goblin' : e.type, t: e.t + 0.45, spawn: e.spawn }; }); entries = entries.concat(extra).sort(function (a, b) { return a.t - b.t; }); }
   if (!G.endless && stage(G.R) >= 2 && Math.random() < 0.28) { entries = entries.concat([{ type: 'gold', t: 2 + Math.random() * 8, spawn: Math.floor(Math.random() * G.spawns.length) }]).sort(function (a, b) { return a.t - b.t; }); }
+  if (eliteChance() > 0 && !SAVE.seenElite) { SAVE.seenElite = true; writeSave(); setTimeout(function () { if (G && G.state === 'wave') UI.banner('Tough goblins!', 'A red ring means extra hits'); }, 1500); }
   G.lastOneDone = false; AU.play('drum'); G.ruleT = 0; G.ruleSnow = false;
-  G.queue = entries; G.baked = 0; G.waveTotal = entries.length; G.waveT = 0; G.state = 'wave'; G.disco.used = false;
+  G.stallT = 0; G.fedUp = false; G.queue = entries; G.baked = 0; G.waveTotal = entries.length; G.waveT = 0; G.state = 'wave'; G.disco.used = false;
   AU.play('wave'); planDogs();
   UI.onWaveChange();
 }
 function waveCleared() {
-  var bonus = Math.round((6 + G.R.gw * 0.35 + 5 * P('bakery')) * G.diff.pies);
+  var bonus = Math.round((6 + G.R.gw * 0.35 + 5 * P('bakery')) * G.diff.pies * pieTaper());
   G.pies += bonus; say('+' + bonus, 10, 4.5, 1.4, '#f7cd4a');
   G.pickups.forEach(function (pk) { if (!pk.done) collectPickup(pk, false); });
   G.tree.happyT = 2.5; AU.play('jingle');
@@ -2634,6 +2660,8 @@ function update(dt) {
   var i;
   if (G.state === 'wave') {
     G.waveT += dt;
+    G.stallT = G.queue.length ? 0 : (G.stallT || 0) + dt;
+    if (G.stallT > 40 && !G.fedUp) { G.fedUp = true; UI.banner('The goblins are fed up!', 'Here they come'); AU.play('sting'); }
     while (G.queue.length && G.queue[0].t <= G.waveT) { var q = G.queue.shift(); spawnEnemy(q.type, q.spawn); }
     if (G.event && !G.event.done && G.waveIdx === G.event.wave && G.waveT >= G.event.at) triggerEvent(G.event);
   }
@@ -2727,7 +2755,7 @@ var CAMF = { z: 1, fx: VW / 2, fy: (TOP + VH) / 2, lastTap: -9 };
 function updateCamera(dt) {
   var tz = 1, tfx = VW / 2, tfy = (TOP + VH) / 2 + 4;
   var follow = G && SAVE.cam !== false && SAVE.calm !== true && !UI.screen;
-  var busy = !G || G.ghost || UI.dragging || UI.popOpen || G.moving || G.aim || (typeof UI.tutBusy === 'function' && UI.tutBusy());
+  var busy = !G || (G.sel && UI.kb) || UI.dragging || UI.popOpen || G.moving || G.aim || (typeof UI.tutBusy === 'function' && UI.tutBusy());
   if (follow && !busy && (G.state === 'wave' || G.state === 'won' || G.state === 'lost')) {
     var lead = null, alive = 0;
     G.enemies.forEach(function (e) { if (e.dead || e.under || e.spawnT > 0.2) return; alive++; if (!lead || (e.boss && !lead.boss) || (!lead.boss && (e.prog || 99) < (lead.prog || 99))) lead = e; });
@@ -2735,8 +2763,8 @@ function updateCamera(dt) {
     if (lead) {
       var lx = lead.x * TILE, ly = TOP + lead.y * TILE - 8;
       var last = alive === 1 && !G.queue.length;
-      tz = lead.boss ? (G.letterbox > 0 ? 1.45 : 1.22) : last ? 1.45 : 1.2;
-      var pull = last || (lead.boss && G.letterbox > 0) ? 0.85 : 0.55;
+      tz = lead.boss ? (G.letterbox > 0 ? 1.8 : 1.45) : last ? 1.85 : 1.5;
+      var pull = last || (lead.boss && G.letterbox > 0) ? 0.95 : 0.75;
       tfx = tfx + (lx - tfx) * pull; tfy = tfy + (ly - tfy) * pull;
     }
   }
@@ -2746,7 +2774,7 @@ function updateCamera(dt) {
   var Zb = CAM.Z, z = CAMF.z, Zd = Zb * z;
   /* keep the focus point where it would be, pulled towards the middle of the play area */
   var midSX = CAM.ox + (VW / 2) * Zb, midSY = CAM.oy + ((TOP + VH) / 2) * Zb;
-  var pullF = (z - 1) / 0.45;
+  var pullF = (z - 1) / 0.5;
   var sx = CAM.ox + CAMF.fx * Zb, sy = CAM.oy + CAMF.fy * Zb;
   sx += (midSX - sx) * Math.min(1, pullF); sy += (midSY - sy) * Math.min(1, pullF);
   var ox = sx - CAMF.fx * Zd, oy = sy - CAMF.fy * Zd;
@@ -3037,6 +3065,7 @@ function drawEnemy(ctx, e) {
     ctx.fillStyle = '#8a5a35'; ctx.fillRect(px(x - 2 + wig), px(y - 1), 2, 1); ctx.fillRect(px(x + 2 + wig), px(y - 2), 1, 1);
     return;
   }
+  if (e.elite && e.spawnT <= 0) { var ep = 0.5 + 0.3 * Math.sin(G.time * 8 + e.id); ctx.fillStyle = 'rgba(230,57,70,' + ep + ')'; ctx.beginPath(); ctx.ellipse(x, y + 3, 7, 2.6, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd166'; ctx.fillRect(px(x - 1), px(y - 22 - (Math.floor(G.time * 4 + e.id) % 2)), 3, 1); ctx.fillRect(px(x), px(y - 23 - (Math.floor(G.time * 4 + e.id) % 2)), 1, 3); }
   var moving = e.stun <= 0 && G.disco.t <= 0 && e.knock <= 0 && e.spawnT <= 0;
   var step = e.anim * e.spd * 7, fN = moving ? Math.floor(step) % 2 : 0;
   var img = enemySprite(e, fN), bob = 0, rot = 0, sx = 1, sy = 1, jx = 0;
@@ -3935,7 +3964,9 @@ var UI = {
       var g = G.ghost; G.ghost = null;
       if (g) { if (placeTower(d.kind, g.cx, g.cy)) G.sel = null; }
     } else {
-      G.sel = G.sel === d.kind ? null : d.kind; AU.play('click');
+      /* a tap only shows what the tower does: towers are placed by dragging, so tapping the floor stays free for flicking */
+      AU.play('click'); var tc = document.querySelector('.tcard[data-kind="' + d.kind + '"]');
+      if (tc) { this.showTip(d.kind, tc); tc.classList.remove('nudge'); void tc.offsetWidth; tc.classList.add('nudge'); }
     }
   },
   canvasDown: function (ev) {
@@ -3959,20 +3990,18 @@ var UI = {
     if ((c.cx === 18 || c.cx === 19) && (c.cy === 4 || c.cy === 5 || c.cy === 3)) { tapTree(); return; }
     var t = null; G.towers.forEach(function (o) { if (o.cx === c.cx && o.cy === c.cy) t = o; });
     if (t) { G.sel = null; this.towerMenu(t); return; }
-    if (G.sel) {
-      if (!p.inside) { G.sel = null; return; }
+    if (G.sel && this.kb) { /* keyboard play only: number key picks, Enter places */
       if (!placeTower(G.sel, c.cx, c.cy)) return;
-      if (G.pies < costOf(G.sel)) G.sel = null;
+      if (G.pies < costOf(G.sel)) { G.sel = null; G.ghost = null; }
       return;
     }
-    if (p.inside && G.grid[c.cy][c.cx] === 0) this.wheel(c.cx, c.cy);
   },
   canvasMove: function (ev) {
     if (!G || this.dragging) return;
     var p = this.canvasPoint(ev), c = this.cellAt(p);
     this.aimAt = { x: p.x, y: p.y };
     if (G.moving) { if (p.inside) { var mv = G.moving; G.grid[mv.cy][mv.cx] = 0; var okm = canPlace(c.cx, c.cy); G.grid[mv.cy][mv.cx] = 1; G.moveTo = { cx: c.cx, cy: c.cy, ok: okm }; } else G.moveTo = null; return; }
-    if (!G.sel) { if (G.ghost && !G.ghost.wheel) G.ghost = null; return; }
+    if (!G.sel || !this.kb) { if (G.ghost && !G.ghost.wheel) G.ghost = null; return; }
     if (p.inside) G.ghost = { kind: G.sel, cx: c.cx, cy: c.cy, ok: canPlace(c.cx, c.cy) && G.pies >= costOf(G.sel) };
   },
   screenOf: function (cx, cy) { return toScreen((cx + 0.5) * TILE, TOP + (cy + 0.5) * TILE); },
@@ -4563,10 +4592,10 @@ function boot() {
     var pk = { z: 0, x: 1, c: 2, v: 3 }[e.key.toLowerCase()];
     if (pk !== undefined && !UI.screen && G.powersOk[pk]) { UI.kb = true; UI.powerPressed(G.powersOk[pk]); return; }
     if (e.key === ' ') { e.preventDefault(); if (G.aim && G.kc) { var ps = UI.screenOf(G.kc.cx, G.kc.cy); UI.canvasDown({ clientX: ps.x, clientY: ps.y, preventDefault: function () {}, button: 0 }); } else UI.goPressed(); }
-    else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (UI.screen === 'pause') UI.resume(); else if (G.moving) UI.endMove(); else if (G.aim) UI.hideAim(); else if (UI.popOpen || G.sel) { UI.closePops(); G.sel = null; } else UI.pause(); }
+    else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (UI.screen === 'pause') UI.resume(); else if (G.moving) UI.endMove(); else if (G.aim) UI.hideAim(); else if (UI.popOpen || G.sel) { UI.closePops(); G.sel = null; G.ghost = null; } else UI.pause(); }
     else if (/^[0-9]$/.test(e.key)) { var k = G.towersOk[e.key === '0' ? 9 : +e.key - 1]; if (k) { G.sel = G.sel === k ? null : k; AU.play('click'); if (!G.kc) G.kc = { cx: 8, cy: 4 }; UI.kb = true; if (G.sel) G.ghost = { kind: G.sel, cx: G.kc.cx, cy: G.kc.cy, ok: canPlace(G.kc.cx, G.kc.cy) && G.pies >= costOf(G.sel) }; else G.ghost = null; } }
   });
-  document.addEventListener('pointerdown', function () { UI.kb = false; if (G) G.kc = null; }, true);
+  document.addEventListener('pointerdown', function () { if (UI.kb && G) { G.sel = null; G.ghost = null; } UI.kb = false; if (G) G.kc = null; }, true);
   $('tutSkip').onclick = function (ev) { ev.stopPropagation(); AU.play('click'); UI.skipTut(); };
   function chip(id, key, apply) { $(id).onclick = function () { AU.play('click'); SAVE[key] = !$(id).classList.contains('sel'); if (key === 'shake' || key === 'cam') SAVE[key] = SAVE[key] ? true : false; $(id).classList.toggle('sel', !!SAVE[key]); writeSave(); if (apply) apply(); }; }
   chip('pzCam', 'cam'); chip('pzCalm', 'calm', applyAccess); chip('pzBig', 'big', applyAccess);
