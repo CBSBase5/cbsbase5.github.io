@@ -168,8 +168,30 @@ button:focus-visible,a:focus-visible,img[tabindex]:focus-visible,summary:focus-v
 .iafb{min-height:1.4em;margin:8px 0 4px;font-size:15px}
 .iaprog{display:flex;gap:6px}.iaprog i{flex:1;height:7px;border-radius:4px;background:var(--line)}.iaprog i.on{background:#ef7724}
 .iascene .pop{animation:ipop .6s}
+.tnote mark{background:#ffe08a;color:inherit;padding:0 2px;border-radius:3px}
+.tnso{margin-top:8px;font-size:13px;font-weight:700}
+.tnchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tnchips i{font-style:normal;font-weight:700;font-size:12px;background:#0a2f38;color:#fff;border-radius:999px;padding:3px 9px;animation:fin .5s both}
+.iascene .tk{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.iascene .tk.sel>:not(.ey){fill:#ef7724}
+.iascene .tk.pick{cursor:pointer}
+.iascene .ring{opacity:0;transition:opacity .5s .3s}
+.iascene.grouped .ring{opacity:1}
+.iascene .ring.look{stroke:#ef7724;stroke-width:3}
+.iascene .mv{transition:transform .8s cubic-bezier(.3,1.2,.5,1)}
+.iascene .spark{opacity:0;transition:opacity .4s}
+.iascene.won .spark{opacity:1}
+.iascene .hop{animation:hop .45s 3}
+@keyframes hop{50%{transform:translateY(-12px)}}
+.iatype{display:flex;gap:8px;align-items:center}
+.iatype input{flex:1;min-width:0;font:inherit;font-size:22px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--wash);color:inherit}
+.iatype span{font-size:20px;font-weight:700}
+.iabtn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:14px;padding:12px 18px;background:var(--teal);color:#fff;cursor:pointer}
+.iamove{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.iamove b{font-size:16px}
+
 @keyframes ipop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1)}}
-@media(prefers-reduced-motion:reduce){.iascene .pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.iascene .pop,.iascene .hop,.tnchips i{animation:none}.iascene .tk,.iascene .mv{transition:none}}
 
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px}
 summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:17px;list-style:none}
@@ -573,7 +595,7 @@ dialog .x{position:absolute;top:8px;right:8px;background:#fffdf8;color:#0a2f38}
 <div class="stat"><b>4 hours</b><p>a week saved, on average, by teachers who said shared resources cut their workload.<sup><a href="#refs">3</a></sup></p></div>
 </div>
 <h3 class="sub">The same maths, two ways</h3>
-<p>Fractions of amounts. On the left, a typical free worksheet from a site like Maths Salamanders. On the right, the same target, made in house from what the teacher knows about the learner.</p>
+<p>Fractions of amounts. On the left, a typical free worksheet from a site like Maths Salamanders. On the right, the same target, made in house from the teacher's notes. Try all three learners.</p>
 <div class="cmp">
 <article class="cmpcol">
 <div class="cmphead"><span class="cmptag gen">Generic online worksheet</span></div>
@@ -597,20 +619,21 @@ dialog .x{position:absolute;top:8px;right:8px;background:#fffdf8;color:#0a2f38}
 <div class="tnote">
 <div class="tnhead"><b>From the teacher</b><span class="cmpwho" id="cmpWho" role="tablist"></span></div>
 <p id="cmpNote"></p>
+<div class="tnso"><span>So the activity has:</span><span class="tnchips" id="cmpSo"></span></div>
 </div>
 <div class="iact" id="iact">
-<div class="iabar"><span id="iaLevel"></span><button type="button" id="iaRead" aria-label="Read it to me">Read it to me</button></div>
-<svg class="iascene" id="iaScene" viewBox="0 0 320 110" aria-hidden="true"></svg>
+<div class="iabar"><span id="iaLevel"></span><button type="button" id="iaRead">Read it to me</button></div>
+<svg class="iascene" id="iaScene" viewBox="0 0 320 120" aria-hidden="true"></svg>
 <p class="iaq" id="iaQ"></p>
-<div class="iaopts" id="iaOpts"></div>
+<div id="iaAns"></div>
 <p class="iafb" id="iaFb" aria-live="polite"></p>
 <div class="iaprog" id="iaProg"></div>
 </div>
 <ul class="cmpx ok">
 <li>Built from the teacher's notes</li>
-<li>Their world, their level</li>
+<li>Their world, their level, their way to answer</li>
 <li>One question at a time, read aloud if wanted</li>
-<li>Help straight away, then a kind nudge</li>
+<li>Help that shows, rather than tells</li>
 <li>Logged as evidence for the staff room</li>
 </ul>
 </article>
@@ -902,43 +925,85 @@ document.querySelectorAll('sup a[href="#refs"]').forEach(a=>a.addEventListener('
 
 /* worksheet comparison */
 {
-const $=q=>document.querySelector(q);
+const $=q=>document.querySelector(q),NS='http://www.w3.org/2000/svg';
 const P={
- A:{note:'Learner A loves football. Long text is hard, so keep reading light. Target: fractions of amounts. Likes to see progress.',level:'Level: warm up',win:'Goal!',
-  qs:[{t:'The squad has 20 players. A quarter of them are subs. How many subs?',f:[1,4],n:20,a:5,o:[4,5,10],hint:'Share the 20 players into 4 equal groups. How many in one group?'},
-      {t:'Half of the 12 shots were on target. How many on target?',f:[1,2],n:12,a:6,o:[6,2,10],hint:'Split 12 into 2 equal groups.'},
-      {t:'There are 8 cones. Three quarters are orange. How many are orange?',f:[3,4],n:8,a:6,o:[2,6,4],hint:'Find one quarter of 8 first, then take three of them.'}]},
- B:{note:'Learner B is into baking and cooking shows. Confident reader who enjoys a challenge. Target: fractions of amounts.',level:'Level: show stopper',win:'Perfect bake!',
-  qs:[{t:'A recipe needs 300g of flour. You are making two thirds of the recipe. How much flour?',f:[2,3],n:300,a:200,o:[100,200,150],hint:'Find one third of 300, then double it.'},
-      {t:'You have 250g of sugar and use three fifths. How much do you use?',f:[3,5],n:250,a:150,o:[150,50,125],hint:'One fifth of 250 is 50. Now take three fifths.'},
-      {t:'The butter block is 40g. The icing needs three eighths. How much butter?',f:[3,8],n:40,a:15,o:[5,15,24],hint:'One eighth of 40 is 5.'}]}};
-let who='A',qi=0,tries=0;
+ A:{note:'Loves <mark>football</mark>. <mark>Long text is hard</mark>, so keep reading light. Target: fractions of amounts. <mark>Likes to see progress</mark>.',
+  so:['Football world','Short questions','Tap to answer','Progress bar'],level:'Level: warm up',th:'pitch',mode:'tap',unit:'',prog:true,win:['Goal!','Back of the net!','Top corner!'],
+  qs:[{t:'20 players. A quarter are subs. How many subs?',f:[1,4],n:20,a:5,o:[4,5,10]},
+      {t:'12 shots. Half were on target. How many on target?',f:[1,2],n:12,a:6,o:[6,2,10]},
+      {t:'8 cones. Three quarters are orange. How many orange?',f:[3,4],n:8,a:6,o:[2,6,4]}]},
+ B:{note:'Into <mark>baking</mark> and cooking shows. <mark>Confident reader</mark> who <mark>enjoys a challenge</mark>. Target: fractions of amounts.',
+  so:['Baking world','Bigger numbers','Type the answer','Show stopper level'],level:'Level: show stopper',th:'bake',mode:'type',unit:'g',prog:true,win:['Perfect bake!','Star baker!','Show stopper!'],
+  qs:[{t:'The recipe needs 300g of flour, but you are making two thirds of it. How much flour do you need?',f:[2,3],n:300,a:200},
+      {t:'You have 250g of sugar and the icing uses three fifths of it. How much sugar goes in?',f:[3,5],n:250,a:150},
+      {t:'The butter block is 40g. The filling needs three eighths of it. How much butter?',f:[3,8],n:40,a:15}]},
+ C:{note:'Loves animals, <mark>especially my dog Bonnie</mark>. <mark>Worries about being wrong</mark>, so keep it gentle with no scores. <mark>Learns best hands on</mark>. Target: fractions of amounts.',
+  so:['Bonnie and her treats','Move the treats to answer','Gentle wording, no scores'],level:'Take your time',th:'dog',mode:'move',unit:'',prog:false,win:['Bonnie is very happy!','Tail wags all round!','Best treat giver!'],
+  qs:[{t:'Bonnie has 12 treats. She can have a third of them today. Tap the treats to give her a third.',f:[1,3],n:12,a:4},
+      {t:'Bonnie found 10 treats. She can have half. Give Bonnie half.',f:[1,2],n:10,a:5},
+      {t:'There are 9 treats left. Bonnie can have two thirds. Give her two thirds.',f:[2,3],n:9,a:6}]}};
+const NUM={2:'2',3:'3',4:'4',5:'5',8:'8'};
+let who='A',qi=0,help=0,hints=0,reads=0,busy=false,T=null;
 $('#cmpWho').innerHTML=Object.keys(P).map(k=>'<button type="button" role="tab" data-k="'+k+'">Learner '+k+'</button>').join('');
-function scene(k,q,done){
- let g='';
- if(k==='A'){g='<rect width="320" height="110" fill="#2f8f4e"/>'+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+i*40+'" width="20" height="110" fill="#2a8346"/>').join('')+'<line x1="160" y1="0" x2="160" y2="110" stroke="#fff" stroke-width="2" opacity=".6"/>';}
- else{g='<rect width="320" height="110" fill="#fbe6d4"/><rect y="78" width="320" height="32" fill="#e8c9a8"/><circle cx="290" cy="22" r="10" fill="#f3c969"/>';}
- let n=q.n;if(n>24){for(let m=5;m>=1;m--){const t=q.f[1]*m;if(t<=24&&q.n%t===0){n=t;break;}}}const per=n/q.f[1],cols=Math.min(n,12),rows=Math.ceil(n/cols);
- const big=q.n>24;
- for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols),x=24+c*(272/Math.max(1,cols-1)),y=rows>1?30+r*(46/(rows-1)):55;
-  const grp=Math.floor(i/per),hl=done&&grp<q.f[0];
-  if(k==='A')g+='<g'+(hl?' class="pop"':'')+'><circle cx="'+x+'" cy="'+y+'" r="8" fill="'+(hl?'#f3c969':'#fff')+'" stroke="#0a2f38" stroke-width="1.5"/></g>';
-  else g+='<g'+(hl?' class="pop"':'')+'><rect x="'+(x-8)+'" y="'+(y-7)+'" width="16" height="14" rx="4" fill="'+(hl?'#ef7724':'#fff')+'" stroke="#7a4a20" stroke-width="1.5"/></g>';}
- if(big)g+='<text x="160" y="104" text-anchor="middle" font-size="11" fill="#0a2f38">Each piece is '+(q.n/n)+'g</text>';
- $('#iaScene').innerHTML=g;}
-function draw(){const p=P[who],q=p.qs[qi];
+function pieces(q){if(q.n<=24)return{n:q.n,size:1};for(let m=5;m>=1;m--){const t=q.f[1]*m;if(t<=24&&q.n%t===0)return{n:t,size:q.n/t};}return{n:q.f[1],size:q.n/q.f[1]};}
+const X0=16,W=238,Y0=12,H=96;
+function layouts(n,d){
+ const cols=Math.min(n,n<=12?6:(n<=16?8:10)),rows=Math.ceil(n/cols),dx=W/cols,dy=H/rows,u=[];
+ for(let i=0;i<n;i++)u.push([X0+dx*(i%cols+.5),Y0+dy*(Math.floor(i/cols)+.5)]);
+ const per=n/d,gc=d<=4?d:Math.ceil(d/2),gr=Math.ceil(d/gc),gw=W/gc,gh=H/gr,ic=Math.ceil(Math.sqrt(per)),ir=Math.ceil(per/ic),sp=Math.min((gw-12)/ic,(gh-12)/ir,22),g=[],rings=[];
+ for(let k=0;k<d;k++){const cx=X0+gw*(k%gc+.5),cy=Y0+gh*(Math.floor(k/gc)+.5);
+  rings.push([cx-ic*sp/2-4,cy-ir*sp/2-4,ic*sp+8,ir*sp+8]);
+  for(let j=0;j<per;j++)g.push([cx+sp*(j%ic-(ic-1)/2),cy+sp*(Math.floor(j/ic)-(ir-1)/2)]);}
+ const r=Math.max(4,Math.min(8,dx/2-1.5,dy/2-1.5,sp/2-1.5));
+ return{u,g,rings,r};}
+function token(th,r){
+ if(th==='pitch')return'<circle r="'+r+'" fill="#fff" stroke="#0a2f38" stroke-width="1.5"/><circle cx="'+(-r*.3)+'" cy="'+(-r*.15)+'" r="'+(r*.13)+'" fill="#0a2f38" class="ey"/><circle cx="'+(r*.3)+'" cy="'+(-r*.15)+'" r="'+(r*.13)+'" fill="#0a2f38" class="ey"/>';
+ if(th==='bake')return'<rect x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" rx="'+r*.45+'" fill="#fff" stroke="#7a4a20" stroke-width="1.5"/>';
+ return'<path d="M'+(-r)+' '+(-r*.35)+'h'+2*r+'v'+r*.7+'h'+(-2*r)+'z" fill="#f6e7cf" stroke="#8a5a3b" stroke-width="1.2"/><circle cx="'+(-r)+'" cy="'+(-r*.35)+'" r="'+r*.4+'" fill="#f6e7cf" stroke="#8a5a3b" stroke-width="1.2"/><circle cx="'+(-r)+'" cy="'+(r*.35)+'" r="'+r*.4+'" fill="#f6e7cf" stroke="#8a5a3b" stroke-width="1.2"/><circle cx="'+r+'" cy="'+(-r*.35)+'" r="'+r*.4+'" fill="#f6e7cf" stroke="#8a5a3b" stroke-width="1.2"/><circle cx="'+r+'" cy="'+(r*.35)+'" r="'+r*.4+'" fill="#f6e7cf" stroke="#8a5a3b" stroke-width="1.2"/>';}
+function bg(th){
+ if(th==='pitch')return'<rect width="320" height="120" rx="12" fill="#2f8f4e"/>'+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+i*40+'" width="20" height="120" fill="#2a8346"/>').join('')+'<g stroke="#fff" stroke-width="2" fill="none" opacity=".9"><path d="M312 36h-30v48h30"/><path d="M286 36v48M292 36v48M298 36v48M304 36v48M282 46h30M282 56h30M282 66h30M282 76h30" stroke-width=".8"/></g><g class="mv" id="ball"><circle cx="268" cy="104" r="7" fill="#fff" stroke="#0a2f38" stroke-width="1.5"/><path d="M265 101l3-2 3 2-1 3.5h-4z" fill="#0a2f38"/></g><g class="spark"><text x="297" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#f3c969">GOAL</text></g>';
+ if(th==='bake')return'<rect width="320" height="120" rx="12" fill="#fbe6d4"/><rect y="92" width="320" height="28" fill="#e8c9a8"/><g><path d="M268 70h46a23 20 0 0 1-46 0z" fill="#20adca" stroke="#0a2f38" stroke-width="1.5"/><rect x="266" y="66" width="50" height="6" rx="3" fill="#1a8fa9" stroke="#0a2f38" stroke-width="1.5"/></g><g class="spark" fill="#f3c969"><path d="M280 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M302 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>';
+ return'<rect width="320" height="120" rx="12" fill="#e7f1e9"/><rect y="96" width="320" height="24" fill="#bcd9b0"/><ellipse cx="288" cy="104" rx="20" ry="6" fill="#d9661a" stroke="#0a2f38" stroke-width="1.5"/><g id="bonnie"><g fill="#8a5a3b"><circle cx="292" cy="80" r="11"/><circle cx="282" cy="82" r="8"/><circle cx="302" cy="83" r="7"/><circle cx="286" cy="92" r="4"/><circle cx="299" cy="92" r="4"/><circle cx="276" cy="62" r="11"/><circle cx="276" cy="50" r="7"/><circle cx="266" cy="64" r="6"/><circle cx="286" cy="64" r="6"/><circle cx="307" cy="74" r="4"/></g><circle cx="272" cy="61" r="1.8" fill="#0a2f38"/><circle cx="280" cy="61" r="1.8" fill="#0a2f38"/><ellipse cx="276" cy="67" rx="2.6" ry="2" fill="#0a2f38"/></g><g class="spark" fill="#d9661a"><path d="M300 40c-3-5-10-1-6 4l6 6 6-6c4-5-3-9-6-4z"/><path d="M314 54c-2-3-6-1-4 2l4 4 4-4c2-3-2-5-4-2z"/></g>';}
+function draw(){
+ const p=P[who],q=p.qs[qi],pc=pieces(q),L=layouts(pc.n,q.f[1]);busy=false;help=0;clearTimeout(T);
  document.querySelectorAll('#cmpWho button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===who));
- $('#cmpNote').textContent=p.note;$('#iaLevel').textContent=p.level;$('#iaQ').textContent=q.t;tries=0;
- $('#iaOpts').innerHTML=q.o.map(o=>'<button type="button" data-v="'+o+'">'+o+(who==='B'?'g':'')+'</button>').join('');
- $('#iaFb').textContent='';scene(who,q,false);
- $('#iaProg').innerHTML=p.qs.map((_,i)=>'<i class="'+(i<qi?'on':'')+'"></i>').join('');}
-$('#cmpWho').addEventListener('click',e=>{const b=e.target.closest('button');if(b){who=b.dataset.k;qi=0;draw();}});
-$('#iaOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=P[who],q=p.qs[qi];
- if(+b.dataset.v===q.a){b.classList.add('right');document.querySelectorAll('#iaOpts button').forEach(x=>x.disabled=true);scene(who,q,true);
-  $('#iaFb').textContent=p.win+(tries?' You got there.':'');
-  setTimeout(()=>{qi++;if(qi<p.qs.length)draw();else{$('#iaProg').innerHTML=p.qs.map(()=>'<i class="on"></i>').join('');$('#iaQ').textContent='All three done.';$('#iaOpts').innerHTML='<button type="button" id="iaAgain">Again</button>';$('#iaFb').textContent='Evidence note saved: fractions of amounts, 3 of 3. Sent to the staff room.';$('#iaAgain').onclick=()=>{qi=0;draw();};}},1300);}
- else{tries++;b.classList.add('nudge');b.disabled=true;$('#iaFb').textContent='Nearly. '+q.hint;}});
-$('#iaRead').addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance($('#iaQ').textContent);u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
+ $('#cmpNote').innerHTML=p.note;$('#cmpSo').innerHTML=p.so.map((x,i)=>'<i style="animation-delay:'+i*.08+'s">'+x+'</i>').join('');
+ $('#iaLevel').textContent=p.level;$('#iaQ').textContent=q.t;$('#iaFb').textContent='';
+ const sc=$('#iaScene');sc.classList.remove('grouped','won');
+ let h=bg(p.th)+L.rings.map((r,i)=>'<rect class="ring" data-i="'+i+'" x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="8" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>').join('');
+ h+=L.u.map((xy,i)=>'<g class="tk'+(p.mode==='move'?' pick':'')+'" data-i="'+i+'" style="transform:translate('+xy[0]+'px,'+xy[1]+'px)">'+token(p.th,L.r)+'</g>').join('');
+ if(pc.size>1)h+='<text x="135" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#0a2f38">Each piece is '+pc.size+p.unit+'</text>';
+ sc.innerHTML=h;sc._L=L;sc._pc=pc;
+ const A=$('#iaAns');
+ if(p.mode==='tap')A.innerHTML='<div class="iaopts">'+q.o.map(o=>'<button type="button" data-v="'+o+'">'+o+'</button>').join('')+'</div>';
+ else if(p.mode==='type'){A.innerHTML='<form class="iatype" id="iaForm"><input id="iaIn" inputmode="numeric" autocomplete="off" aria-label="Your answer"><span>g</span><button class="iabtn" type="submit">Check</button></form>';}
+ else A.innerHTML='<div class="iamove"><b id="iaPicked">Picked: 0</b><button type="button" class="iabtn" id="iaGive">Give to Bonnie</button></div>';
+ $('#iaProg').innerHTML=p.prog?p.qs.map((_,i)=>'<i class="'+(i<qi?'on':'')+'"></i>').join(''):'';
+ $('#iaProg').style.display=p.prog?'flex':'none';}
+function group(){const sc=$('#iaScene'),L=sc._L;sc.classList.add('grouped');sc.querySelectorAll('.tk').forEach((t,i)=>t.style.transform='translate('+L.g[i][0]+'px,'+L.g[i][1]+'px)');}
+function nudge(){const p=P[who],q=p.qs[qi],d=q.f[1],k=q.f[0],gentle=p.mode==='move';help=Math.min(2,help+1);hints++;
+ if(help===1){group();$('#iaFb').textContent=(gentle?'Let\'s look together. ':'Nearly. ')+'Here they are in '+d+' equal groups.';}
+ else{document.querySelectorAll('#iaScene .ring').forEach(r=>r.classList.toggle('look',+r.dataset.i<k));
+  const pc=$('#iaScene')._pc;$('#iaFb').textContent=(gentle?'Bonnie can have ':'Count ')+(k===1?'one group':k+' groups')+(gentle?'. How many treats is that?':'.')+(pc.size>1?' Each piece is '+pc.size+p.unit+'.':'');}}
+function win(){const p=P[who],q=p.qs[qi],sc=$('#iaScene'),L=sc._L;busy=true;group();
+ sc.querySelectorAll('.tk').forEach(t=>{const i=+t.dataset.i;t.classList.toggle('sel',i<L.g.length*q.f[0]/q.f[1]);});
+ sc.querySelectorAll('.ring').forEach(r=>r.classList.toggle('look',+r.dataset.i<q.f[0]));
+ setTimeout(()=>{sc.classList.add('won');
+  if(p.th==='pitch'){const b=$('#ball');if(b)b.style.transform='translate(32px,-48px)';}
+  if(p.th==='dog'){sc.querySelectorAll('.tk.sel').forEach((t,j)=>t.style.transform='translate('+(280+(j%3)*6)+'px,'+(100-Math.floor(j/3)*4)+'px) scale(.6)');const bo=$('#bonnie');if(bo)bo.classList.add('hop');}
+  $('#iaFb').textContent=p.win[qi%p.win.length];},500);
+ T=setTimeout(()=>{qi++;if(qi<p.qs.length)draw();else done();},2300);}
+function done(){const p=P[who];$('#iaQ').textContent=p.mode==='move'?'All done. Bonnie says thank you.':'All three done.';
+ $('#iaAns').innerHTML='<button type="button" class="iabtn" id="iaAgain">Again</button>';$('#iaAgain').onclick=()=>{qi=0;hints=0;reads=0;draw();};
+ if(p.prog)$('#iaProg').innerHTML=p.qs.map(()=>'<i class="on"></i>').join('');
+ $('#iaFb').textContent='Evidence note saved: fractions of amounts, 3 of 3'+(hints?', '+hints+(hints===1?' hint':' hints'):', no hints')+(reads?', read aloud used':'')+'. Sent to the staff room.';}
+function check(v){if(busy)return;const q=P[who].qs[qi];if(v===q.a)win();else nudge();}
+$('#cmpWho').addEventListener('click',e=>{const b=e.target.closest('button');if(b){who=b.dataset.k;qi=0;hints=0;reads=0;draw();}});
+$('#iaAns').addEventListener('click',e=>{const b=e.target.closest('.iaopts button');if(b&&!b.disabled){if(+b.dataset.v!==P[who].qs[qi].a){b.disabled=true;b.classList.add('nudge');}else b.classList.add('right');check(+b.dataset.v);}
+ if(e.target.closest('#iaGive'))check(document.querySelectorAll('#iaScene .tk.sel').length);});
+$('#iaAns').addEventListener('submit',e=>{e.preventDefault();const v=parseInt($('#iaIn').value,10);if(!isNaN(v))check(v);});
+$('#iaScene').addEventListener('click',e=>{const t=e.target.closest('.tk.pick');if(!t||busy)return;t.classList.toggle('sel');const k=document.querySelectorAll('#iaScene .tk.sel').length;const el=$('#iaPicked');if(el)el.textContent='Picked: '+k;});
+$('#iaRead').addEventListener('click',()=>{reads++;try{const u=new SpeechSynthesisUtterance($('#iaQ').textContent);u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
 draw();
 }
 
