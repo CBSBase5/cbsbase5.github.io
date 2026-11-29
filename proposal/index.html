@@ -285,9 +285,25 @@ footer{font-size:14px;color:var(--soft);text-align:center;padding:30px 16px 48px
 .mpanel canvas{width:100%;height:160px;background:#fffdf8;border-radius:10px;touch-action:none;cursor:crosshair}
 .mpanel textarea{width:100%;min-height:140px;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .mpanel svg{width:96px;height:96px}
-.chipsort{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.chipsort button{min-height:40px;border-radius:999px}
-.chipsort button.on{background:#f3c969;border-color:#d9a43a;color:#0a2f38}
+.pack{position:relative;width:100%;height:270px;border-radius:12px;background:radial-gradient(circle at 50% 120%,#20adca33,transparent 60%),#0d1b3a;overflow:hidden;color:#fffdf8}
+.ptitle{position:absolute;left:0;right:0;top:6px;font-weight:700;font-size:14px;text-align:center}
+.item{position:absolute;width:66px;min-height:0;padding:4px 2px;border:0!important;background:transparent!important;color:#fffdf8!important;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;transition:transform .45s ease-in,opacity .45s}
+.item svg{width:40px;height:40px;background:#fffdf8;border-radius:12px;padding:3px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.item span{font-size:11px;font-weight:700;margin-top:2px}
+.item.gone{opacity:0;pointer-events:none}
+.f0{animation:fl0 3.2s ease-in-out infinite alternate}.f1{animation:fl1 2.7s ease-in-out infinite alternate}.f2{animation:fl2 3.6s ease-in-out infinite alternate}
+@keyframes fl0{to{transform:translate(8px,8px) rotate(6deg)}}@keyframes fl1{to{transform:translate(-8px,8px) rotate(-8deg)}}@keyframes fl2{to{transform:translate(8px,-6px) rotate(5deg)}}
+.bag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:84px;text-align:center}
+.bag svg{width:84px;height:72px;display:block}.bag b{font-family:Archivo,sans-serif;font-size:13px}
+.bag.bump{animation:bump .35s}
+@keyframes bump{40%{transform:translateX(-50%) scale(1.15,.9)}100%{transform:translateX(-50%)}}
+.done .zip{animation:draw .5s forwards}
+.done .bag{animation:whoosh 1.1s .5s ease-in forwards}
+@keyframes whoosh{60%{transform:translateX(-50%) translateY(-60px) scale(.8)}100%{transform:translateX(-50%) translateY(-120px) scale(0) rotate(360deg);opacity:0}}
+.portal2{position:absolute;left:50%;top:22%;width:90px;height:90px;margin-left:-45px;border-radius:50%;border:6px dashed #20adca;opacity:0;transform:scale(.2)}
+.done .portal2{animation:portal 1.6s .4s forwards}
+@keyframes portal{40%{opacity:1;transform:scale(1) rotate(180deg)}100%{opacity:0;transform:scale(1.4) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.f0,.f1,.f2,.done .bag,.done .portal2,.bag.bump{animation:none}.item{transition:none}}
 .nudge{font-size:14px;margin:4px 0 0;color:#4d666e}
 .expl{border-radius:12px;background:#eef6f7;padding:10px 12px}
 .expl .fb{margin:0 0 2px}.why{margin:0 0 8px;font-size:15px}
@@ -303,6 +319,8 @@ footer{font-size:14px;color:var(--soft);text-align:center;padding:30px 16px 48px
 .built.one .tile{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
 .built.one .tile .pic img{aspect-ratio:16/10}
 @media(max-width:760px){.built.one .tile{grid-template-columns:1fr}}
+.playit{display:table;margin-top:8px;font-size:14px;font-weight:700;background:var(--teal);color:#fff;text-decoration:none;padding:6px 14px;border-radius:999px}
+.playit:hover{filter:brightness(1.1)}
 /* lightbox */
 dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1500px);width:100%}
 dialog::backdrop{background:rgba(6,20,24,.86)}
@@ -588,14 +606,14 @@ body.present .pbar{display:flex}
 {
 const $=s=>document.querySelector(s);
 const src=f=>'img/'+f+'.jpg';
-const fig=x=>'<figure><img src="'+src(x[0])+'" alt="'+x[1]+'" loading="lazy" tabindex="0"><figcaption><b>'+x[1]+'</b>'+x[2]+'</figcaption></figure>';
+const fig=x=>'<figure><img src="'+src(x[0])+'" alt="'+x[1]+'" loading="lazy" tabindex="0"><figcaption><b>'+x[1]+'</b>'+x[2]+(x[3]?'<a class="playit" href="'+x[3]+'">Play it</a>':'')+'</figcaption></figure>';
 const T=[
  {n:'Individualised',p:'One activity, written once, shown in each learner\'s own world.',s:[
   ['act_egw','GCSE study','The commas activity for a learner on GCSEs.'],['act_lc','Night shift','The same activity with very little reading.'],['act_hk','Fishing and tactics','The same again, in another world.'],['act_jt','Football','Learners choose their level and question theme.'],['act_lw','Theatre','Content is written once, then rebuilt for every HQ.'],['act_hk_play','Inside a chunk','Short chunks with a progress path.']]},
  {n:'Interactive',p:'Learners build, sort, decide and make.',s:[
   ['computer','Build a computer','Fit the parts, plug in, then boot it.'],['bridgemart','Bridge Mart','Shop for a week to a budget.'],['storm','Storm Lab','Build a hurricane and track it.'],['idealab','Idea Lab','Picture dials to find a project idea.'],['lesson_hot','Board lessons','Whole group hot takes and votes.'],['jumplab','Jump Lab','Make a game; blocks become real code.']]},
  {n:'Gamified',p:'Games where the learning is how you win.',s:[
-  ['cue','Cue the Sequence','A sequences question before each pool shot.'],['chiprun','Chip Run','Times tables as a maze chase.'],['tantrum','Timeline Tantrum','A history battle across eight eras.'],['hush','The Hush','A whole school Anti Bullying Week card game.'],['boxman','Box-man: Unboxed!','A learner\'s own film turned into a game.'],['studio5','Studio 5','A music studio that runs on school Chromebooks.']]},
+  ['cue','Cue the Sequence','A sequences question before each pool shot.','https://cbsbase5.github.io/practice/cue-the-sequence.html'],['chiprun','Chip Run','Times tables as a maze chase.','https://cbsbase5.github.io/practice/chip-run.html'],['tantrum','Timeline Tantrum','A history battle across eight eras.','https://cbsbase5.github.io/games/timeline-tantrum/'],['hush','The Hush','A whole school Anti Bullying Week card game.','https://cbsbase5.github.io/practice/the-hush.html'],['boxman','Box-man: Unboxed!','A learner\'s own film turned into a game.','https://cbsbase5.github.io/games/boxman/'],['studio5','Studio 5','A music studio that runs on school Chromebooks.','https://cbsbase5.github.io/studio5/']]},
  {n:'Qualifications',p:'Real past papers rebuilt as interactive, scaffolded practice.',steps:true,s:[
   ['edexcel','Edexcel GCSE English','Looks like the real paper, with a timer and hand in.'],['icb','City and Guilds Level 1','Source documents beside the questions.'],['aqa_r','AQA Level 2 reading','What each question type is really asking.'],['ncfe','NCFE Level 2 maths','Method marks explained first.'],['ml1','Pearson Level 1 maths','The paper\'s shape, made clear.'],['aqa_w','AQA Level 2 writing','Mark bands in plain language.'],['papers_s','Topic map','Each exam question linked to practice.'],['baselines','Baselines','Entry level papers as starting points.']]},
  {n:'For teachers',p:'Ready to use, and evidence that arrives by itself.',s:[
@@ -764,8 +782,27 @@ function show(){
  else if(mode==='type')mp.innerHTML='<textarea aria-label="Type your answer" placeholder="Type as much or as little as you like"></textarea>';
  else if(mode==='speak')mp.innerHTML=icon.speak+'<div>Record an answer or use voice typing. In the real activity it is saved and sent to the teacher.</div>';
  else if(mode==='photo')mp.innerHTML=icon.photo+'<div>Take a photo of something made or found in the room, and it becomes the answer.</div>';
- else{const it=['A torch','A sandwich','A smartphone','A map','A coat'];mp.innerHTML='<div>Tap the three things you would pack.</div><div class="chipsort">'+it.map(t=>'<button type="button">'+t+'</button>').join('')+'</div>';
-  mp.querySelectorAll('.chipsort button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');const n=mp.querySelectorAll('.chipsort .on').length;an.textContent=n===3?'Packed. Ready for the trip.':n+' of 3 packed';});}
+ else{
+  const IT=[['a torch','<rect x="6" y="16" width="18" height="9" rx="3" fill="#0a2f38"/><path d="M24 14l12 -6v24l-12 -6z" fill="#f3c969"/>'],
+   ['a sandwich','<path d="M4 28l16 -20 16 20z" fill="#f3c969"/><path d="M6 26l14 -17 14 17" fill="none" stroke="#5bbf9a" stroke-width="3"/><path d="M4 28h32" stroke="#d9661a" stroke-width="3"/>'],
+   ['a map','<rect x="5" y="8" width="30" height="24" rx="3" fill="#fffdf8" stroke="#0a2f38" stroke-width="2"/><path d="M9 26q8 -12 14 -4t8 -10" fill="none" stroke="#d9661a" stroke-width="2.5" stroke-dasharray="3 3"/>'],
+   ['a coat','<path d="M12 6l8 5 8 -5 8 8 -5 5v15h-22v-15l-5 -5z" fill="#007291"/><path d="M20 11v23" stroke="#fffdf8" stroke-width="2"/>'],
+   ['a phone','<rect x="12" y="4" width="16" height="32" rx="4" fill="#0a2f38"/><rect x="14" y="8" width="12" height="20" rx="2" fill="#20adca"/>'],
+   ['a compass','<circle cx="20" cy="20" r="15" fill="#fffdf8" stroke="#0a2f38" stroke-width="2.5"/><path d="M20 8l4 12h-8z" fill="#d9661a"/><path d="M20 32l-4 -12h8z" fill="#7b8794"/>']];
+  const pos=[[3,14],[38,13],[73,14],[3,42],[22,44],[73,42]];
+  mp.innerHTML='<div class="pack"><div class="ptitle">Tap three things to pack</div>'+IT.map((t,k)=>'<button type="button" class="item f'+(k%3)+'" style="left:'+pos[k][0]+'%;top:'+pos[k][1]+'%" aria-label="Pack '+t[0]+'"><svg viewBox="0 0 40 40">'+t[1]+'</svg><span>'+t[0]+'</span></button>').join('')+
+   '<div class="bag" id="bag"><svg viewBox="0 0 80 70" aria-hidden="true"><path d="M26 18q14 -16 28 0" fill="none" stroke="#0a2f38" stroke-width="5"/><rect x="10" y="18" width="60" height="48" rx="14" fill="#d9661a"/><rect x="20" y="36" width="40" height="18" rx="6" fill="#b8541a"/><path class="zip" d="M18 26h44" stroke="#f3c969" stroke-width="4" stroke-linecap="round" stroke-dasharray="44" stroke-dashoffset="44"/></svg><b id="bagn">0 / 3</b></div>'+
+   '<div class="portal2" aria-hidden="true"></div></div>';
+  const packed=[],bag=$('#bag');
+  mp.querySelectorAll('.item').forEach(b=>b.onclick=()=>{
+   if(packed.length>=3||b.classList.contains('gone'))return;
+   const r1=b.getBoundingClientRect(),r2=bag.getBoundingClientRect();
+   b.style.animation='none';b.style.transform='translate('+(r2.left+r2.width/2-r1.left-r1.width/2)+'px,'+(r2.top+r2.height/3-r1.top-r1.height/2)+'px) scale(.25)';b.classList.add('gone');
+   packed.push(b.querySelector('span').textContent);$('#bagn').textContent=packed.length+' / 3';
+   bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
+   if(packed.length===3){setTimeout(()=>{mp.querySelector('.pack').classList.add('done');an.textContent='Your answer: '+packed.join(', ')+'. Packed and off you go.';},500);}
+  });
+ }
 }
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;show();}});
 show();
