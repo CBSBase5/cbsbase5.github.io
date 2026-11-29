@@ -1035,46 +1035,78 @@ $('#iaScene').addEventListener('click',e=>{const t=e.target.closest('.tk.pick');
 $('#iaRead').addEventListener('click',()=>{reads++;try{const u=new SpeechSynthesisUtterance($('#iaQ').textContent);u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
 
 /* paper version of the made in house example */
-const PCSS='.paper{background:#fff;color:#0a2f38;font-family:"Atkinson Hyperlegible",Arial,sans-serif;border:1px solid #d6dde0;border-radius:6px;box-shadow:0 8px 22px rgba(10,47,56,.12);overflow:hidden;max-width:560px}'+
- '.phead{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:12px 16px;border-bottom:5px solid #ef7724}.phead b{font-family:Archivo,Arial,sans-serif;font-size:20px}.phead span{font-size:13px;font-weight:700;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px}'+
- '.pbody{padding:12px 16px 14px}.pins{font-size:15px;font-weight:700;margin:0 0 10px}'+
- '.pq{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed #cfd8db}.pqn{width:28px;height:28px;border-radius:50%;background:#007291;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}'+
- '.pq p{margin:2px 0 6px;font-size:15px;line-height:1.35}.pq svg{width:100%;height:auto;display:block}'+
- '.pans{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;font-weight:700}.pbox{display:inline-block;width:64px;height:40px;border:2.5px solid #0a2f38;border-radius:10px}.pline{display:inline-block;width:90px;border-bottom:2px solid #0a2f38;height:22px}.pwork{flex:1;height:34px;border-bottom:1.5px dotted #8fa3a8;margin-right:6px}'+
- '.pchal{margin-top:10px;border:2px solid #ef7724;border-radius:12px;padding:8px 12px;font-size:14px}.pchal b{color:#d9661a}'+
- '.pfold{margin-top:12px;border-top:2px dashed #8fa3a8;padding-top:6px;font-size:13px;color:#3d5a62}.pfold b{color:#0a2f38}'+
- '.pfeel{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;font-weight:700}.pfeel svg{width:34px;height:34px}'+
- '.pfoot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;background:#fef8f4;padding:7px 16px;font-size:12px;color:#3d5a62}.pfoot i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef7724;margin-right:6px;vertical-align:-1px}';
-{const st=document.createElement('style');st.textContent=PCSS;document.head.appendChild(st);}
-const TH={pitch:{t:'Match day fractions',c:'#2f8f4e'},bake:{t:'Bake off fractions',c:'#d9661a'},dog:{t:'Bonnie\'s treat jar',c:'#8a5a3b'}};
-function ptok(th,x,y,r,cut){let g='<g transform="translate('+x+' '+y+')">';
- if(cut){const cw=1.4*r+5,ch=.75*r+6;g+='<rect x="'+(-cw)+'" y="'+(-ch)+'" width="'+2*cw+'" height="'+2*ch+'" fill="none" stroke="#8fa3a8" stroke-dasharray="3 2"/>';}
- if(th==='pitch')g+='<circle r="'+r+'" fill="#fff" stroke="#0a2f38" stroke-width="1.5"/><circle cx="'+(-r*.3)+'" cy="'+(-r*.15)+'" r="1.2" fill="#0a2f38"/><circle cx="'+(r*.3)+'" cy="'+(-r*.15)+'" r="1.2" fill="#0a2f38"/>';
- else if(th==='bake')g+='<rect x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" rx="'+r*.4+'" fill="#fff" stroke="#7a4a20" stroke-width="1.5"/>';
- else g+=token('dog',r);
- return g+'</g>';}
-function pvis(p,q){const pc=pieces(q),n=pc.n,cut=p.mode==='move',r=cut?10:8,sp=cut?44:22,spy=cut?33:22,cols=Math.min(n,cut?6:12),rows=Math.ceil(n/cols),w=cols*sp,h=rows*spy+(pc.size>1?14:0),o=cut?24:14;
- let g='';for(let i=0;i<n;i++)g+=ptok(p.th,o+(i%cols)*sp,(cut?18:14)+Math.floor(i/cols)*spy,r,cut);
- let W=Math.max(w+10,300),H=h+8;
- if(pc.size>1)g+='<text x="4" y="'+(rows*spy+14)+'" font-size="11" font-weight="700" fill="#0a2f38">Each piece is '+pc.size+p.unit+'</text>';
- if(cut){const d=q.f[1],pw=Math.min(70,(300-10)/d);let pl='';for(let k=0;k<d;k++)pl+='<ellipse cx="'+(pw/2+5+k*pw)+'" cy="'+(H+26)+'" rx="'+(pw/2-6)+'" ry="18" fill="#fef8f4" stroke="#0a2f38" stroke-width="1.5"/>';g+=pl+'<text x="4" y="'+(H+60)+'" font-size="11" fill="#3d5a62">Plates for sharing</text>';H+=66;}
- return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pictures to count">'+g+'</svg>';}
+const PCSS='.wsp{background:#fff;color:#0a2f38;font-family:"Atkinson Hyperlegible",Arial,sans-serif;border:1px solid #d6dde0;border-radius:6px;box-shadow:0 8px 22px rgba(10,47,56,.12);overflow:hidden;max-width:600px}'+
+ '.wsp .wsh{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;padding:10px 16px;border-bottom:5px solid #ef7724}.wsp .wsh .pt{display:flex;align-items:center;gap:10px}.wsp .wsh svg{width:40px;height:40px;flex:none}.wsp .wsh b{font-family:Archivo,Arial,sans-serif;font-size:21px;line-height:1.1}.wsp .wsh>span:last-child{font-size:13px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;white-space:nowrap}'+
+ '.wsp .pbody{padding:10px 16px 12px}.wsp .pkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;color:#3d5a62;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #e3e9eb}.wsp .pkey span{display:inline-flex;align-items:center;gap:4px}.wsp .pkey svg{width:18px;height:18px}'+
+ '.wsp .pins{font-size:15px;font-weight:700;margin:0 0 4px}'+
+ '.wsp .pq{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed #cfd8db;break-inside:avoid}.wsp .pqn{width:28px;height:28px;border-radius:50%;background:#007291;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}'+
+ '.wsp .pq p{margin:2px 0 4px;font-size:15px;line-height:1.35}.wsp .pq .pdo{font-size:13px;font-weight:700;color:#d9661a;margin:0 0 4px}.wsp .pq svg{width:100%;height:auto;display:block}'+
+ '.wsp .pans{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;font-weight:700}.wsp .pbox{display:inline-block;width:64px;height:40px;border:2.5px solid #0a2f38;border-radius:10px}.wsp .pline{display:inline-block;width:90px;border-bottom:2px solid #0a2f38;height:22px}.wsp .pwork{flex:1;height:30px;border-bottom:1.5px dotted #8fa3a8;margin-right:6px}'+
+ '.wsp .pcard{margin-top:10px;break-inside:avoid}.wsp .pcard p{margin:0 0 4px;font-size:14px}.wsp .pcard b{color:#d9661a}'+
+ '.wsp .pfold{margin-top:10px;border-top:2px dashed #007291;padding-top:6px;font-size:13px;color:#3d5a62;position:relative}.wsp .pfold b{color:#0a2f38}'+
+ '.wsp .pflap{margin-top:8px;border-top:2px dashed #007291;padding:6px 0 2px;display:flex;justify-content:space-between;align-items:center;gap:10px;break-inside:avoid}.wsp .pflap .up{font-size:12px;font-weight:700;color:#007291;display:inline-flex;align-items:center;gap:5px}.wsp .pflap svg{width:18px;height:18px;flex:none}.wsp .pflap .ans{transform:rotate(180deg);font-size:14px;font-weight:700;background:#fef8f4;border-radius:8px;padding:4px 10px}'+
+ '.wsp .pfeel{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;font-weight:700}.wsp .pfeel svg{width:32px;height:32px}'+
+ '.wsp .pcut{margin-top:12px;border:2px dashed #8fa3a8;border-radius:10px;padding:8px 10px;break-inside:avoid}.wsp .pcut .pct{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:4px}.wsp .pcut .pct svg{width:18px;height:18px}.wsp .pcut svg.cs{width:100%;height:auto;display:block}'+
+ '.wsp .pfoot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;background:#fef8f4;padding:7px 16px;font-size:12px;color:#3d5a62}.wsp .pfoot i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef7724;margin-right:6px;vertical-align:-1px}';
+{const st=document.createElement('style');st.textContent=PCSS+'.paperbox{max-height:620px;overflow:auto;border-radius:8px;padding:2px}.paperbox::-webkit-scrollbar{width:8px}.paperbox::-webkit-scrollbar-thumb{background:rgba(10,47,56,.25);border-radius:4px}';document.head.appendChild(st);}
+const ICON={
+ cut:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="3" fill="none" stroke="#0a2f38" stroke-width="1.6"/><circle cx="5" cy="15" r="3" fill="none" stroke="#0a2f38" stroke-width="1.6"/><path d="M7.5 6.5L18 15M7.5 13.5L18 5" stroke="#0a2f38" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ fold:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h9l5 5v9H3z" fill="#fff" stroke="#0a2f38" stroke-width="1.5"/><path d="M12 3v5h5" fill="#cfe7ee" stroke="#007291" stroke-width="1.5"/><path d="M3 11h14" stroke="#007291" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>',
+ pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8z" fill="#f3c969" stroke="#0a2f38" stroke-width="1.4"/><path d="M4 16l1-4 3 3z" fill="#0a2f38"/></svg>'};
+const TH={pitch:{t:'Match day fractions',c:'#2f8f4e',art:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#0a2f38" stroke-width="2"/><path d="M14 16l6-4 6 4-2 7h-8z" fill="#0a2f38"/></svg>'},
+ bake:{t:'Bake off fractions',c:'#d9661a',art:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 18h24l-3 16H11z" fill="#fff" stroke="#0a2f38" stroke-width="2"/><path d="M10 18c0-8 20-8 20 0" fill="#f3c969" stroke="#0a2f38" stroke-width="2"/><circle cx="20" cy="9" r="3" fill="#d94f4f"/></svg>'},
+ dog:{t:'Bonnie\'s treat jar',c:'#8a5a3b',art:'<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#f6e7cf"><circle cx="14" cy="18" r="8"/><circle cx="10" cy="12" r="5"/><circle cx="20" cy="12" r="5"/><circle cx="26" cy="24" r="8"/></g><circle cx="12" cy="17" r="1.6" fill="#0a2f38"/><circle cx="17" cy="17" r="1.6" fill="#0a2f38"/><ellipse cx="14.5" cy="21" rx="2" ry="1.5" fill="#0a2f38"/></svg>'}};
+function key(items){return'<div class="pkey">'+items.map(k=>'<span>'+ICON[k]+(k==='cut'?'Cut':k==='fold'?'Fold':'Colour or circle')+'</span>').join('')+'</div>';}
+function foldMark(x,y1,y2){return'<path d="M'+x+' '+y1+'V'+y2+'" stroke="#007291" stroke-width="1.6" stroke-dasharray="5 4"/><text x="'+x+'" y="'+(y1-3)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#007291">fold</text>';}
+/* A: fold the line up strip */
+function stripA(q,qi){const n=q.n,W=520,x0=10,cw=(W-2*x0)/n,r=Math.min(9,cw/2-2),y=34,h=36;
+ let g='<rect x="'+x0+'" y="'+(y-h/2)+'" width="'+(W-2*x0)+'" height="'+h+'" rx="6" fill="#eef7f0" stroke="#2f8f4e" stroke-width="1.5"/>';
+ for(let i=0;i<n;i++){const cx=x0+cw*(i+.5);
+  if(qi===1)g+='<circle cx="'+cx+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="#0a2f38" stroke-width="1.5"/><path d="M'+(cx-r*.35)+' '+(y-r*.1)+'l'+r*.35+' -'+r*.3+' '+r*.35+' '+r*.3+' -'+r*.13+' '+r*.42+'h-'+r*.44+'z" fill="#0a2f38"/>';
+  else if(qi===2)g+='<path d="M'+cx+' '+(y-r-2)+'L'+(cx+r)+' '+(y+r)+'H'+(cx-r)+'z" fill="#fff" stroke="#0a2f38" stroke-width="1.5" stroke-linejoin="round"/><path d="M'+(cx-r*.5)+' '+(y+r*.1)+'H'+(cx+r*.5)+'" stroke="#0a2f38" stroke-width="1.2"/>';
+  else g+='<circle cx="'+cx+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="#0a2f38" stroke-width="1.5"/><circle cx="'+(cx-r*.3)+'" cy="'+(y-r*.15)+'" r="1.3" fill="#0a2f38"/><circle cx="'+(cx+r*.3)+'" cy="'+(y-r*.15)+'" r="1.3" fill="#0a2f38"/>';}
+ for(let k=1;k<q.f[1];k++)g+=foldMark(x0+(W-2*x0)*k/q.f[1],10,y+h/2+6);
+ return'<svg viewBox="0 0 '+W+' 62">'+g+'</svg>';}
+/* B: measuring bar, fold into equal parts */
+function barB(q,i){const pc=pieces(q),n=pc.n,W=520,x0=10,bw=W-2*x0,cw=bw/n,y=18,h=40;
+ let g='<text x="'+x0+'" y="12" font-size="11" font-weight="700" fill="#0a2f38">'+['Flour','Sugar','Butter'][i]+': '+q.n+'g</text><text x="'+(W-x0)+'" y="12" text-anchor="end" font-size="11" fill="#3d5a62">each piece is '+pc.size+'g</text>';
+ for(let k=0;k<n;k++)g+='<rect x="'+(x0+k*cw)+'" y="'+y+'" width="'+cw+'" height="'+h+'" fill="#fff" stroke="#7a4a20" stroke-width="1.3"/>';
+ g+='<rect x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="none" stroke="#0a2f38" stroke-width="2"/>';
+ if(i===1)for(let k=1;k<q.f[1];k++){const x=x0+bw*k/q.f[1];g+='<path d="M'+x+' '+(y+h)+'v8" stroke="#007291" stroke-width="2"/>';}
+ return'<svg viewBox="0 0 '+W+' '+(y+h+12)+'">'+g+'</svg>';}
+const HOWB=['Cut out the bar. Fold it into 3 equal parts, like folding a letter. Colour 2 parts.','Cut out the bar. Use the little marks to zig zag fold it into 5 parts. Colour 3 parts.','Cut out the bar. Fold it in half, in half again, then again. That makes eighths. Colour 3.'];
+/* C: plates for sharing */
+function platesC(q){const d=q.f[1],W=520,pw=Math.min(150,(W-20)/d);let g='';
+ for(let k=0;k<d;k++){const cx=10+pw*(k+.5);g+='<ellipse cx="'+cx+'" cy="34" rx="'+(pw/2-10)+'" ry="26" fill="#fef8f4" stroke="#0a2f38" stroke-width="1.6"/><ellipse cx="'+cx+'" cy="34" rx="'+(pw/2-22)+'" ry="17" fill="none" stroke="#e3d3c3" stroke-width="1.2"/><text x="'+cx+'" y="72" text-anchor="middle" font-size="10" fill="#3d5a62">plate '+(k+1)+'</text>';}
+ return'<svg viewBox="0 0 '+W+' 78">'+g+'</svg>';}
+function cutoutsC(){const W=520;let g='';
+ for(let i=0;i<12;i++){const x=12+(i%6)*52,y=10+Math.floor(i/6)*40;g+='<rect x="'+x+'" y="'+y+'" width="46" height="32" fill="#fff" stroke="#8fa3a8" stroke-dasharray="4 3"/><g transform="translate('+(x+23)+' '+(y+16)+')">'+token('dog',9)+'</g>';}
+ const bx=346;
+ g+='<rect x="'+bx+'" y="6" width="160" height="150" rx="8" fill="#fff" stroke="#8fa3a8" stroke-dasharray="4 3"/>';
+ g+='<g transform="translate('+(bx+30)+' 2) scale(1.25)"><g fill="#8a5a3b"><circle cx="52" cy="50" r="13"/><circle cx="40" cy="52" r="10"/><circle cx="64" cy="54" r="9"/><circle cx="44" cy="66" r="5"/><circle cx="60" cy="66" r="5"/><circle cx="34" cy="30" r="13"/><circle cx="34" cy="16" r="8"/><circle cx="23" cy="33" r="7"/><circle cx="45" cy="33" r="7"/><circle cx="70" cy="44" r="5"/></g><circle cx="29" cy="29" r="2" fill="#0a2f38"/><circle cx="39" cy="29" r="2" fill="#0a2f38"/><ellipse cx="34" cy="36" rx="3" ry="2.2" fill="#0a2f38"/></g>';
+ g+='<rect x="'+(bx+14)+'" y="106" width="132" height="40" rx="4" fill="#f4eee8"/><path d="M'+(bx+8)+' 106H'+(bx+152)+'" stroke="#007291" stroke-width="1.6" stroke-dasharray="5 4"/><text x="'+(bx+80)+'" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#007291">fold this tab back</text><text x="'+(bx+80)+'" y="138" text-anchor="middle" font-size="9" fill="#3d5a62">so Bonnie stands up</text>';
+ return'<svg class="cs" viewBox="0 0 '+W+' 162">'+g+'</svg>';}
 function face(k){const m=k===0?'M11 21q6 5 12 0':k===1?'M11 22h12':'M11 23q6-4 12 0';return'<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#0a2f38" stroke-width="2"/><circle cx="12" cy="14" r="1.8" fill="#0a2f38"/><circle cx="22" cy="14" r="1.8" fill="#0a2f38"/><path d="'+m+'" fill="none" stroke="#0a2f38" stroke-width="2" stroke-linecap="round"/></svg>';}
 function paperHTML(){const p=P[who],t=TH[p.th];
- const ins=p.mode==='tap'?'Circle them, then write how many in the box.':p.mode==='type'?'Show your working, then write the amount.':'Cut out the treats and share them onto the plates. No rush.';
- let h='<div class="paper"><div class="phead" style="background:'+t.c+'"><b>'+t.t+'</b><span>Learner '+who+'</span></div><div class="pbody"><p class="pins">'+ins+'</p>';
- p.qs.forEach((q,i)=>{let ans;
-  if(p.mode==='tap')ans='<span class="pbox"></span>';
-  else if(p.mode==='type')ans='<span class="pwork"></span>= <span class="pline"></span> g';
-  else ans='Bonnie gets <span class="pline"></span> treats';
-  const qt=p.mode==='move'?q.t.replace(/ Tap the treats to give her a third\.| Give Bonnie half\.| Give her two thirds\./,''):q.t;
-  h+='<div class="pq"><div class="pqn">'+(i+1)+'</div><div><p>'+qt+'</p>'+pvis(p,q)+'<div class="pans">'+ans+'</div></div></div>';});
- if(p.mode==='type')h+='<div class="pchal"><b>Show stopper:</b> write your own recipe fraction question for someone else to solve.</div>';
- h+='<div class="pfold"><b>Fold back for a hint.</b> '+(p.mode==='move'?'Put one treat on each plate, then go round again until they are all shared.':'Share them into equal groups first, then count the groups you need.')+'</div>';
+ let h='<div class="wsp"><div class="wsh" style="background:'+t.c+'"><span class="pt">'+t.art+'<b>'+t.t+'</b></span><span>Learner '+who+'</span></div><div class="pbody">';
+ if(p.mode==='tap'){h+=key(['cut','fold','pen'])+'<p class="pins">Cut out each strip. Fold on the lines. Count one part.</p>';
+  p.qs.forEach((q,i)=>{const thing=['players','balls','cones'][i],verb=q.f[0]===1?'Count the '+thing+' in one part.':'Colour '+q.f[0]+' parts. Count them.';
+   h+='<div class="pq"><div class="pqn">'+(i+1)+'</div><div><p>'+q.t+'</p><p class="pdo">Fold into '+q.f[1]+'. '+verb+'</p>'+stripA(q,i)+'<div class="pans"><span class="pbox"></span></div></div></div>';});
+  h+='<div class="pflap"><span class="up">'+ICON.fold+' Fold up to check</span><span class="ans">1) 5 &nbsp; 2) 6 &nbsp; 3) 6</span></div>';}
+ else if(p.mode==='type'){h+=key(['cut','fold','pen'])+'<p class="pins">Each bar is the whole amount. Fold it to find the fraction.</p>';
+  p.qs.forEach((q,i)=>{h+='<div class="pq"><div class="pqn">'+(i+1)+'</div><div><p>'+q.t+'</p><p class="pdo">'+HOWB[i]+'</p>'+barB(q,i)+'<div class="pans"><span class="pwork"></span>= <span class="pline"></span> g</div></div></div>';});
+  h+='<div class="pcard"><p><b>Show stopper:</b> make a recipe card for someone else.</p><svg viewBox="0 0 520 120"><rect x="10" y="6" width="500" height="108" rx="8" fill="#fff" stroke="#8fa3a8" stroke-dasharray="4 3"/><path d="M260 12V108" stroke="#007291" stroke-width="1.6" stroke-dasharray="5 4"/><text x="260" y="9" text-anchor="middle" font-size="9" font-weight="700" fill="#007291">fold</text><text x="26" y="30" font-size="12" font-weight="700" fill="#d9661a">Front: your question</text><text x="276" y="30" font-size="12" font-weight="700" fill="#d9661a">Inside: the answer</text>'+[48,70,92].map(y=>'<path d="M26 '+y+'H244M276 '+y+'H494" stroke="#cfd8db"/>').join('')+'</svg></div>';
+  h+='<div class="pflap"><span class="up">'+ICON.fold+' Fold up to check</span><span class="ans">1) 200g &nbsp; 2) 150g &nbsp; 3) 15g</span></div>';}
+ else{h+=key(['cut','fold'])+'<p class="pins">Cut out the treats at the bottom. Share them onto the plates, one at a time. No rush.</p>';
+  p.qs.forEach((q,i)=>{const qt=q.t.replace(/ Tap the treats to give her a third\.| Give Bonnie half\.| Give her two thirds\./,'');
+   h+='<div class="pq"><div class="pqn">'+(i+1)+'</div><div><p>'+qt+'</p><p class="pdo">Use '+q.n+' treats. Share them onto '+q.f[1]+' plates.'+(q.f[0]>1?' Bonnie gets '+q.f[0]+' plates.':' Bonnie gets one plate.')+'</p>'+platesC(q)+'<div class="pans">Bonnie gets <span class="pline"></span> treats</div></div></div>';});
+  h+='<div class="pcut"><div class="pct">'+ICON.cut+' Cut out: 12 treats and a stand up Bonnie</div>'+cutoutsC()+'</div>';
+  h+='<div class="pflap"><span class="up">'+ICON.fold+' Fold up to peek, if you want</span><span class="ans">1) 4 &nbsp; 2) 5 &nbsp; 3) 6</span></div>';}
+ h+='<div class="pfold"><b>Fold back for a hint.</b> '+(p.mode==='move'?'Put one treat on each plate, then go round again until they are all shared.':p.mode==='type'?'Find one part first. Count the pieces in it and add up their grams.':'Count what is between two fold lines.')+'</div>';
  h+='<div class="pfeel">How did it feel?'+face(0)+face(1)+face(2)+'</div></div><div class="pfoot"><span><i></i>Chilton Bridge School &middot; Base 5</span><span>Fractions of amounts</span></div></div>';
  return h;}
-function showPaper(){const el=$('#iaPaper');el.innerHTML=paperHTML()+'<div class="prow"><button type="button" class="iabtn" id="paperPrint">Print this sheet</button><span>Same teacher\'s notes, same target, on paper.</span></div>';
- $('#paperPrint').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+TH[P[who].th].t+'</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><style>body{margin:24px;display:flex;justify-content:center}'+PCSS+'.paper{box-shadow:none;max-width:680px;width:100%}@media print{body{margin:0}}</style></head><body>'+paperHTML()+'<script>setTimeout(function(){print()},600)<\/script></body></html>');w.document.close();};}
+function showPaper(){const el=$('#iaPaper');el.innerHTML='<div class="paperbox">'+paperHTML()+'</div><div class="prow"><button type="button" class="iabtn" id="paperPrint">Print this sheet</button><span>Same teacher\'s notes, same target, on paper.</span></div>';
+ $('#paperPrint').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+TH[P[who].th].t+'</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:10mm}body{margin:16px;display:flex;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+PCSS+'.wsp{box-shadow:none;max-width:190mm;width:100%;border:0}@media print{body{margin:0}}</style></head><body>'+paperHTML()+'<script>setTimeout(function(){print()},700)<\/script></body></html>');w.document.close();};}
 let mode='screen';
 function setMode(m){mode=m;document.querySelectorAll('#iaMode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
  $('#iact').hidden=m!=='screen';$('#iaPaper').hidden=m!=='paper';if(m==='paper')showPaper();}
