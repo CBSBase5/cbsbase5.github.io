@@ -100,7 +100,7 @@ button:focus-visible,a:focus-visible,img[tabindex]:focus-visible,summary:focus-v
 @media(max-width:480px){.does{grid-template-columns:1fr}}
 .does div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4}
 .does b{display:block;font-size:16px}
-.does .more{display:block;margin-top:6px;color:#3d5a62;font-size:14px}
+.does .more{display:block;margin-top:6px;opacity:.78;font-size:14px}
 /* gallery */
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-top:18px;scrollbar-width:thin}
 .tab{white-space:nowrap}
@@ -208,10 +208,10 @@ details > div{padding:0 20px 16px}
 .ev h3{font-size:16px;margin-bottom:4px}
 .str{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;margin-bottom:6px}
 .s1{background:#007291}.s2{background:#1a8fa9}.s3{background:#d9661a}
-.ev{display:block}.evkey{font-size:14px;color:#3d5a62;margin:0 0 4px;line-height:2}.evkey .str{margin:0 4px 0 0}.evkey>span{white-space:nowrap;margin-right:14px;display:inline-block}
+.ev{display:block}.evkey{font-size:14px;opacity:.85;margin:0 0 4px;line-height:2}.evkey .str{margin:0 4px 0 0}.evkey>span{white-space:nowrap;margin-right:14px;display:inline-block}
 .evg{font-family:Archivo,sans-serif;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:18px 0 8px}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
-.ev article p{margin:0 0 6px}.ev .forus{color:#3d5a62;font-style:italic;font-size:14px;margin:0}
+.ev article p{margin:0 0 6px}.ev .forus{opacity:.78;font-style:italic;font-size:14px;margin:0}
 .ev .see{font-size:14px;font-weight:700;color:var(--teal)}
 /* next */
 .timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:24px 0 8px;position:relative}
@@ -617,7 +617,7 @@ dialog .x{position:absolute;top:8px;right:8px;background:#fffdf8;color:#0a2f38}
 <div class="kick"><span class="chn">3</span>The role</div>
 <h2>Teaching, design and code in one role</h2>
 <p>Essentially, it is a learning activities designer. Teachers say what they need, the activity is designed in house to fit our learners, and it is then shared across bases.</p>
-<p>It draws on teaching, graphic design and programming, the three things I use every day in Base 5.</p>
+<p>It draws on my experience teaching, designing and programming.</p>
 <div class="does">
 <div><b>Design activities</b>Digital, classroom led and hands on<span class="more">Individually paced activities, whole class board lessons, or bespoke printables for hands on, practical tasks.</span></div>
 <div><b>Individualise</b>Themes, levels and targets for each learner<span class="more">Based on their current attainment and confidence, as well as their own interests, curiosities and tastes.</span></div>
@@ -1102,7 +1102,11 @@ function paperHTML(){const p=P[who],t=TH[p.th];
  h+='<div class="pfeel">How did it feel?'+face(0)+face(1)+face(2)+'</div></div><div class="pfoot"><span><i></i>Chilton Bridge School &middot; Base 5</span><span>Fractions of amounts</span></div></div>';
  return h;}
 function showPaper(){const el=$('#iaPaper');el.innerHTML='<div class="paperbox">'+paperHTML()+'</div><div class="prow"><button type="button" class="iabtn" id="paperPrint">Print this sheet</button><span>Same teacher\'s notes, same target, on paper.</span></div>';
- $('#paperPrint').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+TH[P[who].th].t+'</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:10mm}body{margin:16px;display:flex;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+PCSS+'.wsp{box-shadow:none;max-width:190mm;width:100%;border:0}@media print{body{margin:0}}</style></head><body>'+paperHTML()+'<script>setTimeout(function(){print()},700)<\/script></body></html>');w.document.close();};}
+ $('#paperPrint').onclick=()=>{const doc=('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+TH[P[who].th].t+'</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:10mm}body{margin:16px;display:flex;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+PCSS+'.wsp{box-shadow:none;max-width:190mm;width:100%;border:0}@media print{body{margin:0}}</style></head><body>'+paperHTML()+'</body></html>');
+  let w=null;try{w=window.open('','_blank');}catch(e){}
+  if(w){w.document.write(doc.replace('</body>','<script>setTimeout(function(){print()},700)<\/script></body>'));w.document.close();return;}
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);f.srcdoc=doc;f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){alertNote();}setTimeout(()=>f.remove(),60000);};};
+ function alertNote(){const n=document.createElement('p');n.className='small muted';n.textContent='Printing is blocked here. Open the proposal in its own browser tab to print.';$('#iaPaper .prow').appendChild(n);}}
 let mode='screen';
 function setMode(m){mode=m;document.querySelectorAll('#iaMode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
  $('#iact').hidden=m!=='screen';$('#iaPaper').hidden=m!=='paper';if(m==='paper')showPaper();}
@@ -1243,7 +1247,7 @@ function startGame(){
  reset();
  const hold=(el,k)=>{const on=e=>{e.preventDefault();keys[k]=true;},off=()=>{keys[k]=false;};el.onpointerdown=on;el.onpointerup=off;el.onpointerleave=off;el.onpointercancel=off;};
  hold($('#cL'),'L');hold($('#cR'),'R');hold($('#cT'),'T');
- const kd=e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'T',' ':'T'}[e.key];if(k){keys[k]=e.type==='keydown';e.preventDefault();}};
+ const kd=e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'T',' ':'T'}[e.key];if(!k)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;const gr=c.getBoundingClientRect();if(gr.bottom<0||gr.top>innerHeight){keys={};return;}keys[k]=e.type==='keydown';e.preventDefault();};
  addEventListener('keydown',kd);addEventListener('keyup',kd);
  stopGame=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',kd);keys={};};
  function frame(now){const f=Math.min(2.5,(now-last)/16.7);last=now;t+=f;
