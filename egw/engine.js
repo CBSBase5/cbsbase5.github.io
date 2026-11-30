@@ -92,7 +92,7 @@ function pathNext(){
     }).catch(function(){ host.innerHTML = ""; });
   }
   if(window.HQPath) show();
-  else { var sc = document.createElement("script"); sc.src = "/data/hqpath.js?v=1"; sc.onload = show; document.head.appendChild(sc); }
+  else { var sc = document.createElement("script"); sc.src = "/data/hqpath.js?v=2"; sc.onload = show; document.head.appendChild(sc); }
 }
 var A2LEVELS = [{ id: "mild", name: "Mild" }, { id: "medium", name: "Medium" }, { id: "spicy", name: "Spicy" }];
 function a2(){ return !!(cfg && cfg.a2); }
@@ -2326,12 +2326,17 @@ function run(c){
   if(cfg.review) return;
   /* /egw/page.html#chunk-3 opens straight onto chunk 3 */
   var m = (location.hash || "").match(/^#chunk-(\d+)$/);
-  if(m && chunks[+m[1] - 1]) go(chunks[+m[1] - 1].from);
-  /* opened from the Start button (?path=1): no menu, straight into the first chunk not done */
+  var allDoneNow = chunks.length && chunks.every(function(c){ return chunkState(c) === "done"; });
+  if(m && PATH && allDoneNow && !state.finished) finish();
+  else if(m && chunks[+m[1] - 1]) go(chunks[+m[1] - 1].from);
+  /* opened from the Start button (?path=1): no menu, straight into the first chunk not done.
+     30 Nov 2026: if every chunk is already done (the student left before the last Next), it goes to the finish card,
+     so it counts as finished and they can make their card, instead of starting chunk 1 all over again. */
   else if(PATH){
-    var first = 0;
+    var first = -1;
     for(var ck = 0; ck < chunks.length; ck++){ if(chunkState(chunks[ck]) !== "done"){ first = ck; break; } }
-    go(chunks[first] ? chunks[first].from : 0);
+    if(first < 0 && chunks.length && !state.finished && !cfg.review) finish();
+    else go(chunks[first] ? chunks[first].from : 0);
   }
   window.addEventListener("hashchange", function(){
     var h = (location.hash || "").match(/^#chunk-(\d+)$/);

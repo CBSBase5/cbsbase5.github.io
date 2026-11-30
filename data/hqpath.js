@@ -71,7 +71,10 @@ function list(){
     }
     out.forEach(function(x){
       var s = summary(x.id);
-      x.finished = !!(s && s.finished);
+      /* 30 Nov 2026: every chunk done counts as finished, even if the student left before the very last Next.
+         Before, an activity like that stayed "started" forever and the Start button kept sending them back to it. */
+      var allDone = !!(s && s.chunkStates && s.chunkStates.length && s.chunkStates.every(function(c){ return c === "done"; }));
+      x.finished = !!(s && (s.finished || allDone));
       x.chunks = (s && s.chunks) || x.chunks || 0;
       x.done = (s && s.chunksDone) || 0;
       x.started = !!s && !x.finished;
@@ -132,10 +135,18 @@ function now(){
 }
 /* started ones first (in path order), then the first not yet finished;
    in a session with a subject, the first of that subject if there is one */
+/* "Something else": the student can pass on the step offered. Passed steps stay passed for the rest of the day,
+   then come back. If every step has been passed, the list starts again. */
+var SKIPKEY = HQ.prefix + "path.skip.v1";
+function skips(){ try{ var d = JSON.parse(localStorage.getItem(SKIPKEY) || "null"); return d && d.d === today() ? d.ids || [] : []; }catch(e){ return []; } }
+function addSkip(id){ var ids = skips(); if(ids.indexOf(id) < 0) ids.push(id); try{ localStorage.setItem(SKIPKEY, JSON.stringify({ d: today(), ids: ids })); }catch(e){} }
+function clearSkips(){ try{ localStorage.removeItem(SKIPKEY); }catch(e){} }
 function next(skip){
   return Promise.all([list(), termReady()]).then(function(r){
-    var all = r[0];
-    var left = all.filter(function(x){ return !x.finished && x.id !== skip; });
+    var all = r[0], passed = skips();
+    var open = all.filter(function(x){ return !x.finished && x.id !== skip; });
+    var left = open.filter(function(x){ return passed.indexOf(x.id) < 0; });
+    if(!left.length && open.length){ clearSkips(); left = open; }
     var started = left.filter(function(x){ return x.started; });
     var n = null; try{ n = now(); }catch(e){}
     var want = n && SESSION_SUBJ[n.key], item = null;
@@ -196,9 +207,9 @@ function coreCard(host){
     host.parentNode.insertBefore(box, host);
   });
 }
-function button(host){
+function button(host, again){
   if(!host) return;
-  coreCard(host);
+  if(!again) coreCard(host);
   var wrap = document.createElement("div"); wrap.className = "hp-wrap";
   wrap.innerHTML = '<a class="hp-go" href="#" aria-live="polite"><span class="hp-play">' + PLAY + '</span><span><b>Start</b><small>Finding your next step...</small></span></a>' +
     '<div class="hp-meta"></div>';
@@ -221,6 +232,18 @@ function button(host){
       go.querySelector("small").textContent = line + (/[.?!]$/.test(line) ? "" : ".") + small;
     }
     if(!guest) session(r, go, wrap);
+    if(it && !guest){
+      var other = document.createElement("button");
+      other.type = "button"; other.className = "hp-other"; other.textContent = "Something else?";
+      other.title = "Pass on this one for today";
+      other.onclick = function(){
+        addSkip(it.id);
+        /* the plain next step too, if the session line offered it as the alternative */
+        wrap.remove();
+        button(host, true);
+      };
+      wrap.insertBefore(other, meta);
+    }
     var pct = n ? Math.round(r.done / n * 100) : 0;
     meta.innerHTML = '<span>Step ' + Math.min(r.done + 1, n) + ' of ' + n + '</span><span class="hp-bar"><span style="width:' + pct + '%"></span></span><button type="button">See the whole path</button>';
     meta.querySelector("button").onclick = function(){
@@ -280,7 +303,8 @@ function session(r, go, wrap){
   }
 }
 var css2 = document.createElement("style");
-css2.textContent = ".hp-alt{align-self:flex-start;color:var(--moon,#fff);font-size:.95rem;text-decoration:underline;padding:2px 4px;opacity:.9}";
+css2.textContent = ".hp-other{align-self:flex-start;font:inherit;font-size:.95rem;background:none;border:0;color:var(--moon,#fff);text-decoration:underline;cursor:pointer;padding:2px 4px;opacity:.9}" +
+  ".hp-alt{align-self:flex-start;color:var(--moon,#fff);font-size:.95rem;text-decoration:underline;padding:2px 4px;opacity:.9}";
 document.head.appendChild(css2);
 
 window.HQPath = { list: list, next: next, button: button, now: now };
