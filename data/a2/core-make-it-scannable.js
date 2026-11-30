@@ -175,7 +175,7 @@ var SLEEPY = '<svg viewBox="0 0 400 170" role="img" aria-label="Bonnie asleep ne
         why: "A heading tells you where the kit is, and a list shows it at a glance.",
         ez: { q: "Which notice shows the kit fastest?", hint: "Where can your eyes jump to?", why: "The heading <b>What to bring</b> takes you there.", s: ["You would read every word.", "Tiny writing is harder to read."] },
         spicy: { q: "Why is a notice with headings and bullet points faster to use than a paragraph?",
-          o: ["Readers can jump straight to the section they need", "It has fewer facts in it", "It uses longer, cleverer words"],
+          o: ["Readers can jump straight to the section they need", "It has fewer facts in it, so there is less to read", "It uses longer words, so it sounds more official"],
           s: ["It can have exactly the same facts. It is the layout that changes.", "Longer words would slow a reader down, not speed them up."],
           why: "The facts are the same. Headings and bullets let a reader skip to the part they need." } },
       { q: "You want to find the start time quickly. Which helps most?",

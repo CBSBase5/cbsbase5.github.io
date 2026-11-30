@@ -281,7 +281,7 @@ var STORY_MIDAS_MILD = "<p class=\"a2task\"><b>The golden touch</b><br>" +
 
     { type: "mc", topic: "Stories with a secret job",
       q: "What is the hidden message in the boy who shouted wolf?",
-      options: ["If you tell lies, people stop believing you, even when you tell the truth", "Wolves are dangerous animals", "Looking after sheep is boring"],
+      options: ["If you tell lies, people stop believing you, even when you tell the truth", "Wolves are dangerous animals, so always keep a close eye on the sheep", "Looking after sheep all day is boring, so it is fine to have a bit of fun"],
       answer: 0,
       slips: { 1: "Wolves are in the story, but the story is not really about wolves. What happens to the boy, and why?", 2: "He was bored, but that is how it starts, not what it teaches." },
       hint: "Why did nobody come on the third day?",
@@ -335,7 +335,7 @@ var STORY_MIDAS_MILD = "<p class=\"a2task\"><b>The golden touch</b><br>" +
 
     { type: "mc", topic: "Find the clue",
       q: "What is the hidden message in the Icarus myth?",
-      options: ["Listen to good advice, even when you are having fun", "Never try to fly", "The sun is very hot"],
+      options: ["Listen to good advice, even when you are having fun", "Never try anything new, because flying is too dangerous", "The sun is very hot, so stay out of it in the summer"],
       answer: 0,
       slips: { 1: "Flying went fine at first. The trouble came from one choice. Which one?", 2: "True, but that is a fact in the story, not what it teaches about how to live." },
       hint: "What did Icarus forget, and what happened?",
@@ -383,9 +383,9 @@ var STORY_MIDAS_MILD = "<p class=\"a2task\"><b>The golden touch</b><br>" +
 
     { type: "mc", topic: "Still true today?",
       q: "What is the hidden message in the golden touch?",
-      options: ["Wanting more and more can cost you the things that really matter", "Gold is the best thing to have", "Always wash your hands before dinner"],
+      options: ["Wanting more and more can cost you the things that really matter", "Gold is the best thing you can have, so wish for as much as you can", "Be careful what you touch, because some things are worth a lot"],
       answer: 0,
-      slips: { 1: "Midas had loads of gold and was miserable. The story says the opposite.", 2: "He did wash in the river, but that is how the wish ended, not what the story teaches." },
+      slips: { 1: "Midas had loads of gold and was miserable. The story says the opposite.", 2: "Touch is how the wish works, but the story is about why he wanted it, and what it cost him." },
       hint: "Did all that gold make Midas happy?",
       why: "His greed turned his food and drink to gold. More was not better.",
       ez: { q: "What is the hidden message?", hint: "Did the gold make him happy?", why: "Too much gold. He could not even eat.", slips: { 1: "He could not eat. Was that good?" } },

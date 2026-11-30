@@ -220,7 +220,7 @@ window.B5LESSON = {
           say: "Tiers 2 and 3. Influence plus popularity can quietly become power. What would a fair friend do with that power?"
         }
       ],
-      check: { q: "\"Do it, or I'll tell everyone your secret.\" That is...", opts: ["Pressure, with a threat", "Just influence"], a: 0, why: "A threat makes saying no too costly. That's pressure." }
+      check: { q: "\"Do it, or I'll tell everyone your secret.\" That is...", opts: ["Pressure, with a threat", "Just influence", "A joke between mates"], a: 0, why: "A threat makes saying no too costly. That's pressure, even if it's said with a laugh." }
     },
     {
       kind: "explain", part: 3, title: "Choose like an owl.", mins: 6,
@@ -248,7 +248,7 @@ window.B5LESSON = {
           text: "<b>Free</b>: no pressure, threats or guilt. <b>Changeable</b>: it can become a no at any time. <b>Able</b>: the person is able to understand and decide.",
           say: "Tiers 2 and 3: this is consent. Same rules for borrowing a phone, a photo, or anything to do with someone's body. 'Able to decide' is capacity: someone asleep, very drunk or too young can't give a real yes. Age of consent and the law are in the staff notes: small group only." }
       ],
-      check: { q: "Changing your mind after you've chosen is...", opts: ["Allowed. It's part of choosing", "Not allowed once you've said yes"], a: 0, why: "Allowed. A yes can become a no." }
+      check: { q: "Changing your mind after you've chosen is...", opts: ["Allowed. It's part of choosing", "Not allowed once you've said yes", "Only allowed with a good reason"], a: 0, why: "Allowed, and you don't owe anyone a reason. A yes can become a no." }
     }
   ],
 
@@ -260,8 +260,8 @@ window.B5LESSON = {
   },
 
   exit: [
-    { q: "Which is pressure, not influence?", opts: ["\"If you cared about me, you would.\"", "\"Fancy it? No worries if not.\""], a: 0, why: "Guilt is pressure. The other leaves room for no." },
-    { q: "Whose choice is what you do with your own body?", opts: ["Yours", "Whoever asks"], a: 0, why: "Always yours." }
+    { q: "Which is pressure, not influence?", opts: ["\"If you cared about me, you would.\"", "\"Fancy it? No worries if not.\"", "\"I'm going. Come if you want.\""], a: 0, why: "Guilt is pressure. The other two leave room for no." },
+    { q: "Whose choice is what you do with your own body?", opts: ["Yours", "Whoever asks", "Your mates, if they all agree"], a: 0, why: "Always yours, however many people agree." }
   ],
 
   driving: {

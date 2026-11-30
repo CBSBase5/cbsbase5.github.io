@@ -72,7 +72,7 @@ function kitten(x, y){ return '<g transform="translate(' + x + ' ' + y + ')"><el
 function person(x, y, col){ return '<g transform="translate(' + x + ' ' + y + ')"><circle cx="0" cy="-22" r="11" fill="#f6d1b0" stroke="#141a33" stroke-width="2"/><path d="M-14 16v-16q0 -10 14 -10t14 10v16z" fill="' + col + '" stroke="#141a33" stroke-width="2"/></g>'; }
 function fox(x, y){ return '<g transform="translate(' + x + ' ' + y + ')"><path d="M-16 -6l6 -14 6 10 8 0 6 -10 6 14q-2 14 -16 16q-14 -2 -16 -16z" fill="#e8862a" stroke="#141a33" stroke-width="2"/><path d="M-6 6l6 6 6 -6z" fill="#ffffff"/><circle cx="-5" cy="-2" r="1.8" fill="#141a33"/><circle cx="5" cy="-2" r="1.8" fill="#141a33"/></g>'; }
 var ST = [
-  { key: "kitten", theme: "Kindness", others: ["Good and evil", "Greed"], spicyTheme: "Kindness to someone who cannot help themselves", spicyOthers: ["Good always beats evil", "Being careful in bad weather", "Wanting more than you need"],
+  { key: "kitten", theme: "Kindness", others: ["Good and evil", "Greed"], spicyTheme: "Kindness to someone who cannot help themselves", spicyOthers: ["Good always beats evil in the end", "Be careful when the weather turns bad", "Wanting more than you really need"],
     panels: [
       { cap: "A cold, wet night.", sfx: "", say: "Mew!", draw: function(x){ return '<path d="M' + (x + 20) + ' 50l-6 14M' + (x + 60) + ' 46l-6 14M' + (x + 110) + ' 52l-6 14M' + (x + 140) + ' 44l-6 14" stroke="#3a8fd6" stroke-width="2"/>' + kitten(x + 70, 130); } },
       { cap: "[[Who]] hears a sound.", sfx: "", say: "Who's there?", draw: function(x){ return person(x + 60, 134, "#2f6f8f") + kitten(x + 118, 140); } },
@@ -270,7 +270,7 @@ function qHead(d){
 
     { type: "mc", topic: "Themes", explain: true,
       q: "The story about Mia carrying Sam's bag is about friendship. Which of these stories has the <b>same theme</b>?",
-      options: ["Two rival pirates share their last bit of food on a desert island.", "A knight fights a dragon to save a town.", "A runner trips but finishes the race."], answer: 0,
+      options: ["Two rival pirates share their last bit of food on a desert island.", "A knight fights a fierce dragon to save the people of a town.", "A runner trips over near the end, but gets up and finishes the race."], answer: 0,
       slips: { 1: "That is more good and evil, or being brave.", 2: "That is more not giving up." },
       hint: "Which one is about people sticking together?", why: "Totally different story, same big idea: <b>friendship</b>. Themes travel between stories.",
       ez: { q: "Mia's story is about friendship. Which one has the <b>same theme</b>?", why: "New story, same big idea: <b>friendship</b>.", slips: { 1: "That is more good and evil.", 2: "That is more not giving up." } },

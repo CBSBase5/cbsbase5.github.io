@@ -216,7 +216,7 @@ var LEAFLET = '<svg viewBox="0 0 520 200" role="img" aria-label="A campaign leaf
 
     { type: "mc", topic: "Four tricks", explain: true,
       q: "Why does an <b>expert opinion</b> help an argument?",
-      options: ["We trust people who know a lot, so we are more likely to agree", "It is always a fact", "It has a number in it"],
+      options: ["We trust people who know a lot, so we are more likely to agree", "An expert's words are a fact, so nobody can argue with them", "It adds a number, which makes the argument sound measured"],
       answer: 0,
       slips: { 1: "An expert is still giving an opinion. It just sounds more trustworthy.", 2: "That would be a statistic." },
       hint: "Why would you listen to a doctor about health?",
@@ -292,8 +292,8 @@ var LEAFLET = '<svg viewBox="0 0 520 200" role="img" aria-label="A campaign leaf
       hint: "What answer does the writer want you to think of?",
       why: "Ending on a rhetorical question leaves the obvious answer ringing in your head as you finish.",
       ez: { q: "Why end with \"[[Rq]]\"?", hint: "What answer does the writer want?", why: "It leaves you <b>thinking</b>, and nudges you to agree.", slips: { 1: "The writer knows the answer they want.", 2: "It is not a quiz. It wants you to agree." } },
-      lv: { spicy: { options: ["It leaves the reader to supply the answer, so the conclusion feels like their own idea", "It shows the writer is unsure", "It invites the reader to argue back", "It adds a statistic at the end"],
-        slips: { 1: "The opposite: the writer is so sure they let you say it.", 2: "The answer is built in, so arguing back feels silly.", 3: "There is no number in it." },
+      lv: { spicy: { options: ["It leaves the reader to supply the answer, so the conclusion feels like their own idea", "It shows the writer is still unsure, and wants the reader to decide for them", "It invites the reader to write back and argue the other side in a reply", "It sums up the statistics from earlier in a quick, easy to remember way"],
+        slips: { 1: "The opposite: the writer is so sure they let you say it.", 2: "The answer is built into the question, so arguing back feels silly.", 3: "There is no number in it. It works by making you answer in your head." },
         why: "If you answer it in your head, you have agreed without being told to. That is why it works as an ending." } } },
 
     /* ---------- chunk 4 ---------- */
@@ -309,13 +309,13 @@ var LEAFLET = '<svg viewBox="0 0 520 200" role="img" aria-label="A campaign leaf
 
     { type: "mc", topic: "Why it works",
       q: "Which is the best explanation of this statistic? \"[[Stat]]\"",
-      options: ["It makes the argument seem proven, because numbers sound reliable", "It is a statistic", "It makes the text longer"],
+      options: ["It makes the argument seem proven, because numbers sound reliable", "It is a statistic, which is one of the persuasive techniques", "It makes the text longer, so the argument looks well researched"],
       answer: 0,
       slips: { 1: "That names the trick but does not say what it does to the reader.", 2: "That is true of any sentence. What does this one do to the reader?" },
       hint: "Which one says what it does to the reader?",
       why: "It names the effect: numbers make the viewpoint sound proven.",
       ez: { q: "\"[[Stat]]\" Which explanation is best?", hint: "What does it do to the reader?", why: "Numbers make it seem <b>proven</b>.", slips: { 1: "That names it. What does it do?", 2: "What does this one do to the reader?" } },
-      lv: { spicy: { options: ["It suggests the problem is real and measurable, so the viewpoint seems the evidence based side", "It proves the writer is right", "It is a statistic, which is a persuasive technique", "It makes the reader feel sad"],
+      lv: { spicy: { options: ["It suggests the problem is real and measurable, so the viewpoint seems the evidence based side", "It proves the writer is right, because a number cannot be argued with", "It is a statistic, which is a persuasive technique used in arguments", "It makes the reader feel sad about the problem, so they agree with the writer"],
         slips: { 1: "One number cannot prove an opinion. It makes it <b>seem</b> more solid.", 2: "That names the trick but stops before the effect.", 3: "Statistics work on trust more than feelings. That is emotive language's job." },
         why: "It names what the number suggests and how that positions the reader. Effect, not just label." } } },
 

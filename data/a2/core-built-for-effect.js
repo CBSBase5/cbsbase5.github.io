@@ -236,7 +236,7 @@ var NSE = '<svg viewBox="0 0 520 190" role="img" aria-label="Three steps: name t
 
     { type: "mc", topic: "Sentences for effect",
       q: "\"Without warning, [[Gone]]\" Why start the sentence with \"Without warning,\"?",
-      options: ["It tells the reader something sudden is coming, so they feel the jolt before they know what it is", "It tells the reader what time of day it is", "It slows the sentence down so it feels calm", "It shows who is speaking"],
+      options: ["It tells the reader something sudden is coming, so they feel the jolt before they know what it is", "It tells the reader what time of day it is, so they can picture when the scene happens", "It slows the sentence down with a pause, so the moment feels calm and gentle", "It shows who is speaking, so the reader knows whose point of view this is"],
       answer: 0,
       slips: { 1: "\"Without warning\" is not a time. It is about suddenness.", 2: "It does the opposite: it gets you ready for a sudden change.", 3: "There is no speech here. The opener is about how the event happens." },
       hint: "What does \"without warning\" tell you before the main bit arrives?",
@@ -325,7 +325,7 @@ var NSE = '<svg viewBox="0 0 520 190" role="img" aria-label="Three steps: name t
 
     { type: "mc", topic: "Paragraphs and layout",
       q: "A story has three long paragraphs about [[event]]. Then a paragraph on its own line: \"[[Gone]]\" Why put it on its own line?",
-      options: ["Set apart after long paragraphs, it stands out as a shock and makes the reader pause on it", "Because a new person has started speaking", "To fill up space at the bottom of the page", "Because it is the least important sentence"],
+      options: ["Set apart after long paragraphs, it stands out as a shock and makes the reader pause on it", "A new person has started speaking, and every new speaker gets a new line", "It fills up the space at the bottom of the page so the chapter looks finished", "It is the least important sentence, so it is moved out of the way of the rest"],
       answer: 0,
       slips: { 1: "A new speaker does get a new line, but nobody is speaking here. This is a choice for effect.", 2: "Writers do not leave lines for space. Ask what it does to the reader.", 3: "Usually the opposite: on its own line it gets the spotlight." },
       hint: "Long, long, long... then one line. Where does your eye go?",
@@ -421,7 +421,7 @@ var NSE = '<svg viewBox="0 0 520 190" role="img" aria-label="Three steps: name t
 
     { type: "mc", topic: "Openings, endings and repeats",
       q: "A story opens with: \"[[Open]]\" What is the effect of starting like this?",
-      options: ["It drops the reader straight into the action, so they ask questions and want to find out what is going on", "It explains the setting clearly before anything happens", "It tells the reader how the story will end", "It makes the opening slow and relaxing"],
+      options: ["It drops the reader straight into the action, so they ask questions and want to find out what is going on", "It explains the setting clearly before anything happens, so the reader knows exactly where they are", "It tells the reader how the story will end, so they can enjoy how the characters get there", "It makes the opening slow and relaxing, so the reader settles in before the action starts"],
       answer: 0,
       slips: { 1: "Nothing is explained yet. That is the point: you are dropped in.", 2: "It gives nothing away about the ending.", 3: "Sudden and short is the opposite of slow and relaxing." },
       hint: "What do you know? What do you want to know?",
@@ -458,9 +458,9 @@ var NSE = '<svg viewBox="0 0 520 190" role="img" aria-label="Three steps: name t
 
     { type: "mc", topic: "Openings, endings and repeats",
       q: "\"[[Rep]]\" What is the effect of repeating \"Wrong\"?",
-      options: ["It hammers the word home, so the reader feels everything going badly at once", "It shows the writer only knows one word", "It makes the moment feel calm and peaceful", "It tells the reader the exact time"],
+      options: ["It hammers the word home, so the reader feels everything going badly at once", "It shows the writer could not think of any other words, so they used it again", "It makes the moment feel calm and peaceful, like a soft, steady rhythm", "It tells the reader exactly how many things went wrong, like a list"],
       answer: 0,
-      slips: { 1: "Repetition is a choice. Ask why the writer keeps coming back to it.", 2: "Repeating a negative word over and over does not feel calm.", 3: "There is no time given here." },
+      slips: { 1: "Repetition is a choice. Ask why the writer keeps coming back to it.", 2: "Repeating a negative word over and over does not feel calm.", 3: "It is not counting. Ask what the repetition does to the feeling." },
       hint: "Read it aloud. What does the repeated word do?",
       why: "Each repeat hits like a drumbeat. The pattern makes the reader feel the mistakes piling up.",
       ez: { q: "\"[[Rep]]\" Wrong comes again and again. What does that do?", hint: "Read it out loud.", why: "It <b>sticks</b>. It all feels bad.", slips: { 1: "Wrong, wrong, wrong is not calm.", 2: "Writers repeat words on purpose." } },
@@ -601,7 +601,7 @@ var NSE = '<svg viewBox="0 0 520 190" role="img" aria-label="Three steps: name t
 
     { type: "mc", topic: "Feature, then effect", explain: true,
       q: "Which comment on \"[[Tense]]\" is the strongest?",
-      options: ["The short sentences speed up the pace so the reader feels each beat, building tension because it seems something is about to go wrong.", "The writer uses short sentences.", "The short sentences make it interesting and make you want to read on.", "Something scary happens and the character is in danger."],
+      options: ["The short sentences speed up the pace so the reader feels each beat, building tension because it seems something is about to go wrong.", "The writer uses lots of short sentences here, one after another, and they are all very short.", "The short sentences make the story more interesting to read, so you want to keep on reading it.", "Something scary is happening and the character is in danger, so the reader is scared for them."],
       answer: 0,
       slips: { 1: "That names the feature, but stops there. Add what it does to the reader.", 2: "\"Interesting\" and \"read on\" could be said about any text. Name the feeling and why.", 3: "That retells what happens. A structure comment talks about how it is built." },
       hint: "Look for one that names it, says the effect, and says why.",

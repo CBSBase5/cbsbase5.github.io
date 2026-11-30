@@ -361,7 +361,7 @@ function wrap(t, n, max){ var w = String(t).split(/\s+/), out = [], cur = ""; w.
       q: "Jay says 10:45 to 12:20 is \"1 hour 75 minutes\". What happened?",
       fig: '<svg viewBox="0 0 420 150" role="img" aria-label="Jay with a speech bubble">' + A2ART.jay(80, 52, 0.85, "hmm") +
         A2ART.bubble(150, 16, 240, 56, "1220 - 1045 = 175.\nSo 1 h 75 min?", 166) + '</svg>',
-      options: ["He took away like normal numbers, but an hour is 60 minutes, not 100", "He added the times instead of taking away", "He read a different bus from the timetable"],
+      options: ["He took away like normal numbers, but an hour is 60 minutes, not 100", "He added the two times together instead of taking one away", "He read the times off a different bus on the timetable"],
       answer: 0,
       slips: { 1: "1220 take away 1045 is 175: he did take away. The trouble is what 175 means.", 2: "The times are fine. Look at how he worked it out." },
       hint: "Can you have 75 minutes past the hour?",
@@ -378,7 +378,7 @@ function wrap(t, n, max){ var w = String(t).split(/\s+/), out = [], cur = ""; w.
         spicy: { q: "Jay says 23:40 to 01:10 is \"22 hours 30 minutes\". What happened?",
           fig: '<svg viewBox="0 0 420 150" role="img" aria-label="Jay with a speech bubble">' + A2ART.jay(80, 52, 0.85, "hmm") +
             A2ART.bubble(150, 16, 240, 56, "23:40 to 01:10...\n22 h 30 min?", 166) + '</svg>',
-          options: ["He counted backwards from 23:40 to 01:10. Forwards, it is only 1 h 30 min", "He forgot there are 60 minutes in an hour", "He is right: it is nearly a whole day"],
+          options: ["He counted backwards from 23:40 to 01:10. Forwards, it is only 1 h 30 min", "He forgot there are 60 minutes in an hour, not 100, when he took away", "He is right: it goes past midnight, so it is nearly a whole day"],
           slips: { 1: "His minutes are fine. Which way round the clock did he go?", 2: "From 23:40 to 01:10 the next night would be a day and a half. The next morning is much closer." },
           hint: "Count forwards: 20 minutes to midnight, then 1 h 10 min.",
           why: "Forwards: 20 min + 1 h 10 min = <b>1 h 30 min</b>. Unhand me, goblin: nobody is on that bus for 22 hours." } } },

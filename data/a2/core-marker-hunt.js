@@ -93,7 +93,7 @@ function qA(d){
     ez: { q: "What is marker <b>A</b> called?", hint: "The name of the page.", why: "<b>A</b> is the <b>title</b>.", slips: { 2: "Bullet points have dots." } },
     lv: { medium: { options: ["Title", "Subheading", "Caption", "Bold"], slips: { 1: "A subheading is smaller, for one section.", 2: "A caption goes under a picture.", 3: "It is bold, but it is bigger than that: it names the whole page." } },
       spicy: { q: "Marker <b>A</b> and marker <b>B</b> are both bigger than the rest. What is the difference?",
-        options: ["A is the title for the whole page; B is a subheading for one section", "A is a caption; B is a title", "A is bold; B is a bullet point", "There is no difference"],
+        options: ["A is the title for the whole page; B is a subheading for one section", "A is a caption for the picture; B is the title of the page", "A is in bold; B is a bullet point in a list", "There is no real difference: they are both just big words"],
         slips: { 1: "A caption goes under a picture.", 2: "Both are bold, but that is not what makes them different.", 3: "Look at the size, and at how much of the page each one covers." },
         why: "The <b>title</b> covers everything. A <b>subheading</b> only covers the section underneath it." } } };
 }
@@ -142,11 +142,11 @@ function qWhyNum(d){
 }
 function qWhyBullets(d){
   return { q: "Why are the things under <b>" + d.h1 + "</b> bullet points, not numbers?", fig: page(d),
-    options: ["They are separate things, and the order does not matter", "You must get them in that order", "They are not important"], answer: 0,
+    options: ["They are separate things, and the order does not matter", "You must get them in that order, one after another", "They are not that important, so they can be skipped"], answer: 0,
     slips: { 1: "Does it matter which you get first? Bullets say no.", 2: "You need all of them. Bullets just mean any order." },
     hint: "Does it matter which one you find first?", why: "Bullet points list <b>separate things in any order</b>. You could get them ready in any order.",
     ez: { q: "Why does this list have dots, not numbers?", hint: "Does the order matter?", why: "Dots mean: <b>any order</b>.", slips: { 1: "Dots mean any order.", 2: "You need them all. Dots just mean any order." } },
-    lv: { spicy: { options: ["They are separate things and the order does not matter", "They are in order of importance", "Bullets are quicker to type", "They are optional extras"],
+    lv: { spicy: { options: ["They are separate things and the order does not matter", "They are in order of importance, most important first", "Bullets are quicker for the writer to type than numbers", "They are optional extras you can get if you want"],
       slips: { 1: "Nothing on the page says the first one matters most.", 2: "Maybe, but that is about the writer. What do they tell the reader?", 3: "You need them all. The heading says so." } } } };
 }
 function qWhyBold(d){
@@ -156,7 +156,7 @@ function qWhyBold(d){
     hint: "What does bold make your eyes do?", why: "Bold makes your eyes stop. Writers use it for the bit you really must not miss.",
     ez: { q: "Why is this line in bold?<br><b>\"" + d.bold + "\"</b>", why: "Bold means: <b>do not miss this</b>." },
     lv: { spicy: { q: "The writer could have hidden <b>\"" + d.bold + "\"</b> inside a step. Why put it on its own line, in bold?",
-      options: ["So nobody misses it, because it is about safety or care", "To fill up space at the bottom", "Because it is the first step", "Because it is a caption"],
+      options: ["So nobody misses it, because it is about safety or care", "To fill up the space at the bottom of the page", "Because it is the first step, so it goes on its own", "Because it is the caption for the picture above it"],
       slips: { 1: "Writers rarely add lines just to fill space.", 2: "It is not numbered, and it is at the bottom.", 3: "Captions go with pictures." },
       why: "On its own and in bold, it stands out. That is the writer making sure the important bit gets read." } } };
 }

@@ -362,7 +362,7 @@ var HOTC = ["agree", "disagree", "unsure"];
 R.hot = function(f){
   var s = f.d, opts = s.opts || ["Agree", "Disagree", "Not sure"], t = tally(f, opts.length), rev = S.rev[fi];
   return '<p class="kicker hotk">Hot take</p>' + E(f.path + ".take", "h1", "ft hottake", "") +
-    '<div class="opts q hot n' + Math.min(4, Math.max(2, opts.length)) + '">' + opts.map(function(o, i){
+    '<div class="opts q hot n' + Math.min(4, Math.max(2, opts.length)) + (rev && s.flip ? " revd" : "") + '">' + opts.map(function(o, i){
       return '<div class="opt hc ' + (HOTC[i] || "unsure") + '" data-o="' + i + '"><span class="card3"></span>' + E(f.path + ".opts." + i, "span", "", o) +
         '<div class="tally">' + dots(t[i]) + '</div><button class="minus" data-minus="' + i + '" aria-label="One less">-</button></div>';
     }).join("") + '</div>' + bar(t) +
@@ -370,18 +370,35 @@ R.hot = function(f){
       : '<p class="hint">Hands up, or hold up a colour card. Someone from each side says why. Changing your mind later is allowed.</p>');
 };
 
+/* 1 Dec 2026: the right answer was nearly always A, so the room learned to pick A.
+   Options with a right answer now show in a mixed order that stays the same every
+   time that slide is shown (seeded by the lesson and the slide). Only the order on
+   the board changes: tallies, edits and the summary all use the file's own order.
+   "All of them", "Any", "Both", "None" and "Neither" options stay at the end.
+   fixed:true on a slide keeps the file's order. */
+function optOrder(f, opts){
+  var s = f.d || {}, ord = opts.map(function(o, i){ return i; });
+  if(s.fixed || s.a == null || opts.length < 2 || editing) return ord;
+  var txt = function(i){ var o = opts[i]; return String(typeof o === "string" ? o : (o && o.t) || ""); };
+  var pin = ord.filter(function(i){ return /^\s*(all|any|both|none|neither)\b/i.test(txt(i)); });
+  var mix = ord.filter(function(i){ return pin.indexOf(i) < 0; });
+  var key = (meta ? meta.id : "") + "|" + f.path, h = 2166136261;
+  for(var k = 0; k < key.length; k++){ h ^= key.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
+  for(var j = mix.length - 1; j > 0; j--){ h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; var r = h % (j + 1), tmp = mix[j]; mix[j] = mix[r]; mix[r] = tmp; }
+  return mix.concat(pin);
+}
 R.predict = function(f){
-  var s = f.d, opts = s.opts || [], t = tally(f, opts.length), rev = S.rev[fi];
+  var s = f.d, opts = s.opts || [], t = tally(f, opts.length), rev = S.rev[fi], ord = optOrder(f, opts);
   var kick = f.exit ? "Exit vote " + f.exit + " of " + f.of : f.check ? "Quick check" : (s.kicker || "Guess first");
   var cls = opts.length === 3 ? "n3" : opts.length === 2 ? "n2" : opts.length >= 4 ? "n4" : "";
   var big = opts.some(function(o){ return o && o.art; });
   if(big && opts.length === 4) cls = "n4\" style=\"grid-template-columns:repeat(4,1fr)";
   return '<p class="kicker">' + kick + '</p>' + (s.title ? E(f.path + ".title", "h1", "ft small", "") : "") +
     E(f.path + ".q", "p", "lead", "") +
-    '<div class="opts q ' + cls + (rev && s.why ? " rev" : "") + '">' + opts.map(function(o, i){
-      var right = rev && s.a === i, txt = typeof o === "string" ? o : o.t;
+    '<div class="opts q ' + cls + (rev && s.why ? " rev" : "") + '">' + ord.map(function(i, pos){
+      var o = opts[i], right = rev && s.a === i, txt = typeof o === "string" ? o : o.t;
       return '<div class="opt' + (right ? " right" : rev && s.a != null ? " dim" : "") + '" data-o="' + i + '">' +
-        '<span class="letter">' + "ABCDEF".charAt(i) + '</span>' +
+        '<span class="letter">' + "ABCDEF".charAt(pos) + '</span>' +
         (typeof o === "string" ? E(f.path + ".opts." + i, "span", "") : (o.art || "") + E(f.path + ".opts." + i + ".t", "span", "")) +
         '<div class="tally">' + dots(t[i]) + '</div><button class="minus" data-minus="' + i + '" aria-label="One less">-</button></div>';
     }).join("") + '</div>' +
@@ -429,7 +446,7 @@ R.realworld = function(f){
   var s = f.d, tr = trim(f, s, "text");
   return '<div class="rw"><div><span class="tag">Where you\'d meet this</span>' + E(f.path + ".title", "h1", "ft small", "") + leadHtml(f, "text", "lead", tr.cut) +
     (ccNow() ? '<p class="ccline"><span class="cctag">' + esc(ccNow().week) + '</span> ' + esc(ccNow().line) + '</p>' : "") + '</div>' +
-    '<div class="artbox' + (s.photo && !s.art ? " photoonly" : "") + '">' + (s.art || (s.photo ? "" : A.svg("-140 -110 300 220", A.bonnie(10, 10, 1.6, "happy")))) + photo(s.photo) + '</div></div>'; + doBlock(f);
+    '<div class="artbox' + (s.photo && !s.art ? " photoonly" : "") + '">' + (s.art || (s.photo ? "" : A.svg("-140 -110 300 220", A.bonnie(10, 10, 1.6, "happy")))) + photo(s.photo) + '</div></div>' + doBlock(f);
 };
 /* a real photo: fills the box on its own, or pinned to the corner of a drawing like a polaroid. Tap to enlarge. */
 function photo(p){

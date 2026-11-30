@@ -477,7 +477,7 @@ var STEPS = '<svg viewBox="0 0 540 220" role="img" aria-label="Three steps: chop
         medium: { o: ["She runs round the pond every morning.", "The park has a pond.", "Parks are found in most towns."],
           s: ["It is about the park, but it does not link back to Bonnie loving it.", "It drifts away to parks in general."] },
         spicy: { q: "Which sentence links on best, keeping the same idea <b>and</b> using a link?" + task("Bonnie loves the park more than anywhere."),
-          o: ["This is mainly because of the ducks, which she is sure are her friends.", "The park has a pond with ducks.", "Ducks can live for ten years."],
+          o: ["This is mainly because of the ducks, which she is sure are her friends.", "The park also has a big pond in the middle, with lots of ducks on it.", "Ducks can live for about ten years, and some live even longer than that."],
           s: ["On topic, but nothing links it to Bonnie loving the park.", "It drifts off to ducks in general."],
           why: "<b>This</b> points back and <b>because</b> gives a reason, all on the same idea." } },
       { q: "Which sentence links on best after this one?" + task("Our team won the cup."),

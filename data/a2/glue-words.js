@@ -392,7 +392,7 @@ function mountGlue(el, api){
       ez: { q: "Which one is best glued?", hint: "Look for when, they, so and finally.", why: "<b>When</b>, <b>They</b>, <b>so</b> and <b>Finally</b> glue it.", slips: { 0: "Choppy. No glue words.", 2: "Too many ands. It is one long string." } },
       why: "\"When\" joins, \"They\" points back, \"so...that\" shows a result, and \"Finally\" marks the end.",
       lv: { spicy: { q: "A writer wants to improve the glue in this paragraph. Which change helps most?<p class=\"a2task\">We reached [[place]]. Then we met [[crew]]. Then they showed us a [[thing]]. Then it started to rain, then we left.</p>",
-        options: ["Swap the run of \"then\" for varied markers and joins: \"As soon as...\", \"Within minutes...\", \"so\"", "Add more \"then\" so the order is extra clear", "Replace every pointing word with the full name", "Split every sentence into its own paragraph"],
+        options: ["Swap the run of \"then\" for varied markers and joins: \"As soon as...\", \"Within minutes...\", \"so\"", "Add even more \"then\" so the order of what happened is extra clear to the reader", "Replace every pointing word like \"they\" and \"it\" with the full name each time", "Split every sentence into a paragraph of its own so each one stands out more"],
         answer: 0,
         slips: { 1: "More \"then\" makes it even more repetitive.", 2: "That brings back the clunky repetition the pointing words removed.", 3: "These sentences belong to one stop. Splitting them breaks the paragraph." },
         hint: "What is repeated over and over?",

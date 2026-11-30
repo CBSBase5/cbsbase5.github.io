@@ -197,7 +197,7 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
 
     { type: "mc", topic: "Follow the line", explain: true,
       q: "\"Some people say it brings money into local shops. But most of that money goes straight to the company.\" Why does the writer mention the other side at all?",
-      options: ["To look fair, then knock it down straight away so their own view gets the last word", "Because the writer has changed their mind", "To prove the other side is right", "By accident, it does not fit the argument"],
+      options: ["To look fair, then knock it down straight away so their own view gets the last word", "Because the writer has changed their mind halfway through and now agrees", "To prove the other side is right, so the reader trusts the writer more", "By accident: it is a sentence that does not really fit the argument"],
       answer: 0,
       slips: { 1: "The conclusion still says shut it down. They have not changed their mind.", 2: "The \"But\" straight after shows they do not agree with it.", 3: "It is a deliberate move. Writers use it a lot." },
       hint: "What comes straight after the other side's point?",
@@ -244,7 +244,7 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
 
     { type: "mc", topic: "Points of view",
       q: "In the news piece, what is the <b>writer's</b> own point of view?",
-      options: ["They think the people who live nearby are being ignored, and they are not happy about it", "They are all for the plans, like Sam", "They have no view: the whole piece is neutral", "They think the company will listen to everyone"],
+      options: ["They think the people who live nearby are being ignored, and they are not happy about it", "They are all for the plans, just like Sam, and think the town will benefit", "They have no view at all: the whole piece just reports what other people say", "They think the company will listen to everyone and sort it out fairly"],
       answer: 0,
       slips: { 1: "That is Sam's view. The writer is a separate voice.", 2: "Most of it is reporting, but \"Sadly, as usual\" in the last line is an opinion.", 3: "The company says that. The writer's last line suggests they do not believe it." },
       hint: "Look at the very last sentence. Which words are opinions?",
@@ -310,7 +310,7 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
 
     { type: "mc", topic: "Points of view",
       q: "In the news piece, Mo (against) gets the last quote, and then the writer finishes on \"ignored\". What is the effect of this order?",
-      options: ["The reader finishes with the against side ringing in their ears, so they are more likely to side with the residents", "It makes the piece perfectly balanced", "It makes Sam's view seem the strongest", "It has no effect: order does not matter"],
+      options: ["The reader finishes with the against side ringing in their ears, so they are more likely to side with the residents", "It makes the piece perfectly balanced, because both sides get a quote and the same space", "It makes Sam's view seem the strongest, because Sam was the first person quoted", "It has no effect, because readers weigh up everything they read equally"],
       answer: 0,
       slips: { 1: "Both sides are there, but the order is not neutral. Who gets the last word?", 2: "Sam comes first and is quickly forgotten.", 3: "Order matters a lot. People remember what they hear last." },
       hint: "What is the last thing the reader reads?",
@@ -337,7 +337,7 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
 
     { type: "mc", topic: "Facts used for effect",
       q: "Why does the writer of the first article include \"Last year, 300 people complained about the traffic\"?",
-      options: ["A precise number sounds certain, so the problem seems big and real, not just the writer's opinion", "To show the writer counted the complaints personally", "To give the other side's point of view", "To make the article longer"],
+      options: ["A precise number sounds certain, so the problem seems big and real, not just the writer's opinion", "To show the writer counted every complaint personally, so they know it is true", "To give the other side's point of view, so the article looks fair and balanced", "To make the article longer and more detailed, so it looks like proper news"],
       answer: 0,
       slips: { 1: "We do not know who counted. The point is how the number makes it sound.", 2: "Complaints support the writer's side, not the other side.", 3: "Every sentence in a short argument has a job. This one is evidence." },
       hint: "How does a number make a claim sound?",
@@ -447,7 +447,7 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
 
     { type: "mc", topic: "Facts used for effect",
       q: "\"[[Expert]] says [[plan]] is the best thing to happen to the town in fifty years.\" Why include this quote?",
-      options: ["An expert sounds trustworthy, so their opinion feels like a fact, even though it is still an opinion", "Because it is a fact that can be checked", "To show the other side of the argument", "Because experts are never wrong"],
+      options: ["An expert sounds trustworthy, so their opinion feels like a fact, even though it is still an opinion", "Because it is a fact that anyone could check, so it makes the argument proven", "To show the other side of the argument, so the piece looks fair to the reader", "Because experts are never wrong, so the reader has to accept what they say"],
       answer: 0,
       slips: { 1: "\"The best thing in fifty years\" is a judgement. An expert said it, but it is still an opinion.", 2: "It supports the writer's side.", 3: "Experts can be wrong, and an opinion from an expert is still an opinion." },
       hint: "Is \"the best thing in fifty years\" checkable?",
@@ -516,7 +516,7 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
 
     { type: "mc", topic: "Opinions in disguise",
       q: "\"Everyone knows [[plan]] is a waste of money.\" What is the trick, and what does it do?",
-      options: ["An opinion dressed up as a fact: \"Everyone knows\" makes the reader feel silly for disagreeing", "A statistic: it gives the exact cost", "An expert quote: it borrows someone's authority", "A neutral fact: it can be checked"],
+      options: ["An opinion dressed up as a fact: \"Everyone knows\" makes the reader feel silly for disagreeing", "A statistic: it tells the reader exactly how much money is being wasted", "An expert quote: it borrows the authority of someone who knows about money", "A neutral fact: it is something that could be checked and proved true"],
       answer: 0,
       slips: { 1: "There is no number here.", 2: "No expert is named. \"Everyone\" is nobody in particular.", 3: "\"A waste of money\" is a judgement. You could not check what everyone knows." },
       hint: "Could you check what \"everyone\" knows?",

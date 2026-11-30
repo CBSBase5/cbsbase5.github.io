@@ -2,10 +2,12 @@
    Base 5 Lessons - Scientific and Environmental
    Earth and atmosphere, lesson 2 of 3: The air up there
    45 minutes (first half of the Thursday project slot).
-   Leads into "What is it made of?". Shape as /lessons/l/ac-arch-1.js. ASCII only.
+   Leads into "What is it made of?".
+   Rebuilt 1 Dec 2026: story first, something to do on every slide,
+   surprising answers. The 23 Nov rework is folded in. ASCII only.
    ========================================================== */
 (function(){
-var A = window.LART, S = A.svg, T = A.T, I = A.icon, INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", GREEN = "#1e9e5a";
+var A = window.LART, S = A.svg, T = A.T, I = A.icon, P = A.person, INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", GREEN = "#1e9e5a";
 
 function pie(cx, cy, r, build){
   /* nitrogen 78, oxygen 21, argon and the rest 1 */
@@ -33,19 +35,37 @@ function layers(){
   return S("0 0 1000 420", g);
 }
 
+/* a balloon capsule at the edge of space, a person stepping out */
+function edge(){
+  var g = '<defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1a"/><stop offset=".6" stop-color="#14325a"/><stop offset="1" stop-color="#5fb3d8"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sp)"/>';
+  for(var i = 0; i < 30; i++) g += '<circle class="twinkle" style="animation-delay:' + (i % 7) * 0.3 + 's" cx="' + ((i * 197) % 1600) + '" cy="' + ((i * 83) % 420) + '" r="2.5" fill="#fff6d6"/>';
+  g += '<path d="M-100 1000Q800 640 1700 1000" fill="#3a7fb5" stroke="#9fd6ee" stroke-width="18"/>';
+  g += '<g class="float"><ellipse cx="1150" cy="140" rx="150" ry="190" fill="#e8eef2" opacity=".9" stroke="' + INK + '" stroke-width="4"/><path d="M1060 300L1110 460M1240 300L1190 460" stroke="' + INK + '" stroke-width="3"/>' +
+    '<rect x="1080" y="460" width="140" height="130" rx="18" fill="#d9dde0" stroke="' + INK + '" stroke-width="5"/><rect x="1110" y="490" width="80" height="80" rx="10" fill="#14325a"/>' +
+    P(1290, 660, 1.4, { pose: "out", top: "#e8eef2", legs: "#e8eef2", hat: "helmet", hatCol: "#e8eef2", noShadow: true }) + '</g>';
+  g += A.card(880, 640, 300, 60, "39 km up", 30, YELLOW, -3);
+  return g;
+}
+
 window.B5LESSON = {
   id: "se-earth-2",
   title: "The air up there",
   mins: 45,
-  cc: [
-    { week: "STEAM for Good", line: "Scientists measuring the air found a hole in the ozone layer. The world banned the gases causing it, and the ozone layer is slowly healing." }
-  ],
+  cc: [ { week: "STEAM for Good", line: "Scientists measuring the air found a hole in the ozone layer. The world banned the gases causing it, and the ozone layer is slowly healing." } ],
   cover: { line: "You breathe about 20,000 times a day. What's actually in it, and how far up does it go?", art: S("0 0 700 440", A.scene(700, 440, { ground: 400, sun: [580, 80] }) + '<g class="float">' + A.bird(220, 160, 1.2) + A.bird(320, 120, 0.8) + '</g>' + A.bonnie(150, 362, 0.55)) },
 
   warm: {
     wordle: { word: "OXYGEN", hint: "The gas in air that keeps you alive.", say: "Six letters." },
-    wyr: { a: "Float in a hot air balloon to the edge of space", b: "Ride a rocket straight up", twist: "The balloon would run out of air to float on long before space. Air gets thinner and thinner the higher you go.", say: "Ask: which would be scarier?" }
+    wyr: { a: "Float in a hot air balloon to the edge of space", b: "Ride a rocket straight up",
+      artA: S("0 0 300 220", '<rect width="300" height="220" fill="#8fd3ec"/><g class="float"><circle cx="150" cy="80" r="56" fill="' + ORANGE + '" stroke="' + INK + '" stroke-width="4"/><path d="M110 120L134 170M190 120L166 170" stroke="' + INK + '" stroke-width="3"/><rect x="130" y="170" width="40" height="30" rx="4" fill="#b5793f" stroke="' + INK + '" stroke-width="3"/></g>'),
+      artB: S("0 0 300 220", '<rect width="300" height="220" fill="#14325a"/><g class="float"><path d="M150 30q30 30 30 90v40h-60v-40q0 -60 30 -90z" fill="#e8eef2" stroke="' + INK + '" stroke-width="4"/><circle cx="150" cy="90" r="12" fill="#5fb3d8" stroke="' + INK + '" stroke-width="3"/><path d="M135 165q15 40 30 0" fill="' + ORANGE + '" class="flicker"/></g>'),
+      twist: "The balloon would run out of air to float on long before space. Air gets thinner and thinner the higher you go.", say: "Ask: which is scarier?" }
   },
+
+  opener: [
+    { take: "Space is really, really far away.", flip: "Space starts about 100 km up. That is closer than London is to Birmingham. If you could drive straight up, you would be there in about an hour." },
+    { take: "Air weighs nothing.", flip: "The air in this room weighs roughly as much as two or three adults. You don't feel it because it pushes on you from every side at once." }
+  ],
 
   recap: {
     items: [
@@ -53,7 +73,7 @@ window.B5LESSON = {
       { q: "Where does lava come from?", a: "Magma from the mantle, pushing up through cracks in the crust." },
       { q: "How do we know what's inside the Earth?", a: "Earthquake waves travelling through it." }
     ],
-    say: "From last Thursday."
+    say: "From last time."
   },
 
   objective: {
@@ -65,7 +85,7 @@ window.B5LESSON = {
 
   sections: [
     {
-      kind: "hook", title: "What's in a breath?", mins: 8,
+      kind: "hook", title: "What's in a breath?", mins: 9,
       slides: [
         {
           type: "predict", title: "Guess first",
@@ -73,50 +93,91 @@ window.B5LESSON = {
           opts: ["Oxygen", "Nitrogen", "Carbon dioxide"],
           a: 1,
           why: "Nitrogen, by a long way: about 78 in every 100 bits of air. Oxygen is about 21. Most people guess oxygen.",
-          say: "Most people get this wrong, which is the fun."
+          say: "Get a hands up for each before revealing."
         },
         { title: "What's in air", stack: true, artWidth: 1050, art: S("0 0 800 400", pie(220, 210, 170, true)),
-          say: "Click through. Ask: if oxygen is only 21 in every 100, why don't we run out? (Plants keep making more.)" }
+          do: { how: "shout", ask: "Roughly what fraction of the air is oxygen?", a: "About a fifth (21%)." },
+          say: "Click through the slices." },
+        {
+          type: "predict", title: "Breathing out",
+          q: "The air you breathe OUT still has oxygen in it. How much?",
+          opts: ["About 16 in every 100", "None: you used it all", "More than you breathed in"],
+          a: 0,
+          why: "About 16 in every 100. Your body only takes a little from each breath, which is why rescue breaths in first aid work.",
+          say: "None is the tempting one."
+        }
       ],
-      check: { q: "Which gas makes up most of the air?", opts: ["Nitrogen", "Oxygen", "Helium"], a: 0, why: "Nitrogen: about 78 in every 100." }
+      check: { q: "Which gas makes up most of the air?", opts: ["Nitrogen", "Oxygen", "Carbon dioxide"], a: 0, why: "About 78% nitrogen and 21% oxygen. Carbon dioxide is a tiny amount." }
     },
     {
-      kind: "explore", title: "Up through the layers.", mins: 15,
+      kind: "explore", title: "Up through the layers.", mins: 16,
       slides: [
         { title: "The layers of the sky", text: "The air around Earth is called the <b>atmosphere</b>. It has layers too:", stack: true, artWidth: 1250, art: layers(),
-          say: "Click from the bottom up. Planes cruise near the top of the troposphere." },
+          do: { how: "point", ask: "Point to the layer planes fly in.", a: "Big jets cruise near the top of the troposphere, or just above it." },
+          say: "Click up through the layers." },
+        {
+          type: "predict", title: "Higher than Everest?",
+          q: "A passenger jet cruising to Spain is...",
+          opts: ["Higher than the top of Everest", "Lower than the top of Everest", "About the same height"],
+          a: 0,
+          why: "Jets cruise about 11 km up. The top of Everest is 8.8 km. Climbers up there are standing in air thinner than a plane cabin is allowed to get.",
+          say: "Lots will say lower."
+        },
         {
           type: "sort", title: "Which layer?", q: "Low down, or way up high?",
           bins: ["Troposphere (where we are)", "Higher up"],
           cards: [
-            { t: "Rain and clouds", b: 0 }, { t: "The ozone layer", b: 1 }, { t: "Birds flying", b: 0 },
-            { t: "Shooting stars burning up", b: 1 }, { t: "Wind and storms", b: 0 }, { t: "The space station", b: 1 }
+            { t: "Rain and clouds", b: 0 }, { t: "The ozone layer", b: 1 }, { t: "Birds flying", b: 0 }, { t: "Shooting stars burning up", b: 1 },
+            { t: "Wind and storms", b: 0 }, { t: "The space station", b: 1 }, { t: "Fog", b: 0 }, { t: "The northern lights", b: 1 }
           ],
-          say: "Planes are a trick question: they fly near the top of the troposphere."
+          why: "The northern lights glow about 100 km up, where the Sun's particles hit the thin air.",
+          say: "Shooting stars and northern lights surprise people."
         },
         {
           type: "predict", title: "Thin air",
           q: "Why do climbers on very high mountains often carry oxygen?",
-          opts: ["The air is thinner up high, so each breath has less oxygen", "Mountains have no air at all", "It's for cooking"],
+          opts: ["The air is thinner up high, so each breath holds less oxygen", "There is a smaller share of oxygen in the air up high", "It is too cold to breathe properly"],
           a: 0,
-          why: "Air gets thinner the higher you go. There's still oxygen, but each breath gets less of it."
-        }
+          why: "The mix is the same, about 21% oxygen, but the air is so thin that each breath holds much less of it."
+        },
+        { title: "The highest jump", bleed: true, cardRight: false, kicker: "New Mexico, 2012", text: "A skydiver rode a balloon 39 km up, then stepped off. He fell faster than the speed of sound.",
+          art: S("0 0 1600 900", edge()),
+          do: { how: "think", ask: "Why did he need a full space suit, not just a coat?", a: "Up there the air is so thin you can't breathe, and without pressure your body fluids start to boil." },
+          say: "His name was Felix Baumgartner. Two years later someone went a little higher." },
+        { type: "hot", take: "Planes fly above the weather.", flip: "Mostly. Big jets cruise above most clouds, but tall storm clouds can reach even higher, so pilots fly round them." }
       ],
-      check: { q: "All our weather happens in the...", opts: ["Troposphere", "Thermosphere", "Inner core"], a: 0, why: "The troposphere, the lowest layer." }
+      check: { q: "All our weather happens in the...", opts: ["Troposphere", "Stratosphere", "Ozone layer"], a: 0, why: "The troposphere, the layer we live in." }
     },
     {
       kind: "explain", title: "Our blanket.", mins: 10,
       slides: [
         { title: "Why the atmosphere matters", pts: ["It gives us oxygen to breathe", "The ozone layer blocks lots of the Sun's harmful rays", "It keeps the Earth warm, like a blanket", "It burns up most space rocks before they land"], build: true, ptsFrom: 1,
           art: S("0 0 480 420", '<rect width="480" height="420" fill="#0f2a40"/><circle cx="240" cy="230" r="150" fill="#5fb3d8" opacity=".5"/><circle cx="240" cy="230" r="120" fill="#3a7fb5" stroke="' + INK + '" stroke-width="4"/><path d="M180 180q30 -30 70 0t50 40M170 270q40 10 60 -10" stroke="#3f9a5a" stroke-width="18" fill="none" stroke-linecap="round"/><circle class="pulse" cx="420" cy="60" r="30" fill="' + YELLOW + '"/>'),
-          say: "Ask: which one matters most?" },
+          do: { how: "pair", ask: "Which job of the atmosphere matters most?", a: "No single answer. We would be in trouble without any of them." },
+          say: "Click through the four jobs." },
+        {
+          type: "predict", title: "No blanket",
+          q: "Without the atmosphere keeping heat in, Earth's average temperature would be about...",
+          opts: ["Minus 18 C", "15 C, same as now", "100 C"],
+          a: 0,
+          why: "About minus 18 C instead of plus 15 C. The gases in the air keep the Earth warm enough for liquid water.",
+          say: "Some will think no air means hotter."
+        },
+        {
+          type: "predict", title: "The hole in the sky",
+          q: "In 1985 scientists found a hole in the ozone layer. What happened next?",
+          opts: ["Countries banned the gases causing it, and it's healing", "Nothing, and it's still growing", "Scientists patched it with a machine"],
+          a: 0,
+          why: "Every country in the world signed up to ban the gases, which were in old fridges and spray cans. It's on track to heal by about 2066.",
+          say: "A rare bit of good news. STEAM for Good next week links to this."
+        },
         {
           type: "vote", title: "Air quiz", q: "Which surprised you most?",
-          opts: ["Air is mostly nitrogen", "Space starts about 100 km up", "Shooting stars burn up in the air", "Planes fly in the weather layer"],
-          say: "100 km is about the same as driving to the next big city."
+          opts: ["Air is mostly nitrogen", "Space starts about 100 km up", "Planes fly higher than Everest", "Air weighs something"],
+          say: "Ask why."
         }
       ],
-      check: { q: "The ozone layer...", opts: ["Blocks lots of the Sun's harmful rays", "Makes rain", "Is made of nitrogen"], a: 0, why: "It blocks lots of harmful ultraviolet light." }
+      check: { q: "The ozone layer...", opts: ["Blocks lots of the Sun's harmful rays", "Keeps the Earth warm like a blanket", "Makes the sky blue"], a: 0, why: "It blocks harmful UV. The blanket is greenhouse gases, and the blue sky is sunlight scattering." }
     }
   ],
 
@@ -124,48 +185,22 @@ window.B5LESSON = {
     title: "Air in everyday life",
     text: "Weather forecasts, aeroplane cabins being pressurised, mountain climbers, astronauts, and sun cream on a sunny day: all about the atmosphere.",
     art: layers(),
-    say: "Ask: what's the weather doing today, and which layer is it in?"
+    do: { how: "think", ask: "Why do your ears pop on a plane?", a: "The air pressure changes as you go up and down." },
+    say: "Ask: who has had their ears pop?"
   },
 
   exit: [
-    { q: "Most of the air is...", opts: ["Nitrogen", "Oxygen"], a: 0, why: "Nitrogen, about 78 in every 100." },
-    { q: "Weather happens in the...", opts: ["Troposphere", "Stratosphere"], a: 0, why: "The lowest layer." },
-    { q: "Space starts about...", opts: ["100 km up", "1 km up"], a: 0, why: "About 100 km up." }
+    { q: "Most of the air is...", opts: ["Nitrogen", "Oxygen", "Carbon dioxide"], a: 0, why: "Nitrogen, about 78%." },
+    { q: "Weather happens in the...", opts: ["Troposphere", "Stratosphere", "Thermosphere"], a: 0, why: "The troposphere." },
+    { q: "Space starts about...", opts: ["100 km up", "10 km up", "1,000 km up"], a: 0, why: "About 100 km up." }
   ],
 
   driving: {
     angle: "If you could time travel to a time before plants made oxygen, you couldn't breathe. Should time travellers have to check the air before every trip?",
     opts: ["Yes, check first", "Just take an oxygen tank", "I'm not going"],
-    say: "Fun one."
+    say: "Ask: what else would you check?"
   },
 
-  surprise: { at: "sections.1.slides.0", kind: "bird", x: 1460, y: 620, say: "Some geese fly over the Himalayas, higher than most clouds. Show offs." }
+  surprise: { at: "sections.1.slides.0", kind: "bird", x: 1460, y: 620, say: "Bar headed geese fly over the Himalayas, nearly as high as Everest. Show offs." }
 };
 })();
-
-/* ---------- Rework, 23 Nov 2026 ----------
-   Hot take opener (the hook comes straight after it), harder questions with
-   tempting wrong answers, and something for the room to do on every slide.
-   Read by lessons/engine.js (opener, rework, do, type "hot", bleed).
-   Board edits (edits) still win over anything here. */
-(function(L){
-if(!L) return;
-L.opener = [
-  { take: "Space is really, really far away.", flip: "Space starts about 100 km up. That is closer than London is to Birmingham. If you could drive straight up, you would be there in about an hour." }
-];
-L.rework = {
-  "sections.0.slides.1.do": { how: "shout", ask: "Roughly what fraction of the air is oxygen?", a: "About a fifth (21%)." },
-  "sections.0.check": { q: "Which gas makes up most of the air?", opts: ["Nitrogen", "Oxygen", "Carbon dioxide"], a: 0, why: "About 78% nitrogen and 21% oxygen. Carbon dioxide is a tiny amount." },
-  "sections.1.slides.0.do": { how: "point", ask: "Point to the layer planes fly in.", a: "Big jets cruise near the top of the troposphere, or just above it." },
-  "sections.1.slides.2.opts": ["The air is thinner up high, so each breath holds less oxygen", "There is a smaller share of oxygen in the air up high", "It is too cold to breathe properly"],
-  "sections.1.slides.2.why": "The mix is the same, about 21% oxygen, but the air is so thin that each breath holds much less of it.",
-  "sections.1.slides.+": { type: "hot", take: "Planes fly above the weather.", flip: "Mostly. Big jets cruise above most clouds, but tall storm clouds can reach even higher, so pilots fly round them." },
-  "sections.1.check": { q: "All our weather happens in the...", opts: ["Troposphere", "Stratosphere", "Ozone layer"], a: 0, why: "The troposphere, the layer we live in." },
-  "sections.2.slides.0.do": { how: "pair", ask: "Which job of the atmosphere matters most?", a: "No single answer. We would be in trouble without any of them." },
-  "sections.2.check": { q: "The ozone layer...", opts: ["Blocks lots of the Sun's harmful rays", "Keeps the Earth warm like a blanket", "Makes the sky blue"], a: 0, why: "It blocks harmful UV. The blanket is greenhouse gases, and the blue sky is sunlight scattering." },
-  "realworld.do": { how: "think", ask: "Why do your ears pop on a plane?", a: "The air pressure changes as you go up and down." },
-  "exit.0": { q: "Most of the air is...", opts: ["Nitrogen", "Oxygen", "Carbon dioxide"], a: 0, why: "Nitrogen, about 78%." },
-  "exit.1": { q: "Weather happens in the...", opts: ["Troposphere", "Stratosphere", "Thermosphere"], a: 0, why: "The troposphere." },
-  "exit.2": { q: "Space starts about...", opts: ["100 km up", "10 km up", "1,000 km up"], a: 0, why: "About 100 km up." }
-};
-})(window.B5LESSON);

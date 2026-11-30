@@ -639,15 +639,15 @@ var HOWTO = '<svg viewBox="0 0 520 250" role="img" aria-label="Instructions with
 
     { type: "mc", topic: "Instructions", explain: true,
       q: "Jay wrote how to feed the birds like a diary: <b>Today I filled the feeder, then I hung it up.</b> Why might someone who wants to do it themselves prefer instructions?",
-      options: ["Numbered steps with bossy verbs are easier to follow", "Diaries are always too short", "Birds cannot read diaries"],
+      options: ["Numbered steps with bossy verbs are easier to follow", "Diaries are always too short to explain a whole job", "Instructions have to be written in the past tense"],
       answer: 0,
-      slips: { 1: "Diaries can be any length. The problem is that it tells you what Jay did, not what you should do.", 2: "True, but the birds are not the ones following it." },
+      slips: { 1: "Diaries can be any length. The problem is that it tells you what Jay did, not what you should do.", 2: "Instructions use bossy verbs in the present: \"Fill the feeder.\" The diary is the one in the past." },
       hint: "Who is the reader, and what are they trying to do?",
       why: "The reader wants to do it. Numbered steps and bossy verbs tell them exactly what to do next.",
       ez: { q: "Jay wrote <b>Today I filled the feeder.</b> Why would steps help a reader more?", hint: "What is the reader trying to do?", why: "Steps with bossy verbs say what to do next.",
         slips: { 1: "It tells you what Jay did, not what to do.", 2: "True! But birds are not the readers." } },
       lv: { spicy: { q: "Jay wrote how to feed the birds like a diary: <b>Today I filled the feeder, then I hung it up.</b> What is the best reason to turn it into instructions?",
-        options: ["The reader is doing the task, so they need commands in order they can glance back at", "Instructions are more formal than diaries", "Diaries cannot have more than one step"],
+        options: ["The reader is doing the task, so they need commands in order they can glance back at", "Instructions are more formal than diaries, and formal writing is always better", "Diaries cannot describe more than one step, so the second step gets lost"],
         slips: { 1: "Instructions can be friendly. The reason is about what the reader is doing.", 2: "A diary can describe lots of steps. It just does not tell the reader what to do." },
         why: "Format follows purpose: someone mid task needs short commands, in order, that are easy to find again." } } },
 

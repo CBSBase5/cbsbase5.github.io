@@ -222,6 +222,60 @@ function ccScene(id){
   return '<div class="ccscene" style="background:linear-gradient(170deg,' + L.bg + ',' + L.bg2 + ')">' + SC.draw(L.scene, L) + '</div>';
 }
 
-window.LART = { svg: svg, T: T, bonnie: bonnie, bambi: bambi, jay: jay, bird: bird, hand: hand, bubble: bubble, icon: icon, iconRow: iconRow, scene: scene, INK: INK,
+
+/* ---------- people (1 Dec 2026 lessons rework) ----------
+   person(x, y, s, o): a whole person standing on x, y (feet), about 190 tall at s 1.
+   o.pose: stand, wave, point, up, out, climb, balance, sit, walk, think, reach, crouch
+   o.top (shirt), o.legs (trousers), o.hair, o.skin, o.hat ("helmet", "cap", "hood"),
+   o.mood ("", "happy", "worried", "wow"), o.flip (face the other way), o.cls (an animation class) */
+var SKINS = ["#f1c7a1", "#d9a27c", "#a8714d", "#7a4a2e", "#f6d3b5"];
+function person(x, y, s, o){
+  o = o || {}; s = s || 1;
+  var sk = o.skin || SKINS[0], top = o.top || TEAL, lg = o.legs || "#3b4a52", hair = o.hair || "#4a2f1d", pose = o.pose || "stand";
+  var L = {
+    stand: ["M-7 -82L-13 -2", "M7 -82L13 -2"], walk: ["M-5 -82L-24 -2", "M5 -82L20 -4"],
+    climb: ["M-7 -82L-30 -62L-26 -30", "M7 -82L12 -2"], balance: ["M-3 -82L-3 -2", "M6 -82L32 -62L24 -40"],
+    sit: ["M-7 -82L28 -80L30 -30", "M7 -82L40 -78L42 -30"], crouch: ["M-7 -82L-30 -58L-20 -30", "M7 -82L30 -58L22 -30"],
+    up: ["M-7 -82L-13 -2", "M7 -82L13 -2"]
+  }[pose] || ["M-7 -82L-13 -2", "M7 -82L13 -2"];
+  var Ar = {
+    stand: [[-14, -128, -24, -84], [14, -128, 24, -84]], wave: [[-14, -128, -24, -84], [14, -128, 36, -152, 40, -184]],
+    point: [[-14, -128, -24, -84], [14, -128, 64, -132]], up: [[-14, -128, -34, -182], [14, -128, 34, -182]],
+    out: [[-14, -128, -64, -124], [14, -128, 64, -124]], balance: [[-14, -128, -66, -136], [14, -128, 66, -136]],
+    climb: [[-14, -128, -26, -180], [14, -128, 38, -158]], reach: [[-14, -128, -24, -84], [14, -128, 30, -170]],
+    think: [[-14, -128, -24, -84], [14, -128, 26, -106, 10, -146]], sit: [[-14, -128, -22, -86], [14, -128, 26, -88]],
+    walk: [[-14, -128, -30, -90], [14, -128, 28, -92]], crouch: [[-14, -128, -40, -100], [14, -128, 40, -100]]
+  }[pose] || [[-14, -128, -24, -84], [14, -128, 24, -84]];
+  var lift = pose === "crouch" ? 28 : pose === "sit" ? 0 : 0;
+  var g = '<g transform="translate(' + x + ' ' + (y + lift * s) + ') scale(' + (o.flip ? -s : s) + ' ' + s + ')"' + (o.cls ? ' class="' + o.cls + '"' : "") + '>';
+  if(!o.noShadow && pose !== "sit" && pose !== "climb") g += '<ellipse cx="0" cy="' + (2 - lift) + '" rx="34" ry="7" fill="' + INK + '" opacity=".14"/>';
+  L.forEach(function(d){ g += '<path d="' + d + '" stroke="' + lg + '" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'; });
+  L.forEach(function(d){ var m = d.match(/(-?\d+) (-?\d+)$/); if(m) g += '<ellipse cx="' + (+m[1] + 4) + '" cy="' + (+m[2] + 1) + '" rx="11" ry="6" fill="' + INK + '"/>'; });
+  g += '<path d="M-19 -84V-122q0 -14 14 -14h10q14 0 14 14V-84z" fill="' + top + '" stroke="' + INK + '" stroke-width="3"/>';
+  Ar.forEach(function(a){
+    var d = "M" + a[0] + " " + a[1]; for(var i = 2; i < a.length; i += 2) d += "L" + a[i] + " " + a[i + 1];
+    g += '<path d="' + d + '" stroke="' + top + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<circle cx="' + a[a.length - 2] + '" cy="' + a[a.length - 1] + '" r="6.5" fill="' + sk + '" stroke="' + INK + '" stroke-width="2"/>';
+  });
+  g += '<rect x="-5" y="-144" width="10" height="10" fill="' + sk + '"/><circle cx="0" cy="-158" r="17" fill="' + sk + '" stroke="' + INK + '" stroke-width="3"/>';
+  if(o.hat === "helmet") g += '<path d="M-20 -160q0 -24 20 -24t20 24z" fill="' + (o.hatCol || ORANGE) + '" stroke="' + INK + '" stroke-width="3"/><path d="M-22 -160h44" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>';
+  else if(o.hat === "cap") g += '<path d="M-17 -164q0 -18 17 -18t17 18z" fill="' + (o.hatCol || PINK) + '" stroke="' + INK + '" stroke-width="3"/><path d="M4 -164h22" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>';
+  else if(o.hat === "hood") g += '<path d="M-22 -150q-4 -34 22 -36q26 2 22 36q-6 -20 -22 -22q-16 2 -22 22z" fill="' + top + '" stroke="' + INK + '" stroke-width="3"/>';
+  else g += '<path d="M-18 -160q-2 -20 18 -22q20 2 18 22q-8 -10 -18 -10q-10 0 -18 10z" fill="' + hair + '"/>';
+  var m = o.mood || "";
+  g += '<circle cx="-6" cy="-157" r="2.6" fill="' + INK + '"/><circle cx="8" cy="-157" r="2.6" fill="' + INK + '"/>';
+  g += m === "worried" ? '<path d="M-5 -146q6 -4 12 0" stroke="' + INK + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    : m === "wow" ? '<ellipse cx="1" cy="-147" rx="2.8" ry="3.4" fill="' + INK + '"/>'
+    : '<path d="M-5 -149q6 ' + (m === "happy" ? 7 : 4) + ' 12 0" stroke="' + INK + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  return g + '</g>';
+}
+/* a card with a label, for drawings that need a sign: card(x, y, w, h, text, size, fill) */
+function card(x, y, w, h, text, size, fill, rot){
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')"><rect x="' + (-w / 2 + 5) + '" y="' + (-h / 2 + 6) + '" width="' + w + '" height="' + h + '" rx="12" fill="' + INK + '"/>' +
+    '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="12" fill="' + (fill || "#fffdf8") + '" stroke="' + INK + '" stroke-width="3.5"/>' +
+    T(0, (size || 24) * 0.36, text, size || 24, { a: "middle", f: 1 }) + '</g>';
+}
+
+window.LART = { person: person, card: card, skins: SKINS, svg: svg, T: T, bonnie: bonnie, bambi: bambi, jay: jay, bird: bird, hand: hand, bubble: bubble, icon: icon, iconRow: iconRow, scene: scene, INK: INK,
   cci: cci, ccTile: ccTile, ccScene: ccScene, ccWeek: ccWeek };
 })();

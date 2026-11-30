@@ -2,42 +2,64 @@
    Base 5 Lessons - Physical World and Exploration
    Balance and control, lesson 2 of 3: Slow is smooth
    45 minutes (Tuesday 1:15). Leads into "What helps me move".
-   Shape as /lessons/l/ac-arch-1.js. ASCII only.
+   Rebuilt 1 Dec 2026: something to do on every slide (some of it
+   standing up), people in the pictures, harder questions with
+   tempting answers. The 23 Nov rework is folded in. ASCII only.
    ========================================================== */
 (function(){
-var A = window.LART, S = A.svg, T = A.T, I = A.icon, INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", OLIVE = "#7a7f1e";
+var A = window.LART, S = A.svg, T = A.T, P = A.person, INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", GREEN = "#1e9e5a", OLIVE = "#7a7f1e", STEEL = "#6c7a80";
 
-/* a rounded person. o: feet (half gap), knee (bend), arms ("out"|"down"|"up"), col, core (glow the middle) */
-function kid(x, y, o){
-  o = o || {};
-  var f = o.feet || 18, k = o.knee || 0, col = o.col || TEAL, hip = -70 + k * 0.5;
-  var g = '<g transform="translate(' + x + ' ' + y + ')">' +
-    '<ellipse cx="0" cy="4" rx="' + (f + 30) + '" ry="7" fill="' + INK + '" opacity=".12"/>' +
-    '<path d="M-8 ' + hip + 'L' + (-f - k * 0.3) + ' ' + (-36 + k * 0.2) + 'L' + (-f) + ' -4M8 ' + hip + 'L' + (f + k * 0.3) + ' ' + (-36 + k * 0.2) + 'L' + f + ' -4" stroke="#2c4a6b" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
-    '<path d="M' + (-f - 12) + ' 0h20M' + (f - 8) + ' 0h20" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/>' +
-    '<rect x="-24" y="' + (hip - 70) + '" width="48" height="80" rx="22" fill="' + col + '" stroke="' + INK + '" stroke-width="3.5"/>';
-  if(o.core) g += '<ellipse class="pulse" cx="0" cy="' + (hip - 22) + '" rx="30" ry="24" fill="' + YELLOW + '" opacity=".55"/>';
-  var ay = hip - 58;
-  g += o.arms === "out" ? '<path d="M-20 ' + ay + 'L-78 ' + (ay + 4) + 'M20 ' + ay + 'L78 ' + (ay + 4) + '" stroke="#f1c7a1" stroke-width="12" stroke-linecap="round"/>'
-    : o.arms === "up" ? '<path d="M-18 ' + ay + 'L-40 ' + (ay - 50) + 'M18 ' + ay + 'L40 ' + (ay - 50) + '" stroke="#f1c7a1" stroke-width="12" stroke-linecap="round"/>'
-    : '<path d="M-22 ' + ay + 'L-30 ' + (ay + 50) + 'M22 ' + ay + 'L30 ' + (ay + 50) + '" stroke="#f1c7a1" stroke-width="12" stroke-linecap="round"/>';
-  g += '<circle cx="0" cy="' + (hip - 96) + '" r="24" fill="#f1c7a1" stroke="' + INK + '" stroke-width="3.5"/>' +
-    '<path d="M-24 ' + (hip - 100) + 'q4 -26 24 -26t24 26q-10 -10 -24 -8t-24 8z" fill="#6b4423"/>' +
-    '<circle cx="-8" cy="' + (hip - 94) + '" r="3.2" fill="' + INK + '"/><circle cx="8" cy="' + (hip - 94) + '" r="3.2" fill="' + INK + '"/>' +
-    '<path d="M-7 ' + (hip - 84) + 'q7 6 14 0" stroke="' + INK + '" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>';
+function gym(w, h){
+  var g = '<rect width="' + w + '" height="' + h + '" fill="#f3e7c9"/>';
+  for(var x = 0; x < w; x += 90) g += '<rect x="' + x + '" y="' + (h - 120) + '" width="90" height="120" fill="' + (x / 90 % 2 ? "#d9b27c" : "#cfa36a") + '"/>';
+  g += '<path d="M0 ' + (h - 120) + 'H' + w + '" stroke="' + INK + '" stroke-width="5"/><rect x="' + (w * 0.08) + '" y="80" width="' + (w * 0.84) + '" height="' + (h - 260) + '" rx="20" fill="#fbf3e2" stroke="#e2cfa8" stroke-width="6"/>';
+  for(var i = 0; i < 8; i++) g += '<path d="M' + (w * 0.1 + i * w * 0.1) + ' 80v' + (h - 260) + '" stroke="#efe0bf" stroke-width="10"/>';
   return g;
+}
+/* the same move three times: wobbly fast, slow, smooth */
+function threeGoes(build){
+  var g = gym(1600, 900), b = function(n){ return build ? ' data-s="' + n + '"' : ""; };
+  g += '<g' + b(1) + '>' + '<g class="wobble">' + P(320, 790, 1.8, { pose: "balance", top: PINK, mood: "worried" }) + '</g>' + A.card(320, 410, 260, 60, "Fast and wobbly", 28, "#fffdf8", -3) + '</g>';
+  g += '<g' + b(2) + '>' + P(800, 790, 1.8, { pose: "balance", top: ORANGE, skin: A.skins[2] }) + A.card(800, 410, 220, 60, "Slow, again", 28, "#fffdf8", 2) + '</g>';
+  g += '<g' + b(3) + '>' + P(1280, 790, 1.8, { pose: "balance", top: TEAL, mood: "happy", skin: A.skins[3] }) + A.card(1280, 410, 240, 60, "Smooth. Fast.", 28, YELLOW, -2) + '</g>';
+  return g;
+}
+/* the core highlighted on a person */
+function core(){
+  var g = gym(1600, 900) + P(1050, 790, 2.9, { pose: "out", top: TEAL, mood: "happy" });
+  g += '<g data-s="1"><rect x="990" y="440" width="120" height="110" rx="30" fill="' + ORANGE + '" opacity=".55" class="pulse"/>' + A.card(1330, 430, 200, 56, "Tummy", 28, YELLOW, 3) + '</g>' +
+    '<g data-s="2">' + A.card(1330, 510, 200, 56, "Back", 28, YELLOW, -2) + '</g>' +
+    '<g data-s="3">' + A.card(1330, 590, 200, 56, "Sides", 28, YELLOW, 2) + '</g>';
+  return g;
+}
+/* a plank, drawn on its own */
+function plank(c){
+  return '<path d="M-80 -24L60 -44" stroke="' + c + '" stroke-width="22" stroke-linecap="round"/><path d="M-80 -24L-96 -2M60 -44L70 -6M48 -40L56 -4" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/><circle cx="86" cy="-56" r="16" fill="#f1c7a1" stroke="' + INK + '" stroke-width="3"/><path d="M-120 0H130" stroke="' + INK + '" stroke-width="4"/>';
+}
+function stepCard(n, x, pose, label){
+  return '<g data-s="' + n + '"><circle cx="' + x + '" cy="60" r="30" fill="' + ORANGE + '" stroke="' + INK + '" stroke-width="4"/>' + T(x, 72, String(n), 34, { a: "middle", f: 1, c: "#fffdf8" }) +
+    P(x, 420, 1.45, pose) + T(x, 470, label, 26, { a: "middle", f: 1 }) + '</g>';
 }
 
 window.B5LESSON = {
   id: "pw-balance-2",
   title: "Slow is smooth",
   mins: 45,
-  cover: { line: "Rushing makes you wobble. Going slow makes you good. Then fast follows.", art: S("0 0 700 420", A.scene(700, 420, { ground: 380, sun: [600, 80] }) + '<g class="sway">' + kid(250, 378, { feet: 34, knee: 20, arms: "out", col: PINK }) + '</g>' + kid(450, 378, { feet: 18, arms: "down", col: OLIVE }) + A.bonnie(590, 345, 0.55)) },
+  cc: [ { week: "STEAM for Good", line: "Robot engineers teach robots to walk the same way: slowly first, one small step at a time, then faster." } ],
+  cover: { line: "Rushing makes you wobble. Going slow makes you good. Then fast follows.", art: S("0 0 900 560", gym(900, 560) + '<g class="wobble">' + P(300, 470, 1.5, { pose: "balance", top: PINK, mood: "worried" }) + '</g>' + P(620, 470, 1.5, { pose: "balance", top: TEAL, mood: "happy", skin: A.skins[2] }) + A.bonnie(460, 450, 0.6)) },
 
   warm: {
     wordle: { word: "STEADY", hint: "Calm and not wobbly. Like Bambi, mostly.", say: "Six letters." },
-    wyr: { a: "Carry a full cup of tea across a room", b: "Carry an egg on a spoon up the stairs", twist: "Both work best slowly, looking ahead, with soft knees. Same trick.", say: "Try one for real if there's a cup and a spoon handy (no tea)." }
+    wyr: { a: "Carry a full cup of tea across a room", b: "Carry an egg on a spoon up the stairs",
+      artA: S("-110 -200 220 220", P(0, 0, 0.95, { pose: "reach", top: TEAL, mood: "worried" }) + '<rect x="22" y="-190" width="26" height="24" rx="4" fill="#fffdf8" stroke="' + INK + '" stroke-width="3"/>'),
+      artB: S("-110 -200 220 220", P(0, 0, 0.95, { pose: "point", top: ORANGE, mood: "wow" }) + '<ellipse cx="74" cy="-140" rx="10" ry="13" fill="#fffdf8" stroke="' + INK + '" stroke-width="3"/>'),
+      twist: "Both work best slowly, with soft knees and smooth steps. Same trick.", say: "Ask: which would you spill?" }
   },
+
+  opener: [
+    { take: "Practising fast is the best way to get fast.", flip: "Coaches in lots of sports say the opposite: practise slowly and get it right, then speed comes. Fast and sloppy teaches your body the sloppy version." },
+    { take: "Touching your toes and holding it is the best warm up.", flip: "Most coaches now start with moving warm ups instead: jogging, arm swings, leg swings. Long still stretches suit the end of a session better." }
+  ],
 
   recap: {
     items: [
@@ -45,127 +67,131 @@ window.B5LESSON = {
       { q: "Why bend your knees to balance?", a: "It lowers your centre of mass, so you're steadier." },
       { q: "How does balance get better?", a: "Practice, little and often." }
     ],
-    say: "From last Tuesday."
+    say: "From the last balance lesson."
   },
 
   objective: {
     formal: "explain how warming up, core strength and slow practice improve control of a movement.",
     mission: "Learn the trainers' secret: slow is smooth, and smooth gets fast.",
     success: ["Say why we warm up", "Say what your core does", "Break a skill into small steps"],
-    say: "Moving about is allowed throughout."
+    say: "Read the mission."
   },
 
   sections: [
     {
       kind: "hook", title: "Slow is smooth, smooth is fast.", mins: 8,
       slides: [
-        { title: "Slow is smooth", text: "Coaches in lots of sports say it: <b>slow is smooth, and smooth is fast</b>.", pts: ["Practise slowly and you get it right", "Get it right lots of times and it becomes smooth", "Smooth gets faster on its own"], build: true, ptsFrom: 1,
-          art: S("0 0 480 400", A.scene(480, 400, { ground: 360 }) + '<g class="float">' + kid(240, 358, { feet: 30, knee: 10, arms: "out", col: TEAL }) + '</g>'),
-          say: "Ask: what have you learned slowly first? (Riding a bike, a game combo, a dance.)" },
+        { title: "Slow is smooth", bleed: true, text: "Coaches in lots of sports say it: <b>slow is smooth, and smooth is fast</b>.",
+          art: S("0 0 1600 900", threeGoes(true)),
+          do: { how: "hands", ask: "Write your name in the air, fast. Now at half speed. Which was neater?", a: "Usually the slow one. Slow lets your brain steer." },
+          say: "Click through the three goes." },
         {
           type: "predict", title: "Why slowly?",
           q: "Why do gymnasts practise new moves slowly first?",
-          opts: ["So their body learns the movement exactly right", "Because they're tired", "To annoy the coach"],
+          opts: ["So their body learns the movement exactly right", "To save energy for competitions", "Because coaches don't trust them yet"],
           a: 0,
           why: "Your brain learns the exact pattern you practise. Practise it wobbly and fast, and you learn wobbly."
+        },
+        {
+          type: "predict", title: "Little and often",
+          q: "Two people learn to juggle. Who gets better faster?",
+          opts: ["10 minutes a day for six days", "One hour, once a week", "No difference: same total time"],
+          a: 0,
+          why: "Little and often wins, even with the same total time. Your brain tidies up what you learned while you sleep, so lots of short goes means lots of tidy ups.",
+          say: "Most will say no difference. Let them argue."
         }
       ],
-      check: { q: "'Slow is smooth' means...", opts: ["Practise slowly to get it right, speed comes later", "Always move slowly", "Smooth floors are slippery"], a: 0, why: "Get it right slowly, then speed follows." }
+      check: { q: "'Slow is smooth' means...", opts: ["Practise slowly to get it right; speed comes later", "Always move slowly in sport", "Slower people make fewer mistakes"], a: 0, why: "Slow practice now, speed later." }
     },
     {
-      kind: "explore", title: "Warm ups and your core.", mins: 15,
+      kind: "explore", title: "Warm ups and your core.", mins: 16,
       slides: [
-        { title: "Your core", text: "Your <b>core</b> is the muscles round your middle: tummy, back and sides. They hold you steady while your arms and legs move.",
-          art: S("0 0 480 400", A.scene(480, 400, { ground: 360, hills: false }) + kid(240, 358, { feet: 28, knee: 6, arms: "out", col: TEAL, core: true }) + T(380, 200, "core", 30, { f: 1, c: ORANGE })),
-          say: "Try: stand on one leg, then gently tense your tummy. Most people wobble less." },
+        { title: "Your core", bleed: true, text: "Your <b>core</b> is the muscles all round your middle. They hold you steady while your arms and legs move.",
+          art: S("0 0 1600 900", core()),
+          do: { how: "point", ask: "Point to where your core is.", a: "All round your middle: tummy, back and sides." },
+          say: "Click through tummy, back, sides." },
+        {
+          type: "predict", title: "Core or not?",
+          q: "Which of these works your core the most?",
+          opts: [
+            { t: "A plank", art: S("-140 -110 280 120", plank(TEAL)) },
+            { t: "Arm curls", art: S("-110 -200 220 220", P(0, 0, 0.95, { pose: "stand", top: ORANGE }) + '<rect x="14" y="-92" width="22" height="10" fill="' + STEEL + '"/>') },
+            { t: "Calf raises", art: S("-110 -200 220 220", P(0, -8, 0.95, { pose: "stand", top: PINK })) }
+          ],
+          a: 0,
+          why: "The plank. Your whole middle works to stop you sagging. Arm curls work your arms, and calf raises your lower legs.",
+          say: "Arm curls is the tempting one."
+        },
         {
           type: "sort", title: "Helps control, or hurts it?", q: "Sort them.",
           bins: ["Helps control", "Hurts control"],
           cards: [
             { t: "Warming up first", b: 0 }, { t: "Rushing", b: 1 }, { t: "Breaking it into small steps", b: 0 },
-            { t: "Being really tired", b: 1 }, { t: "Practising little and often", b: 0 }, { t: "Not looking where you're going", b: 1 }
+            { t: "Being really tired", b: 1 }, { t: "Practising little and often", b: 0 }, { t: "Staring at your feet", b: 1 },
+            { t: "Breathing out slowly", b: 0 }, { t: "Showing off to a crowd", b: 1 }
           ],
-          say: "Ask: which one do you do most?"
+          why: "Looking at a fixed spot ahead steadies you much better than looking down.",
+          say: "Showing off is arguable. Some people get better with a crowd."
         },
         {
           type: "predict", title: "Warm up",
           q: "Why warm up before moving hard?",
-          opts: ["Warm muscles work better and are less likely to get hurt", "To get sweaty", "It's the law"],
+          opts: ["Warm muscles work better and are less likely to get hurt", "It burns off energy so you are calmer", "It makes your muscles longer"],
           a: 0,
           why: "Warm muscles stretch and react better, so you move more smoothly and are less likely to pull something."
-        }
+        },
+        { type: "hot", take: "Warming up is a waste of time.", flip: "Warm muscles move further and react faster, which is why every professional team does it. Five minutes can make a big difference." },
+        { title: "Try it, if you fancy", text: "Stand on one leg. Count to ten. Now try again with arms out, looking at one spot on the wall.",
+          art: S("0 0 760 520", gym(760, 520) + P(260, 430, 1.7, { pose: "balance", top: OLIVE, mood: "worried" }) + P(520, 430, 1.7, { pose: "balance", top: TEAL, mood: "happy", skin: A.skins[1] }) + '<circle cx="700" cy="150" r="16" fill="' + ORANGE + '" class="pulse"/>'),
+          do: { how: "hands", ask: "Which go was steadier: the first or the second?", a: "Usually the second. Arms out and eyes on a spot both help." },
+          say: "Sitting and watching is fine too." }
       ],
-      check: { q: "Your core is...", opts: ["The muscles round your middle", "Your heart", "An apple bit"], a: 0, why: "Tummy, back and sides. (An apple has one too.)" }
+      check: { q: "Your core is...", opts: ["The muscles round your middle", "Just your six pack", "Your back muscles only"], a: 0, why: "Tummy, back and sides: all of it." }
     },
     {
       kind: "explain", title: "Break it down.", mins: 10,
       slides: [
-        { title: "Break it down", text: "Any tricky move can be split into small steps. A balance on one leg:", stack: true, artWidth: 1200,
-          art: S("0 0 1000 300", A.scene(1000, 300, { ground: 270, sun: false, hills: false, clouds: false }) +
-            '<g data-s="1">' + kid(160, 268, { feet: 30, knee: 10, arms: "down", col: PINK }) + T(160, 40, "1. Feet apart", 24, { a: "middle", f: 1 }) + '</g>' +
-            '<g data-s="2">' + kid(400, 268, { feet: 30, knee: 10, arms: "out", col: PINK }) + T(400, 40, "2. Arms out", 24, { a: "middle", f: 1 }) + '</g>' +
-            '<g data-s="3">' + kid(640, 268, { feet: 12, knee: 14, arms: "out", col: PINK, core: true }) + T(640, 40, "3. Core on, feet close", 24, { a: "middle", f: 1 }) + '</g>' +
-            '<g data-s="4"><g class="sway">' + kid(870, 268, { feet: 4, knee: 4, arms: "out", col: PINK }) + '</g>' + T(870, 40, "4. Lift one foot", 24, { a: "middle", f: 1 }) + '</g>'),
-          say: "Have a go together, step by step, if the room's up for it." },
+        { title: "Break it down", text: "Any tricky move can be split into small steps. A balance on one leg:", stack: true, artWidth: 1300,
+          art: S("0 0 1300 500", '<rect width="1300" height="500" fill="#fbf3e2"/>' + stepCard(1, 170, { pose: "stand", top: TEAL }, "Stand tall") + stepCard(2, 490, { pose: "stand", top: TEAL, mood: "happy" }, "Soft knees") + stepCard(3, 810, { pose: "balance", top: TEAL }, "Lift one foot") + stepCard(4, 1130, { pose: "balance", top: TEAL, mood: "happy" }, "Arms out, eyes on a spot")),
+          do: { how: "pair", ask: "Break a move you know into three small steps.", a: "Any move works: a kick, a dance step, tying a shoelace." },
+          say: "Click through the four steps." },
+        {
+          type: "predict", title: "Stuck on a move",
+          q: "You keep messing up the same bit of a skateboard trick. Best plan?",
+          opts: ["Practise just that bit, slowly, then join it back on", "Keep doing the whole trick at full speed", "Give up on that trick"],
+          a: 0,
+          why: "Find the stuck bit, slow it right down, then put it back. Musicians do exactly the same with a tricky bar of music."
+        },
         {
           type: "vote", title: "Your move", q: "Which would you most like to get smooth at?",
           opts: ["A football skill", "A dance move", "A climbing move", "Something else"],
-          say: "Ask: what would step 1 be?"
+          say: "Ask: what would step one be?"
         }
       ],
-      check: { q: "Learning a tricky move is easier if you...", opts: ["Break it into small steps", "Do it all at once, fast", "Watch TV instead"], a: 0, why: "Small steps, slowly, then put them together." }
+      check: { q: "Learning a tricky move is easier if you...", opts: ["Break it into small steps", "Watch it lots of times first", "Do it fast so you do not overthink"], a: 0, why: "Small steps. Watching helps, but doing it in pieces is what sticks." }
     }
   ],
 
   realworld: {
     title: "Control is everywhere",
     text: "Carrying a tray of drinks. Skateboarding. Getting off a moving bus. Footballers, dancers, surgeons and builders all practise slowly first.",
-    art: S("0 0 560 400", A.scene(560, 400, { ground: 360, time: "dusk", sun: [460, 80] }) + '<g class="sway">' + kid(220, 358, { feet: 30, knee: 16, arms: "out", col: ORANGE }) + '</g>' + I("bike", 420, 340, 1.4)),
-    say: "Ask: who's the most in control person you know?"
+    art: S("0 0 560 420", gym(560, 420) + P(180, 330, 1.2, { pose: "reach", top: PINK, mood: "happy" }) + P(380, 330, 1.2, { pose: "up", top: ORANGE, skin: A.skins[2] })),
+    do: { how: "think", ask: "Which job on the list needs the steadiest control?", a: "Surgeons, probably. They practise slowly for years." },
+    say: "Ask: where did you need control today?"
   },
 
   exit: [
-    { q: "Slow is smooth, and smooth is...", opts: ["Fast", "Boring"], a: 0, why: "Fast: speed comes from getting it right." },
-    { q: "Warming up helps because...", opts: ["Warm muscles work better", "It's fun to sweat"], a: 0, why: "Warm muscles work better and get hurt less." },
-    { q: "Your core is...", opts: ["Muscles round your middle", "Your elbows"], a: 0, why: "Tummy, back and sides." }
+    { q: "Slow is smooth, and smooth is...", opts: ["Fast", "Safe", "Easy"], a: 0, why: "Fast." },
+    { q: "Warming up helps because...", opts: ["Warm muscles work better", "It tires you out first", "It makes you sweat"], a: 0, why: "Warm muscles work better and are less likely to get hurt." },
+    { q: "Best way to learn a new skill?", opts: ["Little and often", "One big session a week", "Only on match days"], a: 0, why: "Little and often." }
   ],
 
   driving: {
     angle: "If you could time travel and learn a skill from the best person in history, who would you pick? Should you, if it means skipping the slow practice?",
     opts: ["Yes, skip to good", "No, the practice is the point", "Pass"],
-    say: "Ask: what do you lose by skipping the slow bit?"
+    say: "Ask: who would you pick?"
   },
 
-  surprise: { at: "sections.1.slides.0", kind: "bambi", x: 1460, y: 580, w: 120, say: "Bambi has excellent core strength. She has never once wobbled. She would like that noted." }
+  surprise: { at: "sections.1.slides.0", kind: "bambi", x: 1460, y: 580, w: 120, say: "Bambi has long legs and no core strength at all. Still somehow elegant." }
 };
 })();
-
-/* ---------- Rework, 23 Nov 2026 ----------
-   Hot take opener (the hook comes straight after it), harder questions with
-   tempting wrong answers, and something for the room to do on every slide.
-   Read by lessons/engine.js (opener, rework, do, type "hot", bleed).
-   Board edits (edits) still win over anything here. */
-(function(L){
-if(!L) return;
-L.opener = [
-  { take: "Practising fast is the best way to get fast.", flip: "Coaches in lots of sports say the opposite: practise slowly and get it right, then speed comes. Fast and sloppy teaches your body the sloppy version." }
-];
-L.rework = {
-  "sections.0.slides.0.bleed": true,
-  "sections.0.slides.0.do": { how: "hands", ask: "Try writing your name at half speed in the air. Smoother?", a: "Usually much smoother. Slow lets your brain steer." },
-  "sections.0.slides.1.opts": ["So their body learns the movement exactly right", "To save energy for competitions", "Because coaches do not trust them yet"],
-  "sections.0.check": { q: "'Slow is smooth' means...", opts: ["Practise slowly to get it right; speed comes later", "Always move slowly in sport", "Slower people make fewer mistakes"], a: 0, why: "Slow practice now, speed later." },
-  "sections.1.slides.0.bleed": true,
-  "sections.1.slides.0.do": { how: "point", ask: "Point to where your core is.", a: "All round your middle: tummy, back and sides." },
-  "sections.1.slides.2.opts": ["Warm muscles work better and are less likely to get hurt", "It burns off energy so you are calmer", "It stretches muscles so they are longer"],
-  "sections.1.slides.+": { type: "hot", take: "Warming up is a waste of time.", flip: "Warm muscles move further and react faster, which is why every professional team does it. Five minutes can make a big difference." },
-  "sections.1.check": { q: "Your core is...", opts: ["The muscles round your middle", "Just your six pack", "Your back muscles only"], a: 0, why: "Tummy, back and sides: all of it." },
-  "sections.2.slides.0.bleed": true,
-  "sections.2.slides.0.do": { how: "pair", ask: "Break a move you know into three small steps.", a: "Any move works: a kick, a dance step, tying a shoelace." },
-  "sections.2.check": { q: "Learning a tricky move is easier if you...", opts: ["Break it into small steps", "Watch it lots of times first", "Do it fast so you do not overthink"], a: 0, why: "Small steps. Watching helps, but doing it in pieces is what sticks." },
-  "realworld.do": { how: "think", ask: "Which job on the list needs the steadiest control?", a: "Surgeons, probably. They practise slowly for years." },
-  "exit.0": { q: "Slow is smooth, and smooth is...", opts: ["Fast", "Safe", "Easy"], a: 0, why: "Fast." },
-  "exit.1": { q: "Warming up helps because...", opts: ["Warm muscles work better", "It tires you out first", "It makes you sweat"], a: 0, why: "Warm muscles work better and are less likely to get hurt." },
-  "exit.2": { q: "Your core is...", opts: ["Muscles round your middle", "Just your tummy muscles", "Your leg muscles"], a: 0, why: "All round your middle." }
-};
-})(window.B5LESSON);

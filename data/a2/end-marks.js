@@ -324,7 +324,7 @@ var END_SETS = {
 
     { type: "mc", topic: "Choose the mark",
       q: "Read this: <b>\"You are coming?\"</b> The words sound like telling, but it ends with a question mark. How does it sound?",
-      options: ["Checking or surprised, with the voice going up at the end", "A calm fact", "A loud shout"],
+      options: ["Checking or surprised, with the voice going up at the end", "A calm fact, said flat, like reading out a shopping list", "A loud shout, as if the speaker is cross about it"],
       answer: 0,
       slips: { 1: "A calm fact would end with a full stop.", 2: "A shout would end with an exclamation mark." },
       hint: "Say it out loud with the voice going up at the end.",
@@ -350,8 +350,8 @@ var END_SETS = {
       why: "\"Can you...\" asks something, so it ends with a question mark, even in a text.",
       ez: { q: "A text: <b>Can you come to [[place]] tomorrow</b>. Which end mark?", hint: "Look at the first 2 words.", why: "\"Can you...\" is asking. So <b>?</b>", slips: { 1: "Texts need the right mark too. It is asking.", 2: "Important is not a big feeling. It is asking." } },
       lv: { spicy: { q: "<b>Could you close the door</b> is said as a polite request. Which end mark?",
-        options: ["A question mark: it is worded as a question, even though it is really a request", "A full stop: it is really an order", "No mark: requests do not need one"],
-        slips: { 1: "Some writers do use a full stop for very formal requests, but the standard choice is a question mark, because it is worded as a question.", 2: "Every sentence needs an end mark." },
+        options: ["A question mark: it is worded as a question, even though it is really a request", "A full stop: it is really an order, so it should end like one", "An exclamation mark: requests need to sound strong to be heard"],
+        slips: { 1: "Some writers do use a full stop for very formal requests, but the standard choice is a question mark, because it is worded as a question.", 2: "An exclamation mark would make a polite request sound like a shout." },
         hint: "How are the words put together? Could you... is a question shape.",
         why: "It is worded as a question (Could you...?), so it takes a question mark, even though it politely asks someone to do something." } } },
 
@@ -397,8 +397,8 @@ var END_SETS = {
           slips: { 0: "You are not asking anything. You are excited.", 2: "A full stop sounds calm. You are really excited." },
           hint: "How do you feel?", why: "You are excited, so an exclamation mark shows it: \"That is brilliant!\"" },
         spicy: { q: "An advert for [[place]] begins: <b>\"Why spend another weekend indoors?\"</b> Why does the writer use a question here?",
-          options: ["To get the reader thinking, and to hint at the answer: you should not", "Because the writer does not know the answer", "To show the writer is shouting"],
-          slips: { 1: "The writer knows the answer they want. It is a rhetorical question.", 2: "Shouting would be an exclamation mark." },
+          options: ["To get the reader thinking, and to hint at the answer: you should not", "Because the writer genuinely wants the reader to write in with an answer", "To show the writer is cross that people stay indoors at the weekend"],
+          slips: { 1: "The writer is not waiting for replies. The answer is built in: it is a rhetorical question.", 2: "There is no sign of anger. The question is there to make you think about your own weekend." },
           hint: "Does the advert really want you to write back with an answer?",
           why: "It is a rhetorical question: it pulls the reader in and nudges them towards the writer's answer." } } },
 

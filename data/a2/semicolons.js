@@ -207,7 +207,7 @@ var LISTS = '<svg viewBox="0 0 520 230" role="img" aria-label="Two versions of a
       why: "The colon promises a reason. \"[[Thing]] had vanished\" delivers it.",
       ez: { slips: { 1: "That does not say why they stopped.", 2: "And then goes nowhere." }, why: "It gives the <b>reason</b>. [[Thing]] had vanished!" },
       lv: { spicy: { q: "Which sentence uses a colon to build suspense best?",
-        options: ["The lights flickered, the door creaked, and then we saw it: a tiny, very fluffy poodle.", "The lights flickered: and the door creaked.", "We saw: a poodle.", "The poodle: was tiny and fluffy."],
+        options: ["The lights flickered, the door creaked, and then we saw it: a tiny, very fluffy poodle.", "The lights flickered and the door creaked: and then, right there, we saw the poodle.", "We saw: a tiny, very fluffy poodle standing quietly in the doorway.", "The tiny, very fluffy poodle: was standing quietly in the doorway."],
         slips: { 1: "A colon before \"and\" does not introduce anything. It just interrupts.", 2: "\"We saw\" is not complete without what was seen, so the colon chops it.", 3: "This colon splits the subject from its verb." },
         hint: "Which one builds up, pauses, then reveals?",
         why: "The build up, the pause of the colon, then the reveal. (It was Bonnie. Of course it was.)" } } },

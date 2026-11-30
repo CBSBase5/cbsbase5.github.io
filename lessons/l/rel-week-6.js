@@ -257,8 +257,8 @@ window.B5LESSON = {
   },
 
   exit: [
-    { q: "\"Enter your bank details in 10 minutes to claim your prize!\" is...", opts: ["A scam", "A lucky day"], a: 0, why: "Hurry plus details plus a prize from nowhere: scam." },
-    { q: "Stop, think, choose...", opts: ["Tell", "Forget"], a: 0, why: "Tell. Always the last step." }
+    { q: "\"Enter your bank details in 10 minutes to claim your prize!\" is...", opts: ["A scam", "A lucky day", "Fine, if the company has a real logo"], a: 0, why: "Hurry plus details plus a prize from nowhere: scam. Logos are easy to copy." },
+    { q: "Stop, think, choose...", opts: ["Tell", "Forget", "Post"], a: 0, why: "Tell. Always the last step." }
   ],
 
   driving: {
