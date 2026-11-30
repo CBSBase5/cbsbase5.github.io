@@ -209,8 +209,21 @@ R.cover = function(f){
     (part > 1 && lesson.objective && lesson.objective.mission ? '<p class="sline"><b>This week\'s mission:</b> ' + E("objective.mission", "span", "") + '</p>' : E("cover.line", "p", "sline", meta.line)) + pb +
     (ccNow() ? '<p class="cctag">This week: ' + esc(ccNow().week) + '</p>' : "") +
     (era ? '<p class="sn" style="margin-top:22px">Time machine set to ' + esc(era.year) + (era.label ? ': ' + esc(era.label) : "") + '</p>' : "") +
+    (slotId && !SCHOOL && !LOOK ? otherLessons() : "") +
     '</div><div class="artbox' + (c.art ? "" : " plain") + '">' + (c.art || A.svg("-140 -110 300 220", A.bonnie(10, 10, 1.6, "happy"))) + '</div></div>';
 };
+/* 30 Nov 2026: opened from a session button, the cover lists the slot's other lessons, so a wrong guess about what
+   comes next is one tap to fix. Each opens in place, for the same slot. */
+function otherLessons(){
+  var slot = PLAN.slots.filter(function(x){ return x.id === slotId; })[0]; if(!slot || slot.byWeek) return "";
+  var ids = slot.order ? slot.order.slice() : [];
+  if(!ids.length) slot.series.forEach(function(t){ (PLAN.bySeries[t] ? PLAN.bySeries[t].lessons : []).forEach(function(l){ if(!l.old) ids.push(l.id); }); });
+  var st = PLAN.load();
+  return '<p class="otherl"><span>Not this one?</span>' + ids.map(function(id){
+    var l = PLAN.byLesson[id]; if(!l || !meta || id === meta.id) return "";
+    return '<a href="/lessons/present.html?l=' + id + '&slot=' + encodeURIComponent(slotId) + '"' + (PLAN.isTaught(st, id) ? ' class="done"' : "") + '>' + esc(l.title) + '</a>';
+  }).join("") + '</p>';
+}
 
 R.wordle = function(f){
   var w = wordState(f), word = String(f.d.word || "").toUpperCase(), n = word.length;

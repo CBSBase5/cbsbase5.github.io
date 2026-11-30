@@ -208,6 +208,17 @@ function nextFor(slotId, s){
   if(hit.length) return { slot: slot, lesson: hit[hit.length - 1].lesson, part: hit[hit.length - 1].part, again: true };
   var nx = list.filter(function(x){ return !s.taught[partKey(x.lesson.id, x.part)]; })[0];
   if(!nx) return { slot: slot, done: true };
+  /* 30 Nov 2026: what has been taught is kept on the device a lesson was taught from, so a different computer (or a
+     wiped browser) knew of nothing and opened lesson 1 again. If the next lesson by this device's record is more
+     than a week behind the plan, the record is missing rather than a session being missed, so the lesson planned
+     for this week opens instead. One missed week still rolls on as before. */
+  if(!slot.byWeek && nx.lesson && PLANNED[nx.lesson.id]){
+    var mon = mondayOf(today), lastWeek = addDays(mon, -7);
+    if(PLANNED[nx.lesson.id] < lastWeek){
+      var due = list.filter(function(x){ return PLANNED[x.lesson.id] >= mon && !s.taught[partKey(x.lesson.id, x.part)]; })[0];
+      if(due) return { slot: slot, lesson: due.lesson, part: due.part, byPlan: true };
+    }
+  }
   return { slot: slot, lesson: nx.lesson, part: nx.part };
 }
 
@@ -308,6 +319,7 @@ function sentMark(id, part, day){ var s = load(); s.sent[partKey(id, part)] = da
    from Week 2 (used where the board's record cannot be seen, such as a
    student looking back from their HQ) */
 var WEEK1 = "2026-11-09", DOFF = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4 };
+function mondayOf(d){ var x = new Date(d + "T12:00:00"), k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return iso(x); }
 function addDays(d, n){ var x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return iso(x); }
 var PLANNED = {};
 SLOTS.forEach(function(slot){
@@ -328,7 +340,7 @@ function label(x){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 13;
+window.B5LESSONS_V = 14;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
