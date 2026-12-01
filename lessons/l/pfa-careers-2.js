@@ -182,3 +182,20 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.2", kind: "bird", x: 1450, y: 150, say: "Birds have been doing the same job for millions of years: early worm collection. Very secure." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Career", d: "the road your jobs make over time", icon: "briefcase" },
+  { w: "Technology", d: "new tools and machines that change how work is done", icon: "bolt" },
+  { w: "Skill", d: "something you are good at, or getting good at", icon: "star" }
+];
+L.sections[0].deeper = { q: "Which job do you think new technology will change most in the next 20 years? Who might be needed instead?", a: "Any reasoned answer. Drivers and checkout staff are often named, and new jobs grow around building, fixing and checking the machines." };
+L.sections[1].deeper = { q: "A robot can flip burgers. Why might a restaurant still choose a person?", a: "Robots cost a lot to buy and fix, only do one job, and lots of customers want a friendly face and someone who can sort out a problem." };
+L.sections[2].deeper = { q: "Which of your skills would be hardest for a machine to copy, and why?", a: "Anything very human: reading someone's mood, calming a situation, making people laugh, fixing something you have never seen before." };
+L.exit.push({ spicy: true, q: "When a big new technology arrives, what usually happens to jobs overall?", opts: ["Some go, many change, and new ones appear", "Most disappear for good", "Nothing much changes"], a: 0, why: "Steam, electricity and computers all did this. The new jobs are often ones nobody could have imagined before." });
+})(window.B5LESSON);

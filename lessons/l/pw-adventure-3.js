@@ -232,3 +232,21 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.2", kind: "bird", x: 1450, y: 150, say: "Birds don't need a buddy check. They have wings. Cheating, really." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Belayer", d: "the partner on the ground who manages the rope", icon: "rope" },
+  { w: "Anchor", d: "the strong point at the top the rope runs through", art: S("-60 -100 120 110", '<circle cx="0" cy="-50" r="30" fill="#6c7a80" stroke="' + INK + '" stroke-width="6"/><circle cx="0" cy="-50" r="12" fill="#fffdf8"/>') },
+  { w: "Buddy check", d: "partners check helmet, harness, knot and belay device before every climb", icon: "helmet" },
+  { w: "Take!", d: "the call that means: hold me tight on the rope", art: word("!", "#ef7724") }
+];
+L.sections[0].deeper = { q: "The belayer is lighter than the climber. How can they still hold them safely?", a: "The belay device grips the rope by friction, so the belayer's hand only holds a small part of the weight. Walls can also clip a light belayer to the floor." };
+L.sections[1].deeper = { q: "Why do climbers check each other, instead of everyone checking their own kit?", a: "A second pair of eyes spots what yours skip. Your brain sees what it expects to see, so you can look straight at your own unfinished knot and miss it." };
+L.sections[2].deeper = { q: "A climbing wall wants to fit in more climbs each hour. Which safety step would you never cut, and why?", a: "The buddy check. It takes about 20 seconds and catches the things that cause most real accidents: unfinished knots and undone buckles." };
+L.exit.push({ spicy: true, q: "When a climber hangs on a top rope, the belayer's hand holds...", opts: ["Only a small part of the weight", "All of the weight", "Exactly half"], a: 0, why: "Friction in the belay device and over the anchor takes most of the load, so a steady hand on the brake rope is enough." });
+})(window.B5LESSON);

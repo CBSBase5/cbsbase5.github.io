@@ -326,3 +326,20 @@ L.rework = {
   "realworld.do": { how: "think", ask: "Which choice on the list feels biggest?", a: "Often who you let into your life." }
 };
 })(window.B5LESSON);
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Choice", d: "deciding for yourself", art: word("?", "#6a5acd") },
+  { w: "Influence", d: "someone suggests, and you are still free to say no", art: word("i", "#20adca") },
+  { w: "Pressure", d: "saying no would cost you something", art: word("!", "#ef7724") },
+  { w: "Boundary", d: "the line for what is OK for you", art: S("-60 -100 120 110", '<path d="M-44 -20h88" stroke="' + INK + '" stroke-width="8" stroke-dasharray="14 10"/><circle cx="0" cy="-60" r="20" fill="#6a5acd"/>') }
+];
+L.sections[1].deeper = { q: "Can influence turn into pressure? What would change it?", a: "Yes: when saying no starts to cost something, like being left out, laughed at or threatened. The same words can be either." };
+L.sections[2].deeper = { q: "How could you say no to a mate's idea and still keep the friendship?", a: "Keep it short and friendly, offer something else, and keep it about the idea, not them: 'Nah, not for me. Fancy a game later?'" };
+L.exit.push({ spicy: true, q: "Someone says yes, but only because they were worried what would happen if they said no. Was it a free choice?", opts: ["No: worry took the choice away", "Yes: they said yes", "Only if they were threatened out loud"], a: 0, why: "A choice is only free if no is a safe answer too." });
+})(window.B5LESSON);

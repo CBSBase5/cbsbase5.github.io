@@ -324,3 +324,21 @@ L.rework = {
   "realworld.do": { how: "think", ask: "What is the first safety thing you would check in your own flat?", a: "The smoke alarm, the locks, and the way out in a fire." }
 };
 })(window.B5LESSON);
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Risk", d: "the chance that something could go wrong", art: word("!", "#ef7724") },
+  { w: "Trusted adult", d: "someone who listens and helps keep you safe", art: word("T", "#6a5acd") },
+  { w: "Scam", d: "a trick to get your money or details", icon: "phone" },
+  { w: "Safe move", d: "stop, think, choose, tell", icon: "star" }
+];
+L.sections[0].deeper = { q: "Think of three trusted adults you could go to, in school and out of it. No need to share them.", a: "Anyone who listens and helps keep you safe: Jay, Holly, a family member or carer, a doctor, a youth worker." };
+L.sections[1].deeper = { q: "Scam messages nearly always say hurry. Why?", a: "Rushing stops you thinking and checking. A real company or prize will still be there tomorrow." };
+L.sections[2].deeper = { q: "Why is telling someone the last step, even when you have already dealt with it?", a: "You do not have to carry it alone, and an adult can stop it happening again or to someone else." };
+L.exit.push({ spicy: true, q: "A friend from a game chat you have known for months asks which school you go to. Safe move?", opts: ["Keep it private, and tell a trusted adult if they keep asking", "Tell them: you have known them for months", "Tell them your year group but not the school"], a: 0, why: "Months of chatting still does not mean you know who they are. Keeping it private is always fine." });
+})(window.B5LESSON);

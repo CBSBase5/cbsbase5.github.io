@@ -164,3 +164,20 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.2", kind: "bird", x: 1450, y: 150, say: "Pigeons never miss their stop. They just get off wherever they like." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Cancelled", d: "the train or bus is not running at all", icon: "ticket" },
+  { w: "Plan B", d: "your second way to get there", icon: "map" },
+  { w: "Platform", d: "where you wait for the train; it can change", icon: "train" }
+];
+L.sections[0].deeper = { q: "Your train is cancelled and the next one is 90 minutes away. Name two other ways home, and one reason to pick each.", a: "Any two with a reason: a bus (cheaper but slower), a taxi (fast but costs more), or ringing someone for a lift." };
+L.sections[1].deeper = { q: "Why is someone in uniform or behind a counter a safer person to ask than a friendly stranger?", a: "They are at work, other people can see them, helping is part of their job, and you can find them again later." };
+L.sections[2].deeper = { q: "Apart from phone numbers, what else would be worth putting on a back up card?", a: "Your postcode, the bus number home, any medical need someone should know, and enough money for one ticket." };
+L.exit.push({ spicy: true, q: "Two minutes before your train, the board changes from Platform 2 to Platform 5. Best move?", opts: ["Check the board once more, then go straight to Platform 5", "Stay on Platform 2 in case it changes back", "Give up and get the next train"], a: 0, why: "Late platform changes happen. Check once, then move: trains still wait for nobody." });
+})(window.B5LESSON);

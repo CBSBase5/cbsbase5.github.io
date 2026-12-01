@@ -324,3 +324,40 @@ L.rework = {
   "exit.1": { q: "What do engineers do when a test fails?", opts: ["Find out why and try again", "Start a completely new idea", "Run the same test until it works"], a: 0, why: "Testing again without changing anything gives the same result." }
 };
 })(window.B5LESSON);
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "STEAM", d: "science, technology, engineering, art and maths, used together", icon: "bolt" },
+  { w: "Prototype", d: "a rough first version, made to be tested", art: word("P", "#3a0ca3") },
+  { w: "Test", d: "trying it out to see what breaks", icon: "star" },
+  { w: "Pitch", d: "a short talk that sells your idea", icon: "phone" }
+];
+L.sections[0].deeper = { q: "The story goes that cat's eyes were invented after a cat's eyes shone in a driver's headlights. What everyday problem could an animal's trick help solve?", a: "Any idea. Real ones: burrs sticking to a dog's fur led to hook and loop fasteners, and a kingfisher's beak shaped the nose of Japan's bullet train." };
+L.sections[1].deeper = { q: "Why is 'too big to fix this week' not the same as 'not worth fixing'?", a: "Big problems get fixed in small pieces. A school cannot fix recycling worldwide, but it can fix its own bins this week." };
+L.sections[2].deeper = { q: "Why might three quick sketches beat one careful drawing?", a: "New ideas show up when you are not attached to the first one, and comparing three shows what really matters." };
+L.sections[3].deeper = { q: "Your prototype broke in two places. Why change only one thing before testing again?", a: "If you change two things and it works, you will not know which fix did it. One change at a time tells you what works." };
+L.sections[4].deeper = { q: "Why start a pitch with the problem, rather than with your invention?", a: "If the audience feels the problem first, they want an answer, so your idea lands as the fix." };
+L.exit.push({ spicy: true, q: "The microwave oven was discovered when...", opts: ["A radar engineer noticed a chocolate bar had melted in his pocket", "A chef was trying to boil eggs faster", "A scientist was fixing a television"], a: 0, why: "In 1945 Percy Spencer noticed it while working on radar, then tested popcorn on purpose." });
+/* picture answers, matched by answer text, on the file and on its 23 Nov rework */
+var box = function(x, y, sz){ return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#ffc247" stroke="' + INK + '" stroke-width="2"/>'; };
+var pile = function(n, sz){ var g = "", c = 0; for(var r = 0; r < 12 && c < n; r++) for(var k = 0; k < 18 && c < n; k++, c++) g += box(-90 + k * (sz + 1), -12 - (r + 1) * (sz + 1), sz); return g; };
+var ART = {
+  "Art": '<path d="M-56 -40q0 -40 50 -40q50 0 50 30q0 20 -24 20q-14 0 -14 14q0 16 -26 16q-36 0 -36 -40z" fill="#ffc247" stroke="' + INK + '" stroke-width="4"/><circle cx="-30" cy="-50" r="9" fill="#e2557a"/><circle cx="0" cy="-62" r="9" fill="#007291"/><circle cx="24" cy="-52" r="8" fill="#1e9e5a"/>',
+  "Architecture": '<rect x="-50" y="-70" width="100" height="62" fill="#c8664a" stroke="' + INK + '" stroke-width="4"/><path d="M-60 -70l60 -30l60 30z" fill="#6c7a80" stroke="' + INK + '" stroke-width="4"/><rect x="-12" y="-40" width="24" height="32" fill="#fffdf8" stroke="' + INK + '" stroke-width="3"/>',
+  "Algebra": A.T(0, -30, "x + y", 48, { a: "middle", f: 1 }),
+  "About 5": pile(5, 18),
+  "About 50": pile(50, 9),
+  "More than 5,000": '<path d="M-100 -10L-40 -96L0 -60L40 -100L100 -10z" fill="#ffc247" stroke="' + INK + '" stroke-width="4"/>' + A.T(0, -36, "5,000+", 26, { a: "middle", f: 1 })
+};
+var artOpts = function(q){
+  if(!q || !q.opts || !q.opts.every(function(o){ return typeof o === "string" && ART[o]; })) return;
+  q.opts = q.opts.map(function(o){ return { t: o, art: pic(ART[o]) }; });
+};
+L.sections.forEach(function(s){ artOpts(s.check); (s.slides || []).forEach(artOpts); });
+if(L.rework) for(var k in L.rework) artOpts(L.rework[k]);
+})(window.B5LESSON);

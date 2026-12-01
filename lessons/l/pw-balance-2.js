@@ -195,3 +195,20 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.0", kind: "bambi", x: 1460, y: 580, w: 120, say: "Bambi has long legs and no core strength at all. Still somehow elegant." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Core", d: "the muscles all round your middle that keep you steady", art: word("C", "#ef7724") },
+  { w: "Warm up", d: "gentle moving that gets muscles ready to work", icon: "fire" },
+  { w: "Control", d: "moving exactly how you mean to", icon: "star" }
+];
+L.sections[0].deeper = { q: "Why does practising slowly make you faster later?", a: "Your brain learns the exact pattern you repeat. Slow practice gets the pattern right; once it is automatic, it can speed up without falling apart." };
+L.sections[1].deeper = { q: "Kicking uses your legs. So why does a strong core help a footballer kick harder?", a: "The core links your top half to your bottom half. A steady middle lets the power from legs and hips go into the ball instead of leaking out in a wobble." };
+L.sections[2].deeper = { q: "Pick any skill. Break it into three steps. Which step would you practise most, and why?", a: "Usually the step that goes wrong most, practised slowly on its own, then joined back on." };
+L.exit.push({ spicy: true, q: "Two people practise for 60 minutes in total. Who improves most?", opts: ["Six 10 minute goes on different days", "One 60 minute go", "The same either way"], a: 0, why: "Spread out practice wins, because your brain sorts out what it learned between goes, especially while you sleep." });
+})(window.B5LESSON);

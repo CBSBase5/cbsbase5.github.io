@@ -329,3 +329,46 @@ L.rework = {
   "exit.1": { q: "Hanukkah is called the festival of...", opts: ["Lights", "Winter", "Stars"], a: 0, why: "Lights: one more candle every night for eight nights." }
 };
 })(window.B5LESSON);
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Tradition", d: "something people do the same way, year after year", icon: "star" },
+  { w: "Hanukkah", d: "the Jewish festival of lights, eight nights long", art: S("-60 -100 120 110", '<path d="M-40 -20h80" stroke="' + INK + '" stroke-width="6"/><path d="M-30 -20v-36M-10 -20v-36M10 -20v-36M30 -20v-36M0 -20v-50" stroke="#20adca" stroke-width="7"/><circle cx="0" cy="-78" r="6" fill="#ffc247"/><circle cx="-30" cy="-62" r="5" fill="#ffc247"/>') },
+  { w: "Parol", d: "a star lantern from the Philippines", icon: "star" },
+  { w: "Celebrate", d: "mark a special day with others", icon: "fire" }
+];
+L.sections[1].deeper = { q: "Why do so many countries share light, food and giving in December?", a: "It is the darkest time of year in the north, so light and getting together lift spirits. Many traditions also grew out of older midwinter festivals." };
+L.sections[2].deeper = { q: "Hanukkah, Christmas and Diwali all use light. Why might light be such a strong symbol?", a: "Light pushes back the dark, so it stands for hope, safety and good winning over bad." };
+L.sections[3].deeper = { q: "Design a brand new December tradition for Base 5. Which of light, food, giving and music does it use?", a: "Any idea that uses at least one of the four." };
+L.sections[4].deeper = { q: "Pick a tradition from this week. How would it change to work in a hot country, or a very cold one?", a: "Any answer that adapts it: a beach barbecue instead of a roast, lanterns outside instead of candles inside." };
+L.exit.push({ spicy: true, q: "Christmas trees became popular in Britain after...", opts: ["A picture of the royal family round one in 1848", "A law passed in 1900", "Shops started selling them in the 1970s"], a: 0, why: "A drawing of Queen Victoria and Prince Albert's family round a tree made them the fashion." });
+/* picture answers: flags, drawn in code, matched by country name */
+var R = function(x, w, c){ return '<rect x="' + x + '" y="-80" width="' + w + '" height="72" fill="' + c + '"/>'; };
+var nordic = function(bg, outer, inner){ return R(-60, 120, bg) + '<rect x="-34" y="-80" width="' + (inner ? 20 : 16) + '" height="72" fill="' + outer + '"/><rect x="-60" y="-' + (inner ? 54 : 52) + '" width="120" height="' + (inner ? 20 : 16) + '" fill="' + outer + '"/>' + (inner ? '<rect x="-29" y="-80" width="10" height="72" fill="' + inner + '"/><rect x="-60" y="-49" width="120" height="10" fill="' + inner + '"/>' : ""); };
+var FLAGS = {
+  "Iceland": nordic("#02529c", "#fffdf8", "#dc1e35"),
+  "Sweden": nordic("#006aa7", "#fecc00"),
+  "Mexico": R(-60, 40, "#006847") + R(-20, 40, "#fffdf8") + R(20, 40, "#ce1126") + '<circle cx="0" cy="-44" r="9" fill="#8b5a3c"/>',
+  "Japan": R(-60, 120, "#fffdf8") + '<circle cx="0" cy="-44" r="22" fill="#bc002d"/>',
+  "France": R(-60, 40, "#002395") + R(-20, 40, "#fffdf8") + R(20, 40, "#ed2939"),
+  "Brazil": R(-60, 120, "#009c3b") + '<path d="M0 -74L52 -44L0 -14L-52 -44z" fill="#ffdf00"/><circle cx="0" cy="-44" r="17" fill="#002776"/>',
+  "The Philippines": R(-60, 120, "#0038a8") + '<rect x="-60" y="-44" width="120" height="36" fill="#ce1126"/><path d="M-60 -80l56 36l-56 36z" fill="#fffdf8"/><circle cx="-38" cy="-44" r="8" fill="#fcd116"/>'
+};
+var flagOpts = function(q){
+  if(!q || !q.opts || !q.opts.every(function(o){ return typeof o === "string" && FLAGS[o]; })) return;
+  q.opts = q.opts.map(function(o){ return { t: o, art: pic(FLAGS[o] + framed(o)) }; });
+};
+var book = '<path d="M-50 -10v-56q24 -8 50 4q26 -12 50 -4v56q-24 -8 -50 4q-26 -12 -50 -4z" fill="#fffdf8" stroke="' + INK + '" stroke-width="4"/><path d="M0 -62v56" stroke="' + INK + '" stroke-width="3"/>';
+FLAGS["Books are given on Christmas Eve and read that night"] = book + '<path d="M54 -84a16 16 0 1 0 14 22a13 13 0 1 1 -14 -22z" fill="#ffc247" stroke="' + INK + '" stroke-width="3"/>';
+FLAGS["Libraries give away old books in December"] = '<rect x="-70" y="-96" width="140" height="86" fill="#d9cbb0" stroke="' + INK + '" stroke-width="4"/><path d="M-70 -54h140" stroke="' + INK + '" stroke-width="4"/>' + [-60, -44, -30, -12, 4, 22, 38, 54].map(function(x, n){ return '<rect x="' + x + '" y="' + (n % 2 ? -92 : -88) + '" width="12" height="' + (n % 2 ? 38 : 34) + '" fill="' + ["#e2557a", "#007291", "#ffc247", "#1e9e5a"][n % 4] + '"/>'; }).join("");
+FLAGS["Everyone reads the same book at once"] = A.person(-50, 0, 0.42, { top: "#e2557a" }) + A.person(0, 0, 0.42, { top: "#007291" }) + A.person(50, 0, 0.42, { top: "#ef7724" }) + '<g transform="translate(0 -92) scale(.35)">' + book + '</g>';
+FLAGS["Books are thrown in the sea for luck"] = '<path d="M-100 -20q25 -14 50 0t50 0t50 0t50 0" stroke="#20adca" stroke-width="8" fill="none"/><g transform="translate(0 -40) rotate(-20) scale(.6)">' + book + '</g>';
+var framed = function(o){ return /^[A-Z][a-z]+$|^The Philippines$/.test(o) ? '<rect x="-60" y="-80" width="120" height="72" fill="none" stroke="' + INK + '" stroke-width="3"/>' : ""; };
+L.sections.forEach(function(s){ flagOpts(s.check); (s.slides || []).forEach(flagOpts); });
+if(L.rework) for(var k in L.rework) flagOpts(L.rework[k]);
+})(window.B5LESSON);

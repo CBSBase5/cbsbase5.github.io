@@ -150,3 +150,20 @@ window.B5LESSON = {
   surprise: { at: "sections.0.slides.0", kind: "bambi", x: 1450, y: 600, w: 120, say: "Bambi's ideal job: standing elegantly in a field. Applications closed." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Interest", d: "something you enjoy or want to know more about", icon: "star" },
+  { w: "Strength", d: "something you do well, in or out of school", art: word("S", "#3f6f8f") },
+  { w: "Apprenticeship", d: "a paid job with training built in", icon: "briefcase" }
+];
+L.sections[0].deeper = { q: "Two people both love animals. One wants to be a vet, the other a dog walker. What else might decide it?", a: "How long they want to study, indoors or out, working alone or with people, what they are good at, and what they want to earn." };
+L.sections[1].deeper = { q: "Pick a job. Is it mostly people, things or ideas? Now find a part of it that is one of the others.", a: "Every job mixes them. A chef cooks (things), runs a team (people) and invents dishes (ideas)." };
+L.sections[2].deeper = { q: "Name a strength you have that is not a school subject, and a job where it would really matter.", a: "Any honest answer, such as staying calm (paramedic, care worker) or noticing tiny details (mechanic, editor)." };
+L.exit.push({ spicy: true, q: "Which is true of apprenticeships in England?", opts: ["You are paid while you train", "You have to pay to do one", "They are only for building jobs"], a: 0, why: "Apprentices earn a wage and train at the same time, in hundreds of jobs from accounting to engineering." });
+})(window.B5LESSON);

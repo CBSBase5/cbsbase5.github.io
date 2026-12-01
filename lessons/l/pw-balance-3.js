@@ -185,3 +185,20 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.3", kind: "bonnie", x: 1460, y: 700, w: 110, say: "Bonnie's three points of contact: sofa, cushion, your lap." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Points of contact", d: "the hands and feet touching the wall or ladder", art: word("3", "#ef7724") },
+  { w: "Grip", d: "how your hands and feet hold on", art: word("G", "#7a7f1e") },
+  { w: "Straight arms", d: "resting with arms straight, so your bones take the weight", icon: "helmet" }
+];
+L.sections[0].deeper = { q: "Why is three points of contact steadier than two?", a: "Three points make a triangle of support and your weight can sit inside it. With only two, you can swing round like a door on its hinges." };
+L.sections[1].deeper = { q: "Why do straight arms tire you less than bent ones?", a: "Bent arms hold you up with muscles working the whole time. Straight arms hang off your bones and joints, so the muscles barely work." };
+L.sections[2].deeper = { q: "Which jobs use three points of contact every day?", a: "Scaffolders, roofers, window cleaners, wind turbine technicians, and lorry drivers climbing in and out of the cab." };
+L.exit.push({ spicy: true, q: "On a ladder, which move breaks the three points of contact rule?", opts: ["Reaching for a tool while one foot steps up", "Moving one hand up while both feet stay put", "Stepping up with one foot, both hands holding on"], a: 0, why: "Two limbs moving at once leaves only two on the ladder." });
+})(window.B5LESSON);

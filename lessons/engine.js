@@ -158,6 +158,7 @@ function build(){
     F.push({ k: "sech", sec: s.kind, d: s, path: p });
     (s.slides || []).forEach(function(sl, j){ F.push({ k: sl.type || "show", sec: s.kind, d: sl, path: p + ".slides." + j }); });
     if(s.check) F.push({ k: "predict", sec: s.kind, d: s.check, path: p + ".check", check: true });
+    if(s.deeper) F.push({ k: "deeper", sec: s.kind, d: s.deeper, path: p + ".deeper" });
   }
   mine.forEach(function(x, n){
     section(x[0], x[1]);
@@ -400,9 +401,18 @@ function optOrder(f, opts){
   for(var j = mix.length - 1; j > 0; j--){ h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; var r = h % (j + 1), tmp = mix[j]; mix[j] = mix[r]; mix[r] = tmp; }
   return mix.concat(pin);
 }
+/* ---------- Deeper (1 Dec 2026): after a section's quick check, one harder question for anyone who is ready.
+   { q, a, art, say }. Optional: Next shows one good answer, and Jay can skip straight past it. */
+R.deeper = function(f){
+  var s = f.d, rev = S.rev[fi];
+  return '<p class="kicker deepk">Deeper, if you are ready</p>' + E(f.path + ".q", "h1", "ft deepq", "") +
+    (s.art ? '<div class="deepart">' + s.art + '</div>' : "") +
+    (rev && s.a ? '<div class="why"><span class="who">One good answer</span>' + E(f.path + ".a", "span", "") + '</div>'
+      : '<p class="hint">Think on your own, talk it over with someone, then share. Next shows one good answer. Skipping it is fine.</p>');
+};
 R.predict = function(f){
   var s = f.d, opts = s.opts || [], t = tally(f, opts.length), rev = S.rev[fi], ord = optOrder(f, opts);
-  var kick = f.exit ? "Exit vote " + f.exit + " of " + f.of : f.check ? "Quick check" : (s.kicker || "Guess first");
+  var kick = f.exit ? (s.spicy ? "Spicy one, if you fancy it" : "Exit vote " + f.exit + " of " + f.of) : f.check ? "Quick check" : (s.kicker || "Guess first");
   var cls = opts.length === 3 ? "n3" : opts.length === 2 ? "n2" : opts.length >= 4 ? "n4" : "";
   var big = opts.some(function(o){ return o && o.art; });
   if(big && opts.length === 4) cls = "n4\" style=\"grid-template-columns:repeat(4,1fr)";
@@ -682,6 +692,7 @@ function pending(){
   if(f.k === "predict") return !S.rev[fi] && (f.d.a != null || f.d.why);
   if(f.k === "vote") return !S.rev[fi] && !!f.d.why;
   if(f.k === "hot") return !S.rev[fi] && !!f.d.flip;
+  if(f.k === "deeper") return !S.rev[fi] && !!f.d.a;
   if(f.k === "wyr") return !S.rev[fi] && !!f.d.twist;
   if(f.k === "sort") return !sortState(f).checked;
   if(f.k === "recap"){ var sh = S.recap[fi] || {}; return (f.d.items || []).some(function(x, i){ return !sh[i]; }); }
@@ -754,7 +765,33 @@ function render(enter){
   drawInk();
   sayLine();
   surprise(el, f);
+  wordBank(f);
   if(editing) bindEdit(el);
+}
+/* ---------- the word bank (1 Dec 2026) ----------
+   lesson.words: [{ w: "Belayer", d: "holds the rope from the ground", icon: "rope" (a LART icon) or art: "<svg..>" }].
+   Three or four key words sit just under the top bar on every working slide, with a picture each; tap one to see
+   what it means. W hides or shows them (remembered on this board). */
+var WB_ON = { show: 1, realworld: 1, predict: 1, sort: 1, vote: 1, deeper: 1 };
+function wbOff(){ try{ return localStorage.getItem("b5.lessons.wbank.off") === "1"; }catch(e){ return false; } }
+function wordBank(f){
+  var old = $("#stage > .wbank"); if(old) old.remove();
+  var ws = lesson && lesson.words;
+  if(!ws || !ws.length || !WB_ON[f.k] || wbOff()) return;
+  var box = d.createElement("div"); box.className = "wbank";
+  box.innerHTML = '<span class="wbl">Key words</span>' + ws.slice(0, 4).map(function(x, i){
+    var pic = x.art || (x.icon && A.icon ? A.svg("-60 -100 120 110", A.icon(x.icon, 0, 0, 0.9)) : "");
+    return '<button type="button" class="wbc" data-i="' + i + '">' + (pic ? '<span class="wbp">' + pic + '</span>' : "") + '<b>' + esc(x.w) + '</b></button>';
+  }).join("") + '<div class="wbd" hidden></div>';
+  $("#stage").appendChild(box);
+  $$(".wbc", box).forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var x = ws[+b.getAttribute("data-i")], dd = $(".wbd", box), same = !dd.hidden && dd.getAttribute("data-i") === b.getAttribute("data-i");
+      dd.hidden = same; dd.setAttribute("data-i", b.getAttribute("data-i"));
+      dd.innerHTML = '<b>' + esc(x.w) + ':</b> ' + esc(x.d || "");
+    });
+  });
 }
 
 function bindFrame(el, f){
@@ -975,6 +1012,7 @@ function frameName(f){
   if(f.exit) return "Exit vote " + f.exit;
   if(f.k === "hot") return "Hot take: " + String((f.d || {}).take || "").replace(/<[^>]+>/g, "");
   if(f.check) return "Quick check";
+  if(f.k === "deeper") return "Deeper: " + String((f.d || {}).q || "").replace(/<[^>]+>/g, "");
   var s = f.d || {};
   return String(s.title || s.q || f.k).replace(/<[^>]+>/g, "");
 }
@@ -1440,6 +1478,7 @@ d.addEventListener("keydown", function(e){
   else if(kk === "s") snap(fi);
   else if(kk === "f") fullscreen();
   else if(kk === "e") editToggle();
+  else if(kk === "w"){ try{ localStorage.setItem("b5.lessons.wbank.off", wbOff() ? "0" : "1"); }catch(x){} wordBank(f); toast(wbOff() ? "Key words hidden. W brings them back." : "Key words on."); }
 });
 function fullscreen(){
   try{ if(d.fullscreenElement) d.exitFullscreen(); else root.requestFullscreen(); }catch(e){}

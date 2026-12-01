@@ -189,3 +189,21 @@ art: S("0 0 480 420", '<rect width="480" height="420" fill="#0f2a40"/><circle cl
   surprise: { at: "sections.2.slides.0", kind: "bonnie", x: 1460, y: 700, w: 110, say: "Bonnie's carbon footprint: tiny. Her paw prints on the sofa: enormous." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Weather", d: "what the air is doing today", icon: "cloud" },
+  { w: "Climate", d: "the usual weather of a place over about 30 years", icon: "globe" },
+  { w: "Carbon dioxide", d: "a gas that traps heat like a blanket", art: word("CO2", "#e2557a") },
+  { w: "Ice core", d: "a long tube of ice holding bubbles of very old air", art: S("-60 -100 120 110", '<rect x="-46" y="-62" width="92" height="30" rx="15" fill="#e8f6fd" stroke="' + INK + '" stroke-width="5"/><path d="M-30 -60v26M-10 -60v26M10 -60v26M30 -60v26" stroke="#9fc9db" stroke-width="4"/>') }
+];
+L.sections[0].deeper = { q: "'Britain is rainy.' Is that weather or climate? What would you need to check to be sure?", a: "Climate, but to be sure you would need rainfall records for about 30 years, not just memories of wet summers." };
+L.sections[1].deeper = { q: "Ice cores show carbon dioxide and temperature rising and falling together for 800,000 years. Why does that matter now?", a: "It shows they are linked. Carbon dioxide is now higher than at any point in those 800,000 years, so scientists expect temperatures to keep rising." };
+L.sections[2].deeper = { q: "Wind turbines stop when the wind stops. How could a town still have power on a calm day?", a: "Mix sources like solar and hydro, store spare energy in batteries, and share power over the grid from windier places." };
+L.exit.push({ spicy: true, q: "Since the last coal power station closed, the UK's biggest source of carbon dioxide is...", opts: ["Transport", "Farming", "Factories"], a: 0, why: "Transport, mostly cars, vans and lorries." });
+})(window.B5LESSON);

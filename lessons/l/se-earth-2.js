@@ -204,3 +204,21 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.0", kind: "bird", x: 1460, y: 620, say: "Bar headed geese fly over the Himalayas, nearly as high as Everest. Show offs." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Atmosphere", d: "the layers of air around the Earth", icon: "cloud" },
+  { w: "Nitrogen", d: "the gas that makes up most of the air", art: word("N", "#007291") },
+  { w: "Oxygen", d: "the gas we need to breathe, about a fifth of the air", art: word("O", "#e2557a") },
+  { w: "Troposphere", d: "the lowest layer, where all our weather happens", icon: "cloud" }
+];
+L.sections[0].deeper = { q: "We breathe out air that is still about 16% oxygen. Why does that matter in first aid?", a: "There is still enough oxygen in a breath to help someone who has stopped breathing, which is why rescue breaths work." };
+L.sections[1].deeper = { q: "The top of a mountain is closer to the Sun. So why is it colder up there?", a: "The Sun warms the ground, and the ground warms the air. Higher up, the air is thinner and further from the warm ground. Being a few km closer to a Sun 150 million km away makes no difference." };
+L.sections[2].deeper = { q: "The ozone hole is healing, but the blanket effect is still growing. Why was the ozone problem easier to fix?", a: "A small number of chemicals caused it, and there were easy swaps for them, so every country could ban them. Carbon dioxide comes from almost everything we burn, so it is much harder." };
+L.exit.push({ spicy: true, q: "The air pressure at the top of Everest is roughly...", opts: ["A third of sea level", "Half of sea level", "The same as sea level"], a: 0, why: "About a third. Each breath up there holds about a third of the oxygen it would at the seaside." });
+})(window.B5LESSON);

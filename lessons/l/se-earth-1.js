@@ -222,3 +222,21 @@ window.B5LESSON = {
   surprise: { at: "sections.1.slides.2", kind: "bird", x: 1450, y: 160, say: "Birds fly over volcanoes all the time. They do not recommend it." }
 };
 })();
+
+/* ---------- 1 Dec 2026: word bank, Deeper cards and a spicy exit vote (read by lessons/engine.js) ---------- */
+(function(L){
+if(!L || !window.LART) return;
+var A = window.LART, S = A.svg, I = A.icon, INK = "#0a2f38";
+function pic(inner){ return S("-110 -110 220 130", inner); }
+function word(t, fill){ return S("-60 -100 120 110", '<circle cx="0" cy="-45" r="48" fill="' + (fill || "#ffc247") + '"/>' + A.T(0, -32, t, 40, { a: "middle", f: 1 })); }
+L.words = [
+  { w: "Crust", d: "the thin rocky outside we live on", art: word("C", "#5b8fd6") },
+  { w: "Mantle", d: "hot rock that flows very slowly, the thickest layer", art: word("M", "#e2553a") },
+  { w: "Core", d: "the metal middle: liquid outside, solid inside", art: word("C", "#ffc247") },
+  { w: "Plates", d: "the giant pieces the crust is cracked into", icon: "map" }
+];
+L.sections[0].deeper = { q: "If the crust is thinner than a fingernail on a football, why can't we just dig through it?", a: "Heat and pressure. Rock gets about 25 C hotter for every kilometre down, so by 12 km it was soft and the hole kept closing up." };
+L.sections[1].deeper = { q: "Some earthquake waves vanish when they reach the outer core. What does that tell scientists, and how?", a: "Those waves cannot travel through liquid. If the layer stops them, it must be liquid." };
+L.sections[2].deeper = { q: "Plates move about as fast as fingernails grow. How could that build mountains as high as Everest?", a: "Time. A few centimetres a year over tens of millions of years is hundreds of kilometres. India pushing into Asia crumpled the crust up into the Himalayas." };
+L.exit.push({ spicy: true, q: "Which layer is the thickest?", opts: ["The mantle", "The outer core", "The crust"], a: 0, why: "The mantle, about 2,900 km thick. It makes up over 80% of the Earth." });
+})(window.B5LESSON);
