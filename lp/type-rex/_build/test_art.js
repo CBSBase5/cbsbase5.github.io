@@ -38,6 +38,14 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     assert.ok(dino.bobble[0] > 200 && dino.bobble[1] > 80 && dino.bobble[1] < 190 && dino.bobble[2] < 120, "crown covers the bobble, pixel " + dino.bobble);
     assert.ok(dino.cup[0] > 200 && dino.cup[2] > 90 && dino.cup[1] < 120, "headphone cup not on the side of the head, pixel " + dino.cup);
     assert.ok(dino.rivals, "rival drivers drawn");
+    /* the light pass: dark where no light falls, lit inside a headlight cone and an underglow */
+    var lit = await p.evaluate("(function(){ var cv = document.createElement('canvas'); cv.width = 600; cv.height = 300; var c = cv.getContext('2d'); c.fillStyle = '#808080'; c.fillRect(0, 0, 600, 300);" +
+      " TypeRexLight.render(c, 600, 300, [{ kind: 'cone', x: 100, y: 150, len: 300, spread: 0.3, col: '#fff3c4', a: 0.9 }, { kind: 'pool', x: 500, y: 60, r: 60, col: '#ff2e88', a: 0.8 }], 0.6);" +
+      " function px(x, y){ var d = c.getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2]]; } return { dark: px(100, 280), cone: px(160, 150), pool: px(500, 60) }; })()");
+    var sum2 = function(q){ return q[0] + q[1] + q[2]; };
+    assert.ok(sum2(lit.dark) < 200, "unlit road should be dark, got " + lit.dark);
+    assert.ok(sum2(lit.cone) > 380, "headlight cone should light the road, got " + lit.cone);
+    assert.ok(lit.pool[0] > lit.pool[2] + 20, "underglow should tint pink, got " + lit.pool);
     var card = await p.evaluate("(function(){ var c = TypeRexArt.card({ mode: 'track', wpm: 34, acc: 97, car: 'comet', paint: 0, line: 'Rush hour' }); return [c.width, c.height]; })()");
     assert.deepStrictEqual(card, [1200, 675]);
     await p.screenshot({ path: path.join(__dirname, "art.png"), fullPage: true });

@@ -716,23 +716,31 @@ A.trail = function(c, x, y, s, id, heat, letters){
 };
 
 /* ---------------- neon city ---------------- */
-A.skyline = function(c, w, h, scroll){
+A.skyline = function(c, w, h, scroll, night){
+  night = Math.max(0, Math.min(1, night || 0));
   var g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, "#1b0b3a"); g.addColorStop(0.45, "#7b2cbf"); g.addColorStop(0.75, PINK); g.addColorStop(1, SUNO);
   c.fillStyle = g; c.fillRect(0, 0, w, h);
-  /* sun with stripes */
-  var sx = w * 0.72, sy = h * 0.78, sr = h * 0.55;
+  /* sun with stripes; at night it sinks behind the city */
+  var sx = w * 0.72, sy = h * 0.78 + night * h * 0.5, sr = h * 0.55;
   c.save(); c.beginPath(); c.arc(sx, sy, sr, Math.PI, 0); c.closePath(); c.clip();
   var sg = c.createLinearGradient(0, sy - sr, 0, sy); sg.addColorStop(0, SUN); sg.addColorStop(1, SUNO); c.fillStyle = sg; c.fillRect(sx - sr, sy - sr, sr * 2, sr);
   for(var k = 0; k < 6; k++){ c.fillStyle = "#d6336c"; c.fillRect(sx - sr, sy - sr * 0.45 + k * sr * 0.09, sr * 2, 2 + k * 1.4); }
   c.restore();
+  /* night falls: the sky deepens and stars come out */
+  if(night > 0){
+    var ng = c.createLinearGradient(0, 0, 0, h); ng.addColorStop(0, "rgba(6,2,20," + (0.75 * night) + ")"); ng.addColorStop(1, "rgba(20,6,40," + (0.45 * night) + ")");
+    c.fillStyle = ng; c.fillRect(0, 0, w, h);
+    for(var st = 0; st < 40; st++){ var tw = 0.5 + 0.5 * Math.sin(A.t * 2 + st * 1.7); c.fillStyle = "rgba(255,255,255," + (night * 0.8 * tw) + ")"; c.fillRect((st * 131 + 17) % w, (st * 47) % (h * 0.6), 1.5, 1.5); }
+  }
+  var litEvery = night > 0.6 ? 2 : night > 0.3 ? 3 : 5;
   /* far city, then near city with lit windows */
   function city(par, base, col, tall, lit){
     var off = -((scroll * par) % 600);
     for(var x = off - 60, i = 0; x < w + 60; i++){
       var bw = 40 + ((i * 53) % 50), bh = tall * (0.35 + ((i * 37) % 100) / 160);
       c.fillStyle = col; c.fillRect(x, base - bh, bw, bh);
-      if(lit){ for(var wy = base - bh + 8; wy < base - 6; wy += 10) for(var wx = x + 6; wx < x + bw - 6; wx += 9) if(((wx * 7 + wy * 3 + i) | 0) % 5 === 0){ c.fillStyle = (i % 3) ? "rgba(255,197,61,.8)" : "rgba(45,226,230,.75)"; c.fillRect(wx, wy, 4, 5); } c.fillStyle = col; }
+      if(lit){ for(var wy = base - bh + 8; wy < base - 6; wy += 10) for(var wx = x + 6; wx < x + bw - 6; wx += 9) if(((wx * 7 + wy * 3 + i) | 0) % litEvery === 0){ c.fillStyle = (i % 3) ? "rgba(255,197,61,.8)" : "rgba(45,226,230,.75)"; c.fillRect(wx, wy, 4, 5); } c.fillStyle = col; }
       if(i % 4 === 1){ c.fillRect(x + bw / 2 - 1, base - bh - 16, 2, 16); }
       x += bw + 4;
     }
@@ -816,6 +824,11 @@ A.track = function(c, w, h, scroll, era){
   c.restore();
   /* road reflections */
   c.fillStyle = "rgba(255,46,136,.05)"; for(var r = -((scroll * 0.5) % 180); r < w; r += 180) c.fillRect(r, 6, 60, h - 12);
+};
+
+/* neon tubes along the road edges: they glow, so they are drawn again after the light pass */
+A.trackEdges = function(c, w, h){
+  c.save(); c.shadowColor = PINK; c.shadowBlur = 12; c.fillStyle = PINK; c.fillRect(0, 0, w, 3); c.shadowColor = NEONC; c.fillStyle = NEONC; c.fillRect(0, h - 3, w, 3); c.restore();
 };
 
 /* ---------------- the card ---------------- */

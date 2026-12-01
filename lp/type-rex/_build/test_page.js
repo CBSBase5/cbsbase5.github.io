@@ -498,6 +498,36 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     if(await rw.isVisible("#result.on")) assert.strictEqual(await rw.textContent("#resFocus"), want);
   });
 
+  /* ---------- dynamic lighting ---------- */
+  var lt = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  lt.on("pageerror", function(e){ errs.push(String(e)); });
+  await lt.goto(URL);
+  await lt.waitForSelector("#home.on");
+
+  await step("races light up: headlights, his key light, dusk to night", async function(){
+    await lt.click("[data-lv=mild]");
+    await lt.click("#startBtn");
+    await lt.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await lt.waitForTimeout(150);
+    var start = await lt.evaluate("({ dark: TR.dark, tags: (TR.lights || []).map(function(l){ return l.kind + ':' + (l.tag || ''); }) })");
+    assert.ok(start.tags.indexOf("cone:mine") >= 0, start.tags.join());
+    assert.ok(start.tags.indexOf("pool:key") >= 0, start.tags.join());
+    assert.ok(start.tags.filter(function(t){ return t.indexOf("cone") === 0; }).length >= 4, "every car has headlights");
+    var text = await lt.evaluate("TR.run().text");
+    await lt.keyboard.type(text.slice(0, Math.floor(text.length * 0.92)));
+    await lt.waitForTimeout(150);
+    var late = await lt.evaluate("({ dark: TR.dark, tags: (TR.lights || []).map(function(l){ return l.kind + ':' + (l.tag || ''); }) })");
+    assert.ok(late.dark > start.dark + 0.2, "night falls: " + start.dark + " -> " + late.dark);
+    assert.ok(late.tags.indexOf("pool:finish") >= 0, "finish line lights up in the final stretch");
+    await lt.keyboard.press("Enter");
+    await lt.waitForTimeout(120);
+    var nit = await lt.evaluate("(TR.lights || []).some(function(l){ return l.kind === 'flash'; })");
+    assert.ok(nit, "nitro flash");
+    await lt.screenshot({ path: path.join(__dirname, "shot-light.png") });
+    await lt.keyboard.type(text.slice(Math.floor(text.length * 0.92)));
+    await lt.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+  });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;

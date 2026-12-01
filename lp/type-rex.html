@@ -440,6 +440,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
 <script src="/lp/type-rex/texts.js?v=2"></script>
 <script src="/lp/type-rex/art.js?v=5"></script>
 <script src="/lp/type-rex/loot.js?v=3"></script>
+<script src="/lp/type-rex/light.js?v=1"></script>
 <script src="/lp/type-rex/feel.js?v=2"></script>
 <script>
 (function(){
@@ -866,7 +867,9 @@ function drawRace(){
   var secsF = going && race.run.start !== null ? Math.max(0, (now() - race.run.start - race.run.paused) / 1000) : 0;
   if(race.run.pausedAt !== null) secsF = Math.max(0, (race.run.pausedAt - race.run.start - race.run.paused) / 1000);
   var lanes = race.ops.length + 1, lh = H / lanes, scroll = going ? t * 240 : 0;
-  ART.skyline(c, W, SKY, scroll * 0.25);
+  var LIGHT = window.TypeRexLight, mineP = race.run.pos / race.text.length, dark = LIGHT ? LIGHT.ambient(mineP) : 0;
+  TR.dark = dark;
+  ART.skyline(c, W, SKY, scroll * 0.25, (dark - 0.28) / 0.34);
   c.save(); c.translate(0, SKY);
   ART.track(c, W, H, scroll, 0);
   for(var k = 1; k < lanes; k++){ c.fillStyle = "rgba(255,255,255,.07)"; c.fillRect(0, k * lh - 1, W, 2); }
@@ -901,6 +904,31 @@ function drawRace(){
     if(race.prevAhead) F.passed(race.prevAhead, mine, race.ops).forEach(function(o){ var w = F.passWord(o); TR.lastPass = w; o.passedAt = now(); racePop(w, myx / W, (SKY + myy) / 470); sfx.whoosh(); });
     race.prevAhead = aheadNow;
   }
+  /* a pink glow under his own car, so it stands out from the ghosts */
+  var auraR = topRarity(), auraCol = auraR && ["common", "rare", "epic"].indexOf(auraR) < 0 ? ART.rarityColor(auraR) : "#ff2e88";
+  c.save(); c.shadowColor = auraCol; c.shadowBlur = 16; c.fillStyle = auraCol; c.globalAlpha = 0.55;
+  c.beginPath(); c.ellipse(myx, myy + 26 * sc, 100 * sc, 12 * sc, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  /* a bounce on every key, a wheelie on nitro, a face for the mood */
+  var kickY = race.kick ? -3.5 * sc * Math.max(0, 1 - (tn - race.kick) / 140) : 0;
+  var wheelie = race.wheelieUntil && tn < race.wheelieUntil ? Math.sin(Math.PI * (1 - (race.wheelieUntil - tn) / 650)) * 0.12 : 0;
+  ART.mood = moodNow();
+  c.save(); c.translate(myx - 50 * sc, myy + 14 * sc); c.rotate(-wheelie); c.translate(-(myx - 50 * sc), -(myy + 14 * sc));
+  ART.car(c, myx, myy + kickY, sc, S.car, S.paint, "dino");
+  c.restore();
+  ART.mood = null;
+  /* the light pass: dusk to night, every car lit by its own lamps, streetlamps rolling past */
+  if(LIGHT){
+    var lcars = race.ops.map(function(o, i){ return { x: x0 + o.prog * (x1 - x0), y: carY(i + 1), sc: sc, col: o.boss ? "#ffc53d" : "#2de2e6", boss: !!o.boss }; });
+    lcars.unshift({ x: myx, y: myy, sc: sc, col: auraCol, me: true, boost: boost });
+    var lights = LIGHT.build({ W: W, H: H, t: t, scroll: scroll, heat: heat, cars: lcars, finishX: W - 64,
+      nitro: boost ? (tn - (race.boostUntil - 1500)) / 1000 : null, finale: mine >= 0.9 || race.ops.some(function(o){ return o.prog >= 0.9; }) });
+    TR.lights = lights;
+    LIGHT.render(c, W, H, lights, dark);
+    ART.trackEdges(c, W, H);
+    c.save(); LIGHT.lamps(W, scroll).forEach(function(lx, i){ var ly = i % 2 ? H - 5 : 5, col = i % 2 ? "#2de2e6" : "#ff2e88";
+      c.shadowColor = col; c.shadowBlur = 18; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(lx, ly, 14, 4, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = col; c.beginPath(); c.ellipse(lx, ly, 18, 2, 0, 0, Math.PI * 2); c.fill(); }); c.restore();
+  }
+  /* glowing things are drawn after the light pass, so they shine in the dark */
   /* his trail: the equipped one, or speed lines; hotter streak, longer trail; nitro maxes it */
   if(going && (heat || boost || S.trail)){
     var recent = race.text.slice(Math.max(0, race.run.pos - 12), race.run.pos);
@@ -911,9 +939,6 @@ function drawRace(){
     c.save(); c.globalAlpha = 1 - bp; c.strokeStyle = heat >= 3 ? "#ffd23f" : "#2de2e6"; c.lineWidth = 5 * (1 - bp) + 1;
     c.beginPath(); c.ellipse(myx, myy, (60 + bp * 90) * sc * 1.6, (24 + bp * 40) * sc * 1.6, 0, 0, Math.PI * 2); c.stroke(); c.restore();
   }
-  /* a pink glow under his own car, so it stands out from the ghosts */
-  c.save(); c.shadowColor = "#ff2e88"; c.shadowBlur = 16; c.fillStyle = "rgba(255,46,136,.55)";
-  c.beginPath(); c.ellipse(myx, myy + 26 * sc, 100 * sc, 12 * sc, 0, 0, Math.PI * 2); c.fill(); c.restore();
   /* sparks off the back wheel on every clean key, an amber puff on a slip */
   race.parts = race.parts || [];
   while(race.sparkN > 0){ race.sparkN--; race.parts.push({ x: myx - 50 * sc, y: myy + 14 * sc, vx: -2 - Math.random() * 4, vy: -1 - Math.random() * 2.5, life: 1, col: heat >= 3 ? "#ffd23f" : heat >= 1 ? "#2de2e6" : "#ffffff", r: 2 + Math.random() * 2 }); }
@@ -921,14 +946,7 @@ function drawRace(){
   race.parts = race.parts.filter(function(q){ q.x += q.vx; q.y += q.vy; q.vy += 0.15; q.life -= 0.04; return q.life > 0; });
   race.parts.forEach(function(q){ c.globalAlpha = Math.max(0, q.life); c.fillStyle = q.col; c.beginPath(); c.arc(q.x, q.y, q.soft ? q.r * (1.6 - q.life) : q.r * q.life + 0.5, 0, Math.PI * 2); c.fill(); });
   c.globalAlpha = 1;
-  /* a bounce on every key, a wheelie on nitro, a face for the mood */
-  var kickY = race.kick ? -3.5 * sc * Math.max(0, 1 - (tn - race.kick) / 140) : 0;
-  var wheelie = race.wheelieUntil && tn < race.wheelieUntil ? Math.sin(Math.PI * (1 - (race.wheelieUntil - tn) / 650)) * 0.12 : 0;
-  ART.mood = moodNow();
-  c.save(); c.translate(myx - 50 * sc, myy + 14 * sc); c.rotate(-wheelie); c.translate(-(myx - 50 * sc), -(myy + 14 * sc));
-  ART.car(c, myx, myy + kickY, sc, S.car, S.paint, "dino");
-  c.restore();
-  ART.mood = null;
+  if(ART.aura && auraR) ART.aura(c, myx, myy, sc, auraR);
   /* position badge */
   c.save(); c.translate(22, -SKY + 24); c.transform(1, 0, -0.18, 1, 0, 0);
   c.fillStyle = "rgba(13,6,24,.85)"; c.fillRect(0, 0, 112, 46); c.strokeStyle = placeNow === 1 ? "#ffd23f" : "#ff2e88"; c.lineWidth = 3; c.strokeRect(0, 0, 112, 46);
@@ -1113,6 +1131,12 @@ function reveal(st, where){
     if(el > 9000 || !$("result").classList.contains("on")){ clearInterval(revealTimer); }
   }, 40);
   box.removeAttribute("data-open");
+}
+var RANKS = LOOT.RARITY.map(function(r){ return r.id; });
+function topRarity(){
+  var best = null;
+  [S.car, S.paintId, S.trail, S.drip].forEach(function(id){ var it = id && LOOT.item(id); if(it && (!best || RANKS.indexOf(it.rarity) > RANKS.indexOf(best))) best = it.rarity; });
+  return best;
 }
 function equip(it){
   if(it.kind === "car") S.car = it.id;
