@@ -29,8 +29,9 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     var dino = await p.evaluate("(function(){ function draw(pose, mood, drip){ var cv = document.createElement('canvas'); cv.width = 400; cv.height = 400; var c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 400, 400); TypeRexArt.dino(c, 180, 300, 2, pose, drip, mood);" +
       " return function(x, y){ var d = c.getImageData(Math.round(180 + x * 2), Math.round(300 + y * 2), 1, 1).data; return [d[0], d[1], d[2]]; }; }" +
       " var f = draw('drive', 'focus', null), w = draw('drive', 'wince', null), sh = draw('drive', 'focus', 'shades'), cr = draw('drive', 'happy', 'crown'), hp = draw('drive', 'happy', 'headphones');" +
-      " return { brow: f(36, -57), sweat: w(5, -49), lens: sh(37, -54.5), bobble: cr(27, -98), cup: hp(-1, -42), rivals: ['bambi', 'pidge', 'gob', 'clank'].every(function(k){ return typeof TypeRexArt[k] === 'function'; }) }; })()");
+      " return { gap: f(-30, 8), brow: f(36, -57), sweat: w(5, -49), lens: sh(37, -54.5), bobble: cr(27, -98), cup: hp(-1, -42), rivals: ['bambi', 'pidge', 'gob', 'clank'].every(function(k){ return typeof TypeRexArt[k] === 'function'; }) }; })()");
     var sum = function(p){ return p[0] + p[1] + p[2]; };
+    assert.ok(dino.gap[0] < 80 && dino.gap[2] > 80 && dino.gap[2] < 200, "gap where the tail meets the body, pixel " + dino.gap);
     assert.ok(sum(dino.brow) < 160, "brows hidden, pixel " + dino.brow);
     assert.ok(dino.sweat[2] > 170 && dino.sweat[0] < 140, "sweat drop hidden, pixel " + dino.sweat);
     assert.ok(sum(dino.lens) < 260, "shades miss the lenses, pixel " + dino.lens);

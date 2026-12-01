@@ -164,15 +164,17 @@ A.dino = function(c, x, y, s, pose, drip, mood){
   mood = mood || (pose === "rawr" ? "rawr" : pose === "drive" ? (A.mood || "focus") : "happy");
   c.save(); c.translate(x, y); c.scale(s, s);
   /* spikes go behind the body */
-  [[-36, -8], [-26, -21], [-13, -28], [1, -31], [-46, 2]].forEach(function(p, i){
-    poly(c, [p[0] - 7, p[1] + 5, p[0] + 1, p[1] - 11 + i, p[0] + 8, p[1] + 4], TEAL_L, BLACK, 3);
-    poly(c, [p[0] - 1, p[1] - 4 + i, p[0] + 1, p[1] - 11 + i, p[0] + 3, p[1] - 4 + i], "#bff6ff");
+  [[-52, -4], [-38, -13], [-24, -22], [-10, -28], [4, -31]].forEach(function(p, i){
+    var py = p[1] - 6;
+    poly(c, [p[0] - 7, py + 5, p[0] + 1, py - 11 + i, p[0] + 8, py + 4], TEAL_L, BLACK, 3);
+    poly(c, [p[0] - 1, py - 4 + i, p[0] + 1, py - 11 + i, p[0] + 3, py - 4 + i], "#bff6ff");
   });
   var body = [
-    function(k){ k.moveTo(-26, -12); k.quadraticCurveTo(-64, -6, -86, 12); k.quadraticCurveTo(-58, 18, -24, 22); k.closePath(); },
-    function(k){ k.moveTo(-9, 14); k.rect(-25, 12, 16, 28); },
+    /* drawn the same way round as the ellipses, so overlaps fill instead of leaving a hole */
+    function(k){ k.moveTo(-6, 32); k.quadraticCurveTo(-50, 24, -88, 12); k.quadraticCurveTo(-58, -14, -10, -26); k.closePath(); },
+    function(k){ k.moveTo(-1, 26); k.ellipse(-14, 26, 13, 15, 0, 0, Math.PI * 2); },
     function(k){ k.moveTo(38, 0); k.ellipse(0, 0, 38, 30, 0, 0, Math.PI * 2); },
-    function(k){ k.moveTo(20, 14); k.rect(4, 14, 16, 26); }
+    function(k){ k.moveTo(25, 28); k.ellipse(13, 28, 12, 13, 0, 0, Math.PI * 2); }
   ];
   inked(c, body, TEAL, TEAL_D, { sx: -30, sy: 30, sr: 48, rx0: -20, ry0: 30, rx1: 40, ry1: -40 });
   /* belly with scale lines */
