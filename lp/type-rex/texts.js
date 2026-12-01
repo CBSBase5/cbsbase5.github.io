@@ -151,28 +151,7 @@ var homophones = [
   { words: ["of", "off"], note: "of joins words, off is the opposite of on" }
 ];
 
-var prompts = [
-  { id: "p1a", paper: 1, task: "Describe a railway station at night.", chips: ["lamps", "steam", "a lonely bench", "footsteps"] },
-  { id: "p1b", paper: 1, task: "Write a story that begins: The machine was not where I had left it.", chips: ["dust", "a strange sound", "a choice", "the clock"] },
-  { id: "p1c", paper: 1, task: "Describe a busy market in a time long ago.", chips: ["shouting", "smells", "colours", "coins"] },
-  { id: "p1d", paper: 1, task: "Write a story about a journey that goes wrong.", chips: ["storm", "map", "a stranger", "home"] },
-  { id: "p1e", paper: 1, task: "Describe a place where something enormous used to live.", chips: ["footprints", "silence", "bones", "wind"] },
-  { id: "p1f", paper: 1, task: "Write a story about a race that matters.", chips: ["the start line", "breathing", "a rival", "the finish"] },
-  { id: "p1g", paper: 1, task: "Describe waking up a hundred years in the future.", chips: ["light", "machines", "people", "sounds"] },
-  { id: "p2a", paper: 2, task: "Write a letter to your local council arguing that young people need more places to go.", chips: ["Dear", "safety", "ideas", "Yours sincerely"] },
-  { id: "p2b", paper: 2, task: "Write an article for a magazine: Time travel should never be invented.", chips: ["headline", "danger", "history", "a question"] },
-  { id: "p2c", paper: 2, task: "Write a speech persuading your school to try a four day week.", chips: ["rest", "learning", "fairness", "a strong ending"] },
-  { id: "p2d", paper: 2, task: "Write a review of a game, film or place you know well.", chips: ["best bit", "worst bit", "who for", "score"] },
-  { id: "p2e", paper: 2, task: "Write an article explaining why typing is a skill everyone should learn.", chips: ["speed", "jobs", "confidence", "practice"] },
-  { id: "p2f", paper: 2, task: "Write a letter to a museum asking it to put on a dinosaur exhibition.", chips: ["Dear", "families", "learning", "Yours faithfully"] },
-  { id: "p2g", paper: 2, task: "Write a speech arguing that phones should be allowed in lessons.", chips: ["trust", "research", "safety", "rules"] }
-];
-
-var links = ["First", "Firstly", "Secondly", "Next", "Then", "Meanwhile", "However", "Although", "Despite this",
-  "Because", "Therefore", "As a result", "Furthermore", "In addition", "For example", "For instance",
-  "On the other hand", "Suddenly", "Eventually", "Finally", "In conclusion", "Overall", "Later", "Before long"];
-
-var TYPEREX_TEXTS = { races: races, labels: LABELS, bank: bank, homophones: homophones, prompts: prompts, links: links, tagsFor: tagsFor };
+var TYPEREX_TEXTS = { races: races, labels: LABELS, bank: bank, homophones: homophones, tagsFor: tagsFor };
 if(typeof module !== "undefined" && module.exports) module.exports = TYPEREX_TEXTS;
 else root.TYPEREX_TEXTS = TYPEREX_TEXTS;
 })(this);

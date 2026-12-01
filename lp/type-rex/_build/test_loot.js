@@ -128,6 +128,16 @@ test("feat items never drop", function(){
   L.ITEMS.forEach(function(it){ if(it.feat) assert.ok(!it.drop, it.id); });
 });
 
+test("Pencil Behind the Ear is for five races at 100%", function(){
+  var it = L.item("examready");
+  assert.strictEqual(it.feat, "perfect5");
+  var S = fresh(); S.feats.perfect = 4;
+  assert.deepStrictEqual(L.checkFeats(S), []);
+  S.feats.perfect = 5;
+  assert.deepStrictEqual(L.checkFeats(S).map(function(i){ return i.id; }), ["examready"]);
+  assert.ok(!/sprint/i.test(JSON.stringify(L.ITEMS)), "nothing mentions Sprint");
+});
+
 test("beating the bosses unlocks their prizes", function(){
   var S = fresh(); S.boss = { jay: 0, bonnie: 0 };
   assert.deepStrictEqual(L.checkFeats(S), []);

@@ -94,44 +94,21 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
   await step("no console errors after play", async function(){ assert.deepStrictEqual(errs, []); });
 
 
-  /* ---------- Sprint and Long haul (fresh page) ---------- */
+  /* ---------- Long haul (fresh page) ---------- */
   var q = await b.newPage({ viewport: { width: 1366, height: 768 } });
   q.on("pageerror", function(e){ errs.push(String(e)); });
   q.on("console", function(m){ if(m.type() === "error" && !NOISE.test(m.text())) errs.push(m.text()); });
   await q.goto(URL + "&leg=short");
   await q.waitForSelector("#home.on");
 
-  await step("sprint checks a slip", async function(){
-    await q.click("#modeSprint");
-    await q.waitForSelector("#sprint.on");
-    await q.click("[data-min='5']");
-    await q.click("#sprintGo");
-    await q.waitForSelector("#sprintText", { state: "visible" });
-    await q.click("#sprintText");
-    await q.keyboard.type("It was necesary. the end");
-    await q.waitForFunction("window.TYPEREX_WORDS && window.TYPEREX_WORDS.length > 1000", null, { timeout: 15000 });
-    await q.click("#sprintDone");
-    await q.waitForSelector("#sprintCheck mark.slip", { timeout: 8000 });
-    var marks = await q.$$eval("#sprintCheck mark.slip", function(ms){ return ms.map(function(m){ return { t: m.textContent, c: getComputedStyle(m).backgroundColor }; }); });
-    assert.ok(marks.length >= 2, "marks " + marks.length);
-    assert.ok(marks.some(function(m){ return m.t.indexOf("necesary") >= 0; }), "necesary marked");
-    marks.forEach(function(m){ var x = m.c.match(/\d+/g) || [0, 0, 0]; assert.ok(!(+x[0] > 200 && +x[1] < 100 && +x[2] < 100), "red " + m.c); });
-    await q.click("#sprintCheck mark.slip");
-    assert.ok((await q.textContent("#slipNote")).length > 5, "note shows");
-    var S = await saved(q);
-    assert.strictEqual(S.summary.sparks, 5);
-    assert.strictEqual(S.sprints.length, 1);
-    await q.screenshot({ path: path.join(__dirname, "shot-sprint.png") });
-  });
-
-  await step("sprint paste blocked", async function(){
-    await q.click("#sprintEdit");
-    var prevented = await q.evaluate("(function(){ var el = document.getElementById('sprintText'); var dt = new DataTransfer(); dt.setData('text/plain', 'pasted words'); var e = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; })()");
-    assert.strictEqual(prevented, true);
-    await q.click("#sprintDone");
-    await q.waitForSelector("#sprintCheck mark.slip");
-    assert.strictEqual((await saved(q)).summary.sparks, 5, "check again gives no extra sparks");
-    await q.click("#sprintBack");
+  await step("Sprint is gone: only racing, Long haul and the garage", async function(){
+    assert.strictEqual(await q.$("#modeSprint"), null, "Sprint tile");
+    assert.strictEqual(await q.$("#sprint"), null, "Sprint screen");
+    assert.strictEqual(await q.evaluate("typeof TR.openSprint"), "undefined");
+    var tiles = await q.$$eval("#home .tile", function(t){ return t.map(function(x){ return x.id; }); });
+    assert.deepStrictEqual(tiles, ["modeLong", "modeGarage"]);
+    var srcs = await q.$$eval("script[src]", function(t){ return t.map(function(x){ return x.getAttribute("src"); }).join(" "); });
+    assert.ok(!/check\.js|words\.js/.test(srcs + await q.content()), "Sprint scripts still loaded");
   });
 
   await step("long haul leg resumes after reload", async function(){
@@ -162,7 +139,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     await q.screenshot({ path: path.join(__dirname, "shot-station.png") });
   });
 
-  await step("no console errors in sprint and long haul", async function(){ assert.deepStrictEqual(errs, []); });
+  await step("no console errors in long haul", async function(){ assert.deepStrictEqual(errs, []); });
 
   /* ---------- end screen, evidence, surprises (fresh page) ---------- */
   var e2 = await b.newPage({ viewport: { width: 1366, height: 768 } });
@@ -206,34 +183,6 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
   f.on("pageerror", function(e){ errs.push(String(e)); });
   await f.goto(URL);
   await f.waitForSelector("#home.on");
-
-  await step("leaving a sprint stops its clock", async function(){
-    await f.click("#modeSprint");
-    await f.click("#sprintGo");
-    await f.click("#sprintText");
-    await f.keyboard.type("Half a thought");
-    await f.click("#garageBtn");
-    await f.waitForSelector("#garage.on");
-    await f.evaluate("TR.SP.end = 0");
-    await f.waitForTimeout(1200);
-    assert.ok(await f.isVisible("#garage.on"), "the sprint check jumped in over the garage");
-    var S = await saved(f);
-    assert.ok(!S || S.sprints.length === 0, "an abandoned sprint was checked and saved behind the scenes");
-  });
-
-  await step("sprint send text has real line breaks", async function(){
-    await f.evaluate("TR.goHome()");
-    await f.click("#modeSprint");
-    await f.click("#sprintGo");
-    await f.click("#sprintText");
-    await f.keyboard.type("A short piece.");
-    await f.click("#sprintDone");
-    await f.waitForSelector("#spCheck:not([hidden])");
-    var t = await f.evaluate("TR.sprintSendText()");
-    assert.ok(t.indexOf("\n") > 0, "no line breaks");
-    assert.ok(t.indexOf("\\n") < 0, "literal backslash n");
-  });
-
 
   /* ---------- typing feel: caret, streaks, misses ---------- */
   var g = await b.newPage({ viewport: { width: 1366, height: 768 } });

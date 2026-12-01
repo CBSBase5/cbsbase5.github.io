@@ -78,13 +78,8 @@ test("no set texts as sources", function(){
   T.races.forEach(function(r){ assert.ok(r.src && !SET_TEXTS.test(r.src), r.id + " src " + r.src); });
 });
 
-test("prompts and links", function(){
-  [1, 2].forEach(function(p){
-    var c = T.prompts.filter(function(x){ return x.paper === p; }).length;
-    assert.ok(c >= 6, "paper " + p + " has " + c);
-  });
-  T.prompts.forEach(function(x){ assert.ok(x.id && x.task && x.chips && x.chips.length >= 3, "prompt " + x.id); });
-  assert.ok(T.links.length >= 20);
+test("no Sprint writing prompts left", function(){
+  assert.ok(!("prompts" in T) && !("links" in T));
 });
 
 var CHECK = {

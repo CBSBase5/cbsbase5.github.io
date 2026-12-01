@@ -1013,9 +1013,8 @@ A.card = function(o){
   c.fillStyle = tg; c.fillText("TYPE REX", 0, 0);
   c.restore();
   c.fillStyle = NEONC; c.font = "700 34px 'Atkinson Hyperlegible', Arial, sans-serif";
-  c.fillText((o.line || (o.mode === "longhaul" ? "Long haul" : o.mode === "sprint" ? "Sprint" : "Track")).toUpperCase(), 84, 214);
+  c.fillText((o.line || (o.mode === "longhaul" ? "Long haul" : "Track")).toUpperCase(), 84, 214);
   if(o.mode === "longhaul") A.train(c, 600, 560, 1.25, 1.1);
-  else if(o.mode === "sprint") A.dino(c, 930, 420, 2.4, "rawr", A.drip);
   else A.car(c, 880, 520, 2.4, o.car || "comet", o.paint || 0, "dino");
   c.fillStyle = "#fff"; c.font = "900 150px Anton, Impact, 'Arial Black', sans-serif";
   var big = o.wpm != null ? String(o.wpm) : (o.big || "TICKET");
