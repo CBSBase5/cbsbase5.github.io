@@ -15,6 +15,9 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     assert.ok(info.trails >= 9, "trails " + info.trails);
     assert.ok(info.drips >= 7, "drips " + info.drips);
     assert.strictEqual(info.lootDrawn, true, "every loot item has art");
+    var moods = await p.evaluate("[TypeRexArt.moods, window.MOODSDRAWN]");
+    assert.deepStrictEqual(moods[0], ["focus", "happy", "wince", "rawr"]);
+    assert.strictEqual(moods[1], 12, "dino, Jay and Bonnie in every mood");
     assert.ok(info.silly, "a silly car");
     assert.deepStrictEqual(info.poses, ["drive", "rawr", "wave", "lean"]);
     var card = await p.evaluate("(function(){ var c = TypeRexArt.card({ mode: 'track', wpm: 34, acc: 97, car: 'comet', paint: 0, line: 'Rush hour' }); return [c.width, c.height]; })()");
