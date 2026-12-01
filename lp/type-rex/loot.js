@@ -1,0 +1,134 @@
+/* ==========================================================
+   Type Rex - unlockables with wild rarities (no DOM, runs in Node)
+   Two ways in:
+     drops  a race or a train stop typed at 90% accuracy or better
+            rolls one drop. Odds below; a pity counter makes the
+            41st drop without a Legendary a Legendary or better.
+            A rarity he already owns all of falls back to a lower
+            one; when nothing is left it is a duplicate.
+     feats  some things can only be earned, never dropped.
+   TypeRexLoot.RARITY, ITEMS
+   TypeRexLoot.rollRarity(rng)          -> rarity id
+   TypeRexLoot.roll(S, acc, rng)        -> null | { item, rarity } | { dup: true, rarity }
+   TypeRexLoot.checkFeats(S)            -> [items newly earned]
+   TypeRexLoot.owns(S, id) / give(S, id) / item(id)
+   S.loot = { owned: { id: "YYYY-MM-DD" }, drops, sinceLegend }
+   ASCII only.
+   ========================================================== */
+(function(root){
+"use strict";
+
+var RARITY = [
+  { id: "common",    name: "Common",    odds: 55,  color: "#b9c4d0" },
+  { id: "rare",      name: "Rare",      odds: 28,  color: "#2de2e6" },
+  { id: "epic",      name: "Epic",      odds: 12,  color: "#b05cff" },
+  { id: "legendary", name: "Legendary", odds: 4,   color: "#ffc53d" },
+  { id: "mythic",    name: "Mythic",    odds: 0.9, color: "#ff2e88" },
+  { id: "exotic",    name: "Exotic",    odds: 0.1, color: "spectrum" }
+];
+var MIN_ACC = 90, PITY = 40;
+
+function I(id, kind, name, rarity, extra){ var o = { id: id, kind: kind, name: name, rarity: rarity, drop: true }; for(var k in (extra || {})){ o[k] = extra[k]; } return o; }
+function F(id, kind, name, rarity, feat, hint){ return { id: id, kind: kind, name: name, rarity: rarity, drop: false, feat: feat, hint: hint }; }
+
+var ITEMS = [
+  /* common */
+  I("pinkline", "trail", "Pink Line", "common"),
+  I("iceline", "trail", "Ice Line", "common"),
+  I("shades", "drip", "Clip-on Shades", "common"),
+  I("night", "wrap", "Night Shift", "common"),
+  I("mint", "wrap", "Mint Fizz", "common"),
+  /* rare */
+  I("lowrider", "car", "Lowrider", "rare"),
+  I("sunset", "wrap", "Sunset Fade", "rare"),
+  I("palm", "wrap", "Palm Print", "rare"),
+  I("flame", "trail", "Flame", "rare"),
+  I("headphones", "drip", "Headphones", "rare"),
+  /* epic */
+  I("vice", "car", "Vice Coupe", "epic"),
+  I("monster", "car", "Monster Truck", "epic"),
+  I("chrome", "wrap", "Chrome", "epic"),
+  I("lightning", "trail", "Lightning", "epic"),
+  I("chain", "drip", "Gold Chain", "epic"),
+  /* legendary */
+  I("airboat", "car", "Swamp Fan", "legendary"),
+  I("holo", "wrap", "Holo Shift", "legendary"),
+  I("letters", "trail", "Letter Storm", "legendary"),
+  I("crown", "drip", "Crown", "legendary"),
+  /* mythic */
+  I("flamingo", "car", "Flamingo", "mythic"),
+  I("galaxy", "wrap", "Galaxy", "mythic"),
+  I("spectrum", "trail", "Spectrum", "mythic"),
+  I("halo", "drip", "Halo", "mythic"),
+  /* exotic */
+  I("prism", "wrap", "Prism", "exotic"),
+  I("stardust", "trail", "Stardust", "exotic"),
+  I("lasers", "drip", "Laser Eyes", "exotic"),
+  /* feats: earned, never dropped */
+  F("afterburn", "trail", "Afterburn", "epic", "streak250", "250 clean in a row"),
+  F("solidgold", "wrap", "Solid Gold", "legendary", "perfectSpicy", "100% accuracy on Full throttle"),
+  F("phantom", "car", "Phantom", "legendary", "fast80", "80 wpm at 98% on Full throttle"),
+  F("examready", "drip", "Pencil Behind the Ear", "legendary", "sprint45", "a 45 minute Sprint with 300 words"),
+  F("timemachine", "car", "The Time Machine", "mythic", "book", "ride the whole book on Long haul"),
+  F("goldrex", "car", "Golden Rex", "exotic", "streak500", "500 clean in a row")
+];
+var BY = {}; ITEMS.forEach(function(it){ BY[it.id] = it; });
+var RANK = {}; RARITY.forEach(function(r, i){ RANK[r.id] = i; });
+
+var FEATS = {
+  streak250: function(S){ return (S.bestStreak || 0) >= 250; },
+  streak500: function(S){ return (S.bestStreak || 0) >= 500; },
+  book: function(S){ return !!(S.novel && S.novel.ch >= 13) || !!(S.feats && S.feats.book); },
+  perfectSpicy: function(S){ return !!(S.feats && S.feats.perfectSpicy); },
+  fast80: function(S){ return !!(S.feats && S.feats.fast80); },
+  sprint45: function(S){ return !!(S.feats && S.feats.sprint45); }
+};
+
+function state(S){
+  if(!S.loot || typeof S.loot !== "object") S.loot = {};
+  if(!S.loot.owned) S.loot.owned = {};
+  if(!isFinite(S.loot.drops)) S.loot.drops = 0;
+  if(!isFinite(S.loot.sinceLegend)) S.loot.sinceLegend = 0;
+  return S.loot;
+}
+function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function owns(S, id){ return !!(S && S.loot && S.loot.owned && S.loot.owned[id]); }
+function give(S, id){ state(S).owned[id] = state(S).owned[id] || today(); }
+
+function rollRarity(rng, from){
+  var pool = RARITY.slice(from || 0), total = pool.reduce(function(a, r){ return a + r.odds; }, 0), x = rng() * total, acc = 0;
+  for(var i = 0; i < pool.length; i++){ acc += pool[i].odds; if(x < acc) return pool[i].id; }
+  return pool[pool.length - 1].id;
+}
+
+function roll(S, acc, rng){
+  if(!(acc >= MIN_ACC)) return null;
+  rng = rng || Math.random;
+  var L = state(S);
+  var rarity = L.sinceLegend >= PITY ? rollRarity(rng, RANK.legendary) : rollRarity(rng);
+  L.drops++;
+  if(RANK[rarity] >= RANK.legendary) L.sinceLegend = 0; else L.sinceLegend++;
+  for(var r = RANK[rarity]; r >= 0; r--){
+    var left = ITEMS.filter(function(it){ return it.drop && RANK[it.rarity] === r && !L.owned[it.id]; });
+    if(left.length){
+      var it = left[Math.floor(rng() * left.length) % left.length];
+      give(S, it.id);
+      return { item: it, rarity: rarity };
+    }
+  }
+  return { dup: true, rarity: rarity };
+}
+
+function checkFeats(S){
+  var got = [];
+  ITEMS.forEach(function(it){
+    if(it.feat && !owns(S, it.id) && FEATS[it.feat] && FEATS[it.feat](S)){ give(S, it.id); got.push(it); }
+  });
+  return got;
+}
+
+var TypeRexLoot = { RARITY: RARITY, ITEMS: ITEMS, MIN_ACC: MIN_ACC, PITY: PITY, rollRarity: rollRarity, roll: roll, checkFeats: checkFeats,
+  owns: owns, give: give, item: function(id){ return BY[id] || null; }, rarity: function(id){ return RARITY[RANK[id]]; } };
+if(typeof module !== "undefined" && module.exports) module.exports = TypeRexLoot;
+else root.TypeRexLoot = TypeRexLoot;
+})(this);
