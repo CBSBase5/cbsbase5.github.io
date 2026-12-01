@@ -441,7 +441,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
 
   await step("beating the boss unlocks a prize and makes them tougher", async function(){
     var who = await bz.evaluate("TR.getRace().boss");
-    var before = await bz.evaluate("(function(){ var R = TR.getRace(); var b = R.ops.filter(function(o){ return o.boss; })[0]; b.hold = true; return b.cps; })()");
+    var before = await bz.evaluate("(function(){ var R = TR.getRace(); var b = R.ops.filter(function(o){ return o.boss; })[0]; b.hold = true; TR.save().recent.medium = [40, 40, 40]; return TR.bossCps('" + who + "', 'medium'); })()");
     var text = await bz.evaluate("TR.run().text"), at = await bz.evaluate("TR.run().pos");
     await bz.keyboard.type(text.slice(at));
     await bz.waitForSelector("#pit.on, #result.on", { timeout: 8000 });
@@ -449,7 +449,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.strictEqual(S.boss[who], 1, "boss beaten once");
     assert.ok(S.loot.owned[who === "jay" ? "bigbrows" : "zoomies"], "prize unlocked");
     assert.ok(/beat/i.test(await bz.textContent(await bz.isVisible("#pit.on") ? "#pit" : "#result")), "says he beat them");
-    var next = await bz.evaluate("TR.bossCps('" + who + "', 'medium')");
+    var next = await bz.evaluate("(function(){ TR.save().recent.medium = [40, 40, 40]; return TR.bossCps('" + who + "', 'medium'); })()");
     assert.ok(next > before, "tougher next time: " + before + " -> " + next);
   });
 
@@ -483,6 +483,19 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.notStrictEqual(await rw.textContent("#resPlace"), "1st");
     await rw.waitForTimeout(400);
     assert.strictEqual(await rw.evaluate("TR.rawrCount"), 1, "still only the one rawr");
+  });
+
+  await step("every race shows its GCSE focus", async function(){
+    await rw.click("#nextBtn");
+    await rw.waitForFunction("window.TR && (TR.state === 'racing' || TR.state === 'boss' || TR.state === 'countdown')", null, { timeout: 8000 });
+    var want = await rw.evaluate("TR.getRace().src.focus.label");
+    assert.ok(/^(Reading|SPaG): /.test(want), want);
+    assert.strictEqual(await rw.textContent("#focusTag"), want);
+    await rw.waitForFunction("TR.state === 'racing'", null, { timeout: 8000 });
+    var text = await rw.evaluate("TR.run().text");
+    await rw.keyboard.type(text);
+    await rw.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+    if(await rw.isVisible("#result.on")) assert.strictEqual(await rw.textContent("#resFocus"), want);
   });
 
   await b.close(); s.close();

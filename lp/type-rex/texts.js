@@ -1,8 +1,9 @@
 /* ==========================================================
    Type Rex - words to race, spell and write with
    races: real extracts from 19th century fiction (public domain,
-   never a GCSE Literature set text), plus "Type Rex" passages in
-   the same register that carry the spelling bank. Speech marks
+   never a GCSE Literature set text) like Paper 1's source, plus
+   "Type Rex" passages: Paper 2 style non-fiction, and passages each
+   built around one SPaG focus. Every race has a focus label. Speech marks
    are double quotes throughout. Tags are worked out from the text.
    ASCII only.
    ========================================================== */
@@ -30,12 +31,16 @@ var R = [
   ["m13", "mild", AW, "The commander of the fort was anxious, though he tried to conceal his apprehensions. As night approached, the snow fell less plentifully, but it became intensely cold. Absolute silence rested on the plains."],
   ["m14", "mild", WW, "Sunday night was the end of the organised opposition to their movements. After that no body of men would stand against them, so hopeless was the enterprise."],
   ["m15", "mild", SH, "Opening it hurriedly, out there jumped five little dried orange pips, which pattered down upon his plate. I began to laugh at this, but the laugh was struck from my lips at the sight of his face."],
-  ["m16", "mild", TR, "The train was definitely late again. We waited on the platform until it was beginning to rain, and then a beautiful old engine appeared out of the fog. Was it going to the right station?"],
-  ["m17", "mild", TR, "Their dog ran over there, and they're both chasing it now! It's quite a sight. The dog loses its lead every Wednesday, which is weird, because it's a very quiet dog the rest of the week."],
-  ["m18", "mild", TR, "Where were you? I was worried you would lose your bag again. You're always leaving it somewhere strange, and I'm too tired to search the whole library for it today."],
-  ["m19", "mild", TR, "Two foreign visitors arrived at the museum in February. They wanted to see the dinosaur skeleton immediately, so we took them straight there. Their faces showed real surprise when it began to roar!"],
-  ["m20", "mild", TR, "Is it necessary to practise every day? I believe a little practice is better than none. Even ten minutes a day will have an effect, and you will see a noticeable change by next month."],
-  ["m21", "mild", TR, "The rain will not affect the race tomorrow. Wear something warm, though, because the track is cold. Get off to a quick start, keep a steady rhythm, and do not let your laces come loose!"],
+
+  /* Sunday drive: GCSE work, one SPaG focus each, plus Paper 2 style non-fiction */
+  ["m16", "mild", TR, "On Monday, Priya and Sam caught the train from London to Bristol. The River Avon looked grey. They visited the SS Great Britain. Then they bought chips by the harbour. It rained all afternoon.", "capitals"],
+  ["m17", "mild", TR, "Have you ever seen a storm roll in from the sea? The sky turns black in seconds! Waves crash over the wall. Should you run? Definitely! Find somewhere safe immediately and stay there until it passes.", "endmarks"],
+  ["m18", "mild", TR, "It's my brother's bike, but he's let me borrow it. Its chain is loose, so I can't go far. Mum's friend said she'd fix it tomorrow, if it doesn't rain first.", "apostrophes"],
+  ["m19", "mild", TR, "For the trip, we packed a map, a torch, two jumpers, a flask of soup and a beautiful old compass. We forgot the tent, the matches and, worst of all, the biscuits!", "listcommas"],
+  ["m20", "mild", TR, "Their dog ran over there, and they're both chasing it now! You're quite sure it's your dog? Where were you when it got off its lead? It's too quiet without it.", "homophones"],
+  ["m21", "mild", TR, "Is it necessary to practise every day? I believe a little practice is better than none. Even ten minutes on a Wednesday will have an effect, and you will see a noticeable change by February.", "spellings"],
+  ["m22", "mild", TR, "Should phones be banned in schools? Some people believe they are a distraction. Others say they keep students safe. The truth is probably somewhere in the middle, and the argument is not going away.", "nonfiction2"],
+  ["m23", "mild", TR, "Our town library is beginning to disappear. Opening hours have been cut, and the shelves are half empty. Is this the kind of place we want our children to grow up in? I do not think so.", "nonfiction2"],
 
   /* ---------- Rush hour (medium): adds commas, apostrophes, speech marks ---------- */
   ["d01", "medium", TM, "He hesitated. His eye wandered about the room. \"I only want half an hour,\" he said. \"I know why you came, and it's awfully good of you. There's some magazines here. If you'll stop to lunch I'll prove you this time travelling up to the hilt, specimen and all. If you'll forgive my leaving you now?\""],
@@ -50,10 +55,13 @@ var R = [
   ["d10", "medium", TI, "Every here and there, one of a different species rose forty or fifty feet clear above its neighbours, and which of these was the particular \"tall tree\" of Captain Flint could only be decided on the spot, and by the readings of the compass."],
   ["d11", "medium", AW, "Benares was Sir Francis Cromarty's destination, the troops he was rejoining being encamped some miles northward of the city. He bade adieu to Phileas Fogg, wishing him all success, and expressing the hope that he would come that way again in a less original but more profitable fashion."],
   ["d12", "medium", WW, "I hid from the night and the silence, until long after midnight, in a cabmen's shelter in Harrow Road. But before the dawn my courage returned, and while the stars were still in the sky I turned once more towards Regent's Park."],
-  ["d13", "medium", TR, "\"I recommend the separate carriage at the back,\" said the guard. \"It is quiet, and you can accommodate all your luggage there.\" We thanked him sincerely and climbed aboard, conscious that the whole platform was watching us. Nobody wanted to be the one to disappear into the dark."],
-  ["d14", "medium", TR, "The government had promised to protect the environment, but the factory by the river was still pouring smoke into the sky. \"You will not persuade us with empty words,\" said the woman at the front of the crowd. \"We want to see success, not speeches.\""],
-  ["d15", "medium", TR, "The business next door belongs to my neighbour, and it sells nothing but umbrellas. \"It is not a weird idea at all,\" he told me. \"It rains here occasionally, does it not?\" I tried not to embarrass him by laughing, but it was difficult."],
-  ["d16", "medium", TR, "There was an argument at the ticket office. \"I will not receive a refund until Wednesday?\" shouted a man in a tall hat. \"That is a disappointment!\" The clerk smiled calmly. \"I did not want to disappoint you, sir, but those are the rules.\""],
+
+  ["d13", "medium", TR, "\"Where are you going?\" asked the guard. \"To the coast,\" I replied, \"if the train ever leaves.\" He laughed and pointed at the clock. \"You will be waiting until Wednesday,\" he said, \"so I recommend the bus.\" Ten minutes later, to our surprise, the train finally moved.", "speech"],
+  ["d14", "medium", TR, "However hard I tried, the argument would not stop. Meanwhile, the rain grew heavier. Eventually, my neighbour opened her window and shouted at us both. Finally, we laughed, shook hands and agreed to separate before it got any worse. In the end, nobody could remember how it started.", "openers"],
+  ["d15", "medium", TR, "The children's coats were piled on the teachers' table. James's bag had fallen behind the radiator, and the class's guinea pig was asleep in its cage. Nobody's lunch had survived the morning, which was a disappointment to everyone, especially the head's dog.", "apostrophes"],
+  ["d16", "medium", TR, "There was an argument at the ticket office. \"I will not receive a refund until Wednesday?\" shouted a man in a tall hat. \"That is a disappointment!\" The clerk smiled calmly. \"I did not want to disappoint you, sir, but those are the rules.\"", "spellings"],
+  ["d17", "medium", TR, "The government has promised to protect the environment, but promises are cheap. Last year, the river near my house turned a weird shade of green. Local businesses blamed the factory. The factory blamed the weather, and the council blamed everyone else. Somebody has to take responsibility, and I believe it should be the people in charge.", "nonfiction2"],
+  ["d18", "medium", TR, "Dear Councillor Patel, I am writing to complain about the closure of the youth club. It was the only quiet place where young people could meet. Your decision will affect hundreds of families and every business on the high street, and I would like to persuade you to think again. As a worried neighbour, I sincerely hope you will.", "nonfiction2"],
 
   /* ---------- Full throttle (spicy): adds semicolons, colons and dashes ---------- */
   ["s01", "spicy", TI, "I turned hither and thither among the trees. Here and there were flowering plants, unknown to me; here and there I saw snakes, and one raised his head from a ledge of rock and hissed at me with a noise not unlike the spinning of a top. Little did I suppose that he was a deadly enemy and that the noise was the famous rattle."],
@@ -70,8 +78,12 @@ var R = [
   ["s12", "spicy", KD, "The night had begun to fall as I got close; and in three of the lower windows, which were very high up and narrow, and well barred, the changing light of a little fire began to glimmer. Was this the palace I had been coming to? Was it within these walls that I was to seek new friends and begin great fortunes?"],
   ["s13", "spicy", TM, "It is usual to assume that the sun will go on cooling steadily in the future. But people, unfamiliar with such speculations as those of the younger Darwin, forget that the planets must ultimately fall back one by one into the parent body. As these catastrophes occur, the sun will blaze with renewed energy; and it may be that some inner planet had suffered this fate."],
   ["s14", "spicy", SH, "In the case of the Darlington substitution scandal it was of use to me, and also in the Arnsworth Castle business. A married woman grabs at her baby; an unmarried one reaches for her jewel-box. Now it was clear to me that our lady of to-day had nothing in the house more precious to her than what we are in quest of. She would rush to secure it."],
-  ["s15", "spicy", TR, "Three things are necessary for a long journey: a good map, a warm coat and a friend who knows the way. I had the first two; the third, however, was a beautiful old dinosaur in a stripy hat. He believed every road led to a library, which was definitely not true, but his company was a surprise I would not lose for anything."],
-  ["s16", "spicy", TR, "The beginning of the term was quiet; the end of it was anything but. Exams were coming, and everyone had the same plan: practise a little, rest a little, and never let the nerves win. \"It's not about being perfect,\" Jay said, offering his biscuits around. \"It's about keeping going - even when it feels really weird.\""]
+  ["s15", "spicy", TR, "The storm arrived at midnight; by morning, the beach had changed completely. Fences had collapsed; boats lay on their sides. Some people were quite frightened; others were fascinated. My grandmother, who had lived there for sixty years, simply shrugged; she had seen worse, she said, back in February 1953. Nobody argued with her; nobody ever did.", "semicolons"],
+  ["s16", "spicy", TR, "The beginning of the term was quiet; the end of it was anything but. Exams were coming, and everyone had the same plan: practise a little, rest a little, and never let the nerves win. \"It's not about being perfect,\" Jay said, offering his biscuits around. \"It's about keeping going - even when it feels really weird.\"", "dashes"],
+  ["s17", "spicy", TR, "Three things are necessary for a long journey: a good map, a warm coat and a friend who knows the way. I had the first two. The third was a surprise: my foreign exchange partner, Luca, who claimed he could find north using only the moss on trees. He definitely could not. We were lost until lunchtime.", "colons"],
+  ["s18", "spicy", TR, "Ladies and gentlemen, the rhythm of modern life is exhausting: we wake to alarms, we eat at our desks and we lose sleep to screens. I am not asking you to throw your phone away - I am asking you to switch it off, occasionally, and remember what quiet feels like. Is that really too much to ask?", "nonfiction2"],
+  ["s19", "spicy", TR, "Tourism brings money to a town; it also brings traffic, litter and noise. Visitors want beautiful beaches and quiet lanes, yet their cars fill both. The solution is not to close the gates - it is to manage them wisely. Other countries already do this: why not accommodate visitors on our own terms? Nobody wants to embarrass the tourists who keep our shops open.", "nonfiction2"],
+  ["s20", "spicy", TR, "Fashion is a strange business: we wear clothes we do not need, bought with money we do not have, to impress people we do not know. Being conscious of this is the beginning of change - and change, for once, could be a success story for the planet. So before you buy another hoodie, ask yourself one question: do I really need it?", "spellings"]
 ];
 
 var TAGRE = { stop: /\./, q: /\?/, excl: /!/, comma: /,/, apos: /'/, speech: /"/, semi: /;/, colon: /:/, dash: / - / };
@@ -81,7 +93,13 @@ function tagsFor(text){
   return t;
 }
 
-var races = R.map(function(r){ return { id: r[0], lv: r[1], src: r[2], text: r[3], tags: tagsFor(r[3]) }; });
+/* every race is GCSE work: a reading passage, or one spelling, punctuation and grammar focus */
+var LABELS = { fiction1: "Reading: 19th century fiction (Paper 1)", nonfiction2: "Reading: non-fiction viewpoint (Paper 2)",
+  capitals: "SPaG: capital letters and full stops", endmarks: "SPaG: question and exclamation marks", apostrophes: "SPaG: apostrophes",
+  listcommas: "SPaG: commas in lists", homophones: "SPaG: words that sound the same", spellings: "SPaG: tricky spellings",
+  speech: "SPaG: speech punctuation", openers: "SPaG: commas after openers", semicolons: "SPaG: semicolons", colons: "SPaG: colons", dashes: "SPaG: dashes" };
+function focusOf(key){ key = key || "fiction1"; return { key: key, type: /^(fiction1|nonfiction2)$/.test(key) ? "reading" : "spag", label: LABELS[key] }; }
+var races = R.map(function(r){ return { id: r[0], lv: r[1], src: r[2], text: r[3], tags: tagsFor(r[3]), focus: focusOf(r[4]) }; });
 
 var bank = {
   necessary: "one c, double s: a shirt has one collar and two sleeves",
@@ -154,7 +172,7 @@ var links = ["First", "Firstly", "Secondly", "Next", "Then", "Meanwhile", "Howev
   "Because", "Therefore", "As a result", "Furthermore", "In addition", "For example", "For instance",
   "On the other hand", "Suddenly", "Eventually", "Finally", "In conclusion", "Overall", "Later", "Before long"];
 
-var TYPEREX_TEXTS = { races: races, bank: bank, homophones: homophones, prompts: prompts, links: links, tagsFor: tagsFor };
+var TYPEREX_TEXTS = { races: races, labels: LABELS, bank: bank, homophones: homophones, prompts: prompts, links: links, tagsFor: tagsFor };
 if(typeof module !== "undefined" && module.exports) module.exports = TYPEREX_TEXTS;
 else root.TYPEREX_TEXTS = TYPEREX_TEXTS;
 })(this);

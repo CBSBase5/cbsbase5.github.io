@@ -87,6 +87,45 @@ test("prompts and links", function(){
   assert.ok(T.links.length >= 20);
 });
 
+var CHECK = {
+  capitals: function(t){ return (t.match(/[.?!](\s|$)/g) || []).length >= 4; },
+  endmarks: function(t){ return /\?/.test(t) && /!/.test(t); },
+  apostrophes: function(t){ return (t.match(/'/g) || []).length >= 3; },
+  listcommas: function(t){ return (t.match(/,/g) || []).length >= 3; },
+  homophones: function(t){ var w = " " + t.toLowerCase().replace(/[^a-z']+/g, " ") + " ", n = 0;
+    T.homophones.forEach(function(h){ h.words.forEach(function(x){ if(w.indexOf(" " + x + " ") >= 0) n++; }); }); return n >= 5; },
+  spellings: function(t){ var w = " " + t.toLowerCase().replace(/[^a-z']+/g, " ") + " ";
+    return Object.keys(T.bank).filter(function(b){ return w.indexOf(" " + b + " ") >= 0; }).length >= 3; },
+  speech: function(t){ return (t.match(/"/g) || []).length >= 4; },
+  openers: function(t){ return (t.match(/(^|[.!?] )(However|Meanwhile|Eventually|Finally|Suddenly|In the end|Later|Before long)[^,]*,/g) || []).length >= 2; },
+  semicolons: function(t){ return (t.match(/;/g) || []).length >= 2; },
+  colons: function(t){ return /:/.test(t); },
+  dashes: function(t){ return / - /.test(t); }
+};
+test("every race is GCSE work: a reading passage or one SPaG focus", function(){
+  T.races.forEach(function(r){
+    assert.ok(r.focus && r.focus.label, r.id + " has no focus");
+    if(r.focus.type === "reading"){
+      assert.ok(/^Reading: /.test(r.focus.label), r.id + " label " + r.focus.label);
+      assert.strictEqual(r.focus.key, r.src === "Type Rex" ? "nonfiction2" : "fiction1", r.id);
+    }else{
+      assert.strictEqual(r.focus.type, "spag", r.id);
+      assert.ok(/^SPaG: /.test(r.focus.label), r.id + " label " + r.focus.label);
+      assert.ok(CHECK[r.focus.key], r.id + " unknown focus " + r.focus.key);
+      assert.ok(CHECK[r.focus.key](r.text), r.id + " does not really practise " + r.focus.key);
+      assert.strictEqual(r.src, "Type Rex", r.id);
+    }
+  });
+});
+test("enough of each kind at every level", function(){
+  ["mild", "medium", "spicy"].forEach(function(lv){
+    var L = T.races.filter(function(r){ return r.lv === lv; });
+    assert.ok(L.filter(function(r){ return r.focus.type === "spag"; }).length >= 4, lv + " SPaG");
+    assert.ok(L.filter(function(r){ return r.focus.type === "reading"; }).length >= 8, lv + " reading");
+  });
+  assert.ok(T.races.filter(function(r){ return r.focus.key === "nonfiction2"; }).length >= 5, "Paper 2 non-fiction");
+});
+
 tests.forEach(function(t){
   try{ t[1](); n++; }catch(e){ console.error("FAIL " + t[0] + ": " + e.message); process.exitCode = 1; }
 });
