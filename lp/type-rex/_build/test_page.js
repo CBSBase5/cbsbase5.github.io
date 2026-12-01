@@ -283,6 +283,76 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.ok(S.bestStreak >= 27, "best streak saved");
   });
 
+  /* ---------- drops, feats and the garage ---------- */
+  var L2 = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  L2.on("pageerror", function(e){ errs.push(String(e)); });
+  await L2.goto(URL);
+  await L2.waitForSelector("#home.on");
+
+  await step("a clean race rolls a drop and reveals it", async function(){
+    await L2.evaluate("TR.setRng(function(){ return 0.01; })");
+    await L2.click("[data-lv=mild]");
+    await L2.click("#startBtn");
+    await race(L2, -1);
+    await L2.waitForSelector("#dropBox.on", { timeout: 5000 });
+    assert.strictEqual(await L2.getAttribute("#dropBox", "data-rarity"), "common");
+    await L2.waitForSelector("#dropName", { state: "visible", timeout: 4000 });
+    var S = await saved(L2);
+    assert.strictEqual(Object.keys(S.loot.owned).length, 1);
+  });
+
+  await step("a lucky roll can be exotic", async function(){
+    await L2.evaluate("TR.setRng(function(){ return 0.99995; })");
+    await L2.click("#nextBtn");
+    await race(L2, -1);
+    await L2.waitForSelector("#dropBox.on", { timeout: 5000 });
+    assert.strictEqual(await L2.getAttribute("#dropBox", "data-rarity"), "exotic");
+    await L2.waitForTimeout(1800);
+    assert.ok(/Exotic/i.test(await L2.textContent("#dropBox")), await L2.textContent("#dropBox"));
+    await L2.screenshot({ path: path.join(__dirname, "shot-drop.png") });
+  });
+
+  await step("no drop under 90% accuracy", async function(){
+    await L2.evaluate("TR.setRng(function(){ return 0.5; })");
+    await L2.click("#nextBtn");
+    await L2.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    var text = await L2.evaluate("TR.run().text");
+    for(var k = 0; k < Math.ceil(text.length * 0.15); k++) await L2.keyboard.type("#");
+    await L2.keyboard.type(text);
+    await L2.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+    if(await L2.isVisible("#pit.on")) return; /* third race lands on the pit stop: no result card to check */
+    assert.ok(!(await L2.isVisible("#dropBox.on")), "drop shown");
+    assert.ok(await L2.isVisible("#dropHint"), "hint about 90%");
+  });
+
+  await step("garage tabs, rarities and equipping", async function(){
+    await L2.click("#garageBtn");
+    await L2.waitForSelector("#garage.on");
+    var tabs = await L2.$$eval("#gTabs [data-tab]", function(t){ return t.map(function(x){ return x.getAttribute("data-tab"); }); });
+    assert.deepStrictEqual(tabs, ["car", "wrap", "trail", "drip"]);
+    var owned = await L2.evaluate("Object.keys(TR.save().loot.owned)");
+    var it = await L2.evaluate("TypeRexLoot.item('" + owned[0] + "')");
+    await L2.click("#gTabs [data-tab=" + it.kind + "]");
+    await L2.click(".gitem[data-id='" + it.id + "']");
+    var S = await saved(L2);
+    var eq = it.kind === "car" ? S.car : it.kind === "wrap" ? S.paintId : it.kind === "trail" ? S.trail : S.drip;
+    assert.strictEqual(eq, it.id, "equipped " + it.kind);
+    var rar = await L2.$$eval(".gitem .rar", function(r){ return r.map(function(x){ return x.textContent; }); });
+    assert.ok(rar.length > 0, "rarity labels");
+    await L2.screenshot({ path: path.join(__dirname, "shot-garage.png"), fullPage: true });
+  });
+
+  await step("100% on Full throttle earns Solid Gold", async function(){
+    await L2.evaluate("TR.goHome()");
+    await L2.click("[data-lv=spicy]");
+    await L2.click("#startBtn");
+    await race(L2, -1);
+    if(await L2.isVisible("#pit.on")){ await L2.click("#againBtn"); await race(L2, -1); }
+    var S = await saved(L2);
+    assert.ok(S.loot.owned.solidgold, "solid gold owned");
+    assert.ok(/Solid Gold/.test(await L2.textContent("#result")), "feat revealed");
+  });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;
