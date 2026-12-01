@@ -201,6 +201,39 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
 
   await step("no console errors at the end", async function(){ assert.deepStrictEqual(errs, []); });
 
+  /* ---------- found in the play through ---------- */
+  var f = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  f.on("pageerror", function(e){ errs.push(String(e)); });
+  await f.goto(URL);
+  await f.waitForSelector("#home.on");
+
+  await step("leaving a sprint stops its clock", async function(){
+    await f.click("#modeSprint");
+    await f.click("#sprintGo");
+    await f.click("#sprintText");
+    await f.keyboard.type("Half a thought");
+    await f.click("#garageBtn");
+    await f.waitForSelector("#garage.on");
+    await f.evaluate("TR.SP.end = 0");
+    await f.waitForTimeout(1200);
+    assert.ok(await f.isVisible("#garage.on"), "the sprint check jumped in over the garage");
+    var S = await saved(f);
+    assert.ok(!S || S.sprints.length === 0, "an abandoned sprint was checked and saved behind the scenes");
+  });
+
+  await step("sprint send text has real line breaks", async function(){
+    await f.evaluate("TR.goHome()");
+    await f.click("#modeSprint");
+    await f.click("#sprintGo");
+    await f.click("#sprintText");
+    await f.keyboard.type("A short piece.");
+    await f.click("#sprintDone");
+    await f.waitForSelector("#spCheck:not([hidden])");
+    var t = await f.evaluate("TR.sprintSendText()");
+    assert.ok(t.indexOf("\n") > 0, "no line breaks");
+    assert.ok(t.indexOf("\\n") < 0, "literal backslash n");
+  });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;

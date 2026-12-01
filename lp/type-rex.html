@@ -803,6 +803,8 @@ function insertWord(w){
   ta.selectionStart = ta.selectionEnd = (before + sp + w + " ").length; ta.focus(); sprintCount();
 }
 function sprintTick(){
+  /* left the sprint for somewhere else: the sprint just stops, nothing is checked or saved */
+  if(!$("sprint").classList.contains("on")){ clearInterval(SP.timer); SP.timer = null; return; }
   var left = Math.max(0, SP.end - now()), m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60;
   $("spClock").textContent = m + ":" + (sec < 10 ? "0" : "") + sec;
   if(left <= 0){ clearInterval(SP.timer); SP.timer = null; sprintCheck(); }
@@ -858,14 +860,16 @@ function sprintCheck(){
     if(!SP.sent && window.Base5Send){
       SP.sent = true;
       $("sprintSend").innerHTML = "";
-      try{ Base5Send.mount($("sprintSend"), { tool: "Type Rex Sprint", filename: "type-rex-sprint", getText: function(){
-        var last = S.sprints[S.sprints.length - 1] || rec;
-        return "Type Rex Sprint\\nTask: " + p.task + "\\nTime: " + SP.mins + " minutes\\nWords: " + last.words + " (" + last.wpm + " wpm)\\n\\n" + $("sprintText").value;
-      } }); }catch(e){}
+      try{ Base5Send.mount($("sprintSend"), { tool: "Type Rex Sprint", filename: "type-rex-sprint", getText: sprintSendText }); }catch(e){}
     }
   };
   go();
 }
+function sprintSendText(){
+  var p = SP.pair[SP.sel], last = S.sprints[S.sprints.length - 1] || { words: 0, wpm: 0 };
+  return "Type Rex Sprint\nTask: " + p.task + "\nTime: " + SP.mins + " minutes\nWords: " + last.words + " (" + last.wpm + " wpm)\n\n" + $("sprintText").value;
+}
+TR.sprintSendText = sprintSendText;
 $("sprintEdit").onclick = function(){ sub("sprint", "spWrite"); $("spClock").textContent = "fixing"; $("sprintDone").textContent = "Check again"; $("sprintText").focus(); };
 $("sprintBack").onclick = function(){ doneForNow(); };
 
@@ -1052,7 +1056,7 @@ document.addEventListener("keydown", function(e){
     setTimeout(function(){ eg.classList.remove("on"); }, 1700);
   }
 });
-TR.openSprint = openSprint; TR.openLong = openLong;
+TR.openSprint = openSprint; TR.openLong = openLong; TR.SP = SP;
 
 TR.startRace = startRace; TR.goHome = goHome; TR.feed = feed; TR.renderPassage = renderPassage; TR.rawr = rawr;
 TR.saveNow = save; TR.addSparks = addSparks; TR.sessionStat = sessionStat; TR.esc = esc; TR.now = now; TR.focusIn = focusIn;
