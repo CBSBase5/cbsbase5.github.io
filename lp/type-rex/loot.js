@@ -1,15 +1,20 @@
 /* ==========================================================
    Type Rex - unlockables with wild rarities (no DOM, runs in Node)
    Two ways in:
-     drops  a race or a train stop typed at 90% accuracy or better
+     drops  a race or a train stop typed at 92% accuracy or better
             rolls one drop. Odds below; a pity counter makes the
-            41st drop without a Legendary a Legendary or better.
+            61st drop without a Legendary a Legendary or better.
+            Accuracy caps the best drop (capFor): 92% Legendary,
+            96% Exotic, 99% Meteor, 99% and a win Extinct. A roll
+            above the cap comes down to it and remembers what it
+            nearly was (nearly).
             A rarity he already owns all of falls back to a lower
             one; when nothing is left it is a duplicate.
      feats  some things can only be earned, never dropped.
    TypeRexLoot.RARITY, ITEMS
    TypeRexLoot.rollRarity(rng)          -> rarity id
-   TypeRexLoot.roll(S, acc, rng)        -> null | { item, rarity } | { dup: true, rarity }
+   TypeRexLoot.roll(S, acc, rng, { won }) -> null | { item, rarity, nearly? } | { dup: true, rarity, nearly? }
+   TypeRexLoot.capFor(acc, won) / oddsText(rarity)
    TypeRexLoot.checkFeats(S)            -> [items newly earned]
    TypeRexLoot.owns(S, id) / give(S, id) / item(id)
    S.loot = { owned: { id: "YYYY-MM-DD" }, drops, sinceLegend }
@@ -19,14 +24,17 @@
 "use strict";
 
 var RARITY = [
-  { id: "common",    name: "Common",    odds: 55,  color: "#b9c4d0" },
-  { id: "rare",      name: "Rare",      odds: 28,  color: "#2de2e6" },
-  { id: "epic",      name: "Epic",      odds: 12,  color: "#b05cff" },
-  { id: "legendary", name: "Legendary", odds: 4,   color: "#ffc53d" },
-  { id: "mythic",    name: "Mythic",    odds: 0.9, color: "#ff2e88" },
-  { id: "exotic",    name: "Exotic",    odds: 0.1, color: "spectrum" }
+  { id: "common",    name: "Common",    odds: 60,    color: "#b9c4d0" },
+  { id: "rare",      name: "Rare",      odds: 27,    color: "#2de2e6" },
+  { id: "epic",      name: "Epic",      odds: 9.5,   color: "#b05cff" },
+  { id: "legendary", name: "Legendary", odds: 2.8,   color: "#ffc53d" },
+  { id: "mythic",    name: "Mythic",    odds: 0.6,   color: "#ff2e88" },
+  { id: "exotic",    name: "Exotic",    odds: 0.08,  color: "spectrum" },
+  { id: "cosmic",    name: "Cosmic",    odds: 0.015, color: "#8f7bff" },
+  { id: "meteor",    name: "Meteor",    odds: 0.004, color: "#ff4d1a" },
+  { id: "extinct",   name: "Extinct",   odds: 0.001, color: "#f4e2b8" }
 ];
-var MIN_ACC = 90, PITY = 40;
+var MIN_ACC = 92, PITY = 60;
 
 function I(id, kind, name, rarity, extra){ var o = { id: id, kind: kind, name: name, rarity: rarity, drop: true }; for(var k in (extra || {})){ o[k] = extra[k]; } return o; }
 function F(id, kind, name, rarity, feat, hint){ return { id: id, kind: kind, name: name, rarity: rarity, drop: false, feat: feat, hint: hint }; }
@@ -64,6 +72,18 @@ var ITEMS = [
   I("prism", "wrap", "Prism", "exotic"),
   I("stardust", "trail", "Stardust", "exotic"),
   I("lasers", "drip", "Laser Eyes", "exotic"),
+  /* cosmic */
+  I("nebula", "wrap", "Nebula", "cosmic"),
+  I("blackhole", "trail", "Black Hole", "cosmic"),
+  I("astro", "drip", "Astro Helmet", "cosmic"),
+  /* meteor */
+  I("fireball", "car", "Fireball", "meteor"),
+  I("lava", "wrap", "Lava Flow", "meteor"),
+  I("meteorshower", "trail", "Meteor Shower", "meteor"),
+  /* extinct */
+  I("amber", "wrap", "Amber", "extinct"),
+  I("extinction", "trail", "Extinction Event", "extinct"),
+  I("fossil", "drip", "Fossil Crown", "extinct"),
   /* feats: earned, never dropped */
   F("afterburn", "trail", "Afterburn", "epic", "streak250", "250 clean in a row"),
   F("solidgold", "wrap", "Solid Gold", "legendary", "perfectSpicy", "100% accuracy on Full throttle"),
@@ -105,11 +125,23 @@ function rollRarity(rng, from){
   return pool[pool.length - 1].id;
 }
 
-function roll(S, acc, rng){
+function capFor(acc, won){
+  if(acc >= 99) return won ? "extinct" : "meteor";
+  if(acc >= 96) return "exotic";
+  return "legendary";
+}
+function oddsText(r){
+  var o = RARITY[RANK[r]].odds;
+  if(o >= 1) return o + "%";
+  return "1 in " + String(Math.round(100 / o)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function roll(S, acc, rng, opts){
   if(!(acc >= MIN_ACC)) return null;
   rng = rng || Math.random;
-  var L = state(S);
+  var L = state(S), cap = capFor(acc, !!(opts && opts.won)), nearly = null;
   var rarity = L.sinceLegend >= PITY ? rollRarity(rng, RANK.legendary) : rollRarity(rng);
+  if(RANK[rarity] > RANK[cap]){ nearly = rarity; rarity = cap; }
   L.drops++;
   if(RANK[rarity] >= RANK.legendary) L.sinceLegend = 0; else L.sinceLegend++;
   for(var r = RANK[rarity]; r >= 0; r--){
@@ -117,10 +149,10 @@ function roll(S, acc, rng){
     if(left.length){
       var it = left[Math.floor(rng() * left.length) % left.length];
       give(S, it.id);
-      return { item: it, rarity: rarity };
+      return nearly ? { item: it, rarity: rarity, nearly: nearly } : { item: it, rarity: rarity };
     }
   }
-  return { dup: true, rarity: rarity };
+  return nearly ? { dup: true, rarity: rarity, nearly: nearly } : { dup: true, rarity: rarity };
 }
 
 function checkFeats(S){
@@ -131,7 +163,7 @@ function checkFeats(S){
   return got;
 }
 
-var TypeRexLoot = { RARITY: RARITY, ITEMS: ITEMS, MIN_ACC: MIN_ACC, PITY: PITY, rollRarity: rollRarity, roll: roll, checkFeats: checkFeats,
+var TypeRexLoot = { RARITY: RARITY, ITEMS: ITEMS, MIN_ACC: MIN_ACC, PITY: PITY, rollRarity: rollRarity, roll: roll, capFor: capFor, oddsText: oddsText, checkFeats: checkFeats,
   owns: owns, give: give, item: function(id){ return BY[id] || null; }, rarity: function(id){ return RARITY[RANK[id]]; } };
 if(typeof module !== "undefined" && module.exports) module.exports = TypeRexLoot;
 else root.TypeRexLoot = TypeRexLoot;

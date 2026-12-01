@@ -294,7 +294,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
       <div class="dropbox" id="dropBox" data-rarity=""><canvas id="dropCv" width="600" height="340"></canvas>
         <div><div class="dropr" id="dropRar"></div><div class="dropn" id="dropName" hidden></div><div class="dropkind" id="dropKind"></div>
           <div class="btns"><button class="btn teal" id="dropEquip" type="button" hidden>Use it</button></div></div></div>
-      <div class="drophint" id="dropHint" hidden>Drops roll on races at 90% accuracy or more.</div>
+      <div class="drophint" id="dropHint" hidden>Drops roll on races at 92% accuracy or more.</div>
       <div class="feats" id="featBox"></div>
       <div class="btns">
         <button class="btn go" id="nextBtn" type="button">Next race</button>
@@ -439,7 +439,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
 <script src="/lp/type-rex/engine.js?v=2"></script>
 <script src="/lp/type-rex/texts.js?v=2"></script>
 <script src="/lp/type-rex/art.js?v=5"></script>
-<script src="/lp/type-rex/loot.js?v=2"></script>
+<script src="/lp/type-rex/loot.js?v=3"></script>
 <script src="/lp/type-rex/feel.js?v=2"></script>
 <script>
 (function(){
@@ -1038,7 +1038,7 @@ function finish(){
   slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
   if(lv === "spicy" && st.acc === 100 && race.text.length >= 200) S.feats.perfectSpicy = true;
   if(lv === "spicy" && st.wpm >= 80 && st.acc >= 98) S.feats.fast80 = true;
-  st.drop = LOOT.roll(S, st.acc, RNG);
+  st.drop = LOOT.roll(S, st.acc, RNG, { won: place === 1 });
   st.feats = LOOT.checkFeats(S);
   var newCars = ART.cars.filter(function(c){ return owned(c) && beforeOwned.indexOf(c.id) < 0 && !(c.unlock && c.unlock.loot); });
   S.race.inStop = (S.race.inStop || 0) + 1;
@@ -1165,17 +1165,17 @@ function gList(kind){
   var out = [];
   if(kind === "car") ART.cars.forEach(function(car){
     var it = LOOT.item(car.id), u = car.unlock || {};
-    var hint = it ? (it.drop ? LOOT.rarity(it.rarity).name + " drop, " + LOOT.rarity(it.rarity).odds + "%" : it.hint) :
+    var hint = it ? (it.drop ? LOOT.rarity(it.rarity).name + " drop, " + LOOT.oddsText(it.rarity) : it.hint) :
       (u.best != null ? u.best + " wpm" : u.clean ? u.clean + " clean letters" : "");
     var pct = it ? 0 : u.best != null ? Math.min(100, Math.round(100 * bestWpm() / u.best)) : u.clean ? Math.min(100, Math.round(100 * S.totals.clean / u.clean)) : 100;
     out.push({ id: car.id, kind: "car", name: car.name, rarity: it ? it.rarity : LEGACY[car.id] || "common", own: owned(car), hint: hint, pct: it ? null : pct });
   });
   else if(kind === "wrap") ART.paints.forEach(function(p, i){
     var it = LOOT.item(p[3]);
-    out.push({ id: p[3], kind: "wrap", name: p[2], rarity: it ? it.rarity : "common", own: !it || LOOT.owns(S, p[3]), hint: it ? (it.drop ? LOOT.rarity(it.rarity).name + " drop, " + LOOT.rarity(it.rarity).odds + "%" : it.hint) : "" });
+    out.push({ id: p[3], kind: "wrap", name: p[2], rarity: it ? it.rarity : "common", own: !it || LOOT.owns(S, p[3]), hint: it ? (it.drop ? LOOT.rarity(it.rarity).name + " drop, " + LOOT.oddsText(it.rarity) : it.hint) : "" });
   });
   else LOOT.ITEMS.filter(function(it){ return it.kind === kind; }).forEach(function(it){
-    out.push({ id: it.id, kind: kind, name: it.name, rarity: it.rarity, own: LOOT.owns(S, it.id), hint: it.drop ? LOOT.rarity(it.rarity).name + " drop, " + LOOT.rarity(it.rarity).odds + "%" : it.hint });
+    out.push({ id: it.id, kind: kind, name: it.name, rarity: it.rarity, own: LOOT.owns(S, it.id), hint: it.drop ? LOOT.rarity(it.rarity).name + " drop, " + LOOT.oddsText(it.rarity) : it.hint });
   });
   return out;
 }
@@ -1435,7 +1435,7 @@ function legDone(){
   var chapterEnd = S.novel.leg >= C.legs.length;
   if(chapterEnd){ S.novel.ch++; S.novel.leg = 0; }
   var ss = sessionStat(); ss.legs = (ss.legs || 0) + 1; ss.chapter = C.title; TR.lastMode = "longhaul";
-  var legDrop = LOOT.roll(S, st.acc, RNG), legFeats = LOOT.checkFeats(S);
+  var legDrop = LOOT.roll(S, st.acc, RNG, { won: false }), legFeats = LOOT.checkFeats(S);
   slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
   save();
   show("station");
