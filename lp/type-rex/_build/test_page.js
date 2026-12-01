@@ -93,6 +93,77 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
 
   await step("no console errors after play", async function(){ assert.deepStrictEqual(errs, []); });
 
+
+  /* ---------- Sprint and Long haul (fresh page) ---------- */
+  var q = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  q.on("pageerror", function(e){ errs.push(String(e)); });
+  q.on("console", function(m){ if(m.type() === "error" && !NOISE.test(m.text())) errs.push(m.text()); });
+  await q.goto(URL + "&leg=short");
+  await q.waitForSelector("#home.on");
+
+  await step("sprint checks a slip", async function(){
+    await q.click("#modeSprint");
+    await q.waitForSelector("#sprint.on");
+    await q.click("[data-min='5']");
+    await q.click("#sprintGo");
+    await q.waitForSelector("#sprintText", { state: "visible" });
+    await q.click("#sprintText");
+    await q.keyboard.type("It was necesary. the end");
+    await q.waitForFunction("window.TYPEREX_WORDS && window.TYPEREX_WORDS.length > 1000", null, { timeout: 15000 });
+    await q.click("#sprintDone");
+    await q.waitForSelector("#sprintCheck mark.slip", { timeout: 8000 });
+    var marks = await q.$$eval("#sprintCheck mark.slip", function(ms){ return ms.map(function(m){ return { t: m.textContent, c: getComputedStyle(m).backgroundColor }; }); });
+    assert.ok(marks.length >= 2, "marks " + marks.length);
+    assert.ok(marks.some(function(m){ return m.t.indexOf("necesary") >= 0; }), "necesary marked");
+    marks.forEach(function(m){ var x = m.c.match(/\d+/g) || [0, 0, 0]; assert.ok(!(+x[0] > 200 && +x[1] < 100 && +x[2] < 100), "red " + m.c); });
+    await q.click("#sprintCheck mark.slip");
+    assert.ok((await q.textContent("#slipNote")).length > 5, "note shows");
+    var S = await saved(q);
+    assert.strictEqual(S.summary.sparks, 5);
+    assert.strictEqual(S.sprints.length, 1);
+    await q.screenshot({ path: path.join(__dirname, "shot-sprint.png") });
+  });
+
+  await step("sprint paste blocked", async function(){
+    await q.click("#sprintEdit");
+    var prevented = await q.evaluate("(function(){ var el = document.getElementById('sprintText'); var dt = new DataTransfer(); dt.setData('text/plain', 'pasted words'); var e = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; })()");
+    assert.strictEqual(prevented, true);
+    await q.click("#sprintDone");
+    await q.waitForSelector("#sprintCheck mark.slip");
+    assert.strictEqual((await saved(q)).summary.sparks, 5, "check again gives no extra sparks");
+    await q.click("#sprintBack");
+  });
+
+  await step("long haul leg resumes after reload", async function(){
+    await q.goto(URL + "&leg=short");
+    await q.click("#modeLong");
+    await q.waitForSelector("#longhaul.on");
+    await q.click("#longGo");
+    await q.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    var text = await q.evaluate("TR.run().text");
+    await q.keyboard.type(text.slice(0, 20));
+    await q.reload();
+    await q.waitForSelector("#home.on");
+    await q.click("#modeLong");
+    await q.click("#longGo");
+    await q.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    assert.strictEqual(await q.evaluate("TR.run().pos"), 20);
+  });
+
+  await step("station gives sparks", async function(){
+    var before = (await saved(q)).summary.sparks || 0;
+    var text = await q.evaluate("TR.run().text"), pos = await q.evaluate("TR.run().pos");
+    await q.keyboard.type(text.slice(pos).replace(/\n/g, " "));
+    await q.waitForSelector("#station.on", { timeout: 8000 });
+    var S = await saved(q);
+    assert.strictEqual(S.summary.sparks, before + 5);
+    assert.strictEqual(S.totals.legs, 1);
+    assert.strictEqual(S.novel.leg, 1);
+    await q.screenshot({ path: path.join(__dirname, "shot-station.png") });
+  });
+
+  await step("no console errors in sprint and long haul", async function(){ assert.deepStrictEqual(errs, []); });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;

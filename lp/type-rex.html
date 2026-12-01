@@ -6,6 +6,7 @@
 <title>Type Rex - LP GCSE HQ</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icons/type-rex.svg" type="image/svg+xml">
+<script src="/lp/conf.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -116,6 +117,32 @@ h1.title span{color:var(--orange)}
 .egg.on{display:flex}
 .egg canvas{animation:eggzoom 1.6s ease forwards}
 @keyframes eggzoom{0%{transform:scale(.2) rotate(-10deg);opacity:0}25%{transform:scale(1.1) rotate(3deg);opacity:1}80%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.2);opacity:0}}
+.prompts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.prompt{background:#fff;border:3px solid var(--ink);border-radius:18px 14px 20px 16px;padding:14px 16px;cursor:pointer;text-align:left;font:700 1.2rem/1.35 var(--body);color:var(--ink)}
+.prompt small{display:block;font:800 .8rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.prompt.sel{background:var(--ink);color:#fff}
+.prompt.sel small{color:var(--sun)}
+.mins{display:flex;gap:10px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+.min{font:900 1.3rem var(--display);width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.min.sel{background:var(--orange);color:#fff}
+.sptask{font:700 1.35rem var(--body);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 16px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links button{font:700 .95rem var(--body);border:2px solid var(--teal);background:#e6f4f7;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+#sprintText{width:100%;min-height:320px;border:4px solid var(--ink);border-radius:18px;padding:16px 18px;font:400 1.3rem/1.6 var(--body);color:var(--ink);background:#fff;resize:vertical}
+.checked{white-space:pre-wrap;font:400 1.3rem/1.7 var(--body);background:#fffdf8;border:2px dashed #c0ccd0;border-radius:14px;padding:14px 16px;margin-top:12px;word-break:break-word}
+mark.slip{background:var(--amber-bg);border-bottom:3px solid var(--amber);border-radius:4px;padding:0 2px;cursor:pointer;color:var(--ink)}
+mark.slip.gap{display:inline-block;min-width:12px}
+.note{margin-top:10px;font-weight:700;color:var(--teal-d);min-height:1.5em}
+.lhmap{background:#fff;border:4px solid var(--ink);border-radius:22px 16px 24px 18px;overflow:hidden}
+.lhmap canvas{display:block;width:100%;height:auto}
+.lhline{text-align:center;font-weight:700;font-size:1.15rem}
+.slips{list-style:none;padding:0}
+.slips li{background:var(--amber-bg);border:2px solid var(--amber);border-radius:12px;padding:8px 12px;margin:6px 0}
+.gone{margin-top:12px}
+.gone p{font:800 1.15rem var(--display);margin:0 0 8px}
+.gone .btn{padding:8px 16px;font-size:1rem}
+.gone .btn.sel{background:var(--teal);color:#fff}
+@media (max-width:760px){.prompts{grid-template-columns:1fr}}
 @media (max-width:760px){.tiles{grid-template-columns:1fr}.resgrid{grid-template-columns:1fr}.lights i{width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.screen.on,.egg canvas{animation:none}}
 </style>
@@ -209,9 +236,71 @@ h1.title span{color:var(--orange)}
     <div class="btns"><button class="btn go" id="garageBack" type="button">Back</button></div>
   </section>
 
-  <!-- sprint, long haul and the end screen arrive in later tasks -->
-  <section class="screen" id="sprint"></section>
-  <section class="screen" id="longhaul"></section>
+  <!-- sprint -->
+  <section class="screen" id="sprint">
+    <div id="spPick">
+      <div class="h2">Sprint</div>
+      <div class="prompts" id="prompts"></div>
+      <div class="btns" style="margin-top:8px"><button class="btn" id="sprintSwap" type="button">Another pair</button></div>
+      <div class="mins" id="mins"></div>
+      <div class="btns"><button class="btn go" id="sprintGo" type="button">Go</button><button class="btn" id="sprintHome" type="button">Back</button></div>
+    </div>
+    <div id="spWrite" hidden>
+      <div class="sptask" id="spTask"></div>
+      <div class="hud"><div class="links" id="spLinks"></div><div class="live"><span id="spClock">5:00</span></div></div>
+      <textarea id="sprintText" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" aria-label="Your writing"></textarea>
+      <div class="hud"><div id="spCount">0 words</div><div class="live" id="spWpm">0 <small>wpm</small></div></div>
+      <div class="btns"><button class="btn go" id="sprintDone" type="button">I'm done</button></div>
+    </div>
+    <div id="spCheck" hidden>
+      <div class="card">
+        <div class="stats" id="spStats"></div>
+        <div class="checked" id="sprintCheck"></div>
+        <div class="note" id="slipNote">Tap anything with a glow to see why.</div>
+        <div class="btns">
+          <button class="btn teal" id="sprintEdit" type="button">Fix it up</button>
+          <button class="btn" id="sprintBack" type="button">Done for now</button>
+        </div>
+        <div id="sprintSend" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- long haul -->
+  <section class="screen" id="longhaul">
+    <div id="lhLobby">
+      <div class="h2" id="lhTitle">Long haul</div>
+      <div class="lhmap"><canvas id="lhMap" width="1180" height="230"></canvas></div>
+      <p class="lhline" id="lhLine"></p>
+      <div class="btns"><button class="btn go" id="longGo" type="button">All aboard</button><button class="btn" id="longHome" type="button">Back</button></div>
+    </div>
+    <div id="lhRide" hidden>
+      <div class="racebox"><canvas id="lhCv" width="1180" height="260"></canvas></div>
+      <div class="hud"><div id="lhWhere"></div><div class="live" id="lhWpm">0 <small>wpm</small></div>
+        <button class="ibtn pausebtn" id="lhPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="#0a2f38"/><rect x="14" y="5" width="4" height="14" fill="#0a2f38"/></svg></button></div>
+      <div class="passage" id="lhPassage"></div>
+    </div>
+  </section>
+
+  <!-- station -->
+  <section class="screen" id="station">
+    <div class="card">
+      <div class="resgrid">
+        <div>
+          <div class="h2" id="stTitle">Station</div>
+          <div class="sparks">+5 sparks</div>
+          <div class="stats"><div class="stat" id="stWpm"></div><div class="stat" id="stAcc"></div></div>
+          <ul id="stSlips" class="slips"></ul>
+          <div class="gone" id="goneBox"></div>
+          <div class="btns">
+            <button class="btn go" id="nextLeg" type="button">Next stop</button>
+            <button class="btn" id="stDone" type="button">Done for now</button>
+          </div>
+        </div>
+        <div class="pitpic"><canvas id="stCv" width="560" height="300"></canvas></div>
+      </div>
+    </div>
+  </section>
   <section class="screen" id="end"></section>
 </div>
 
@@ -425,7 +514,9 @@ function renderPassage(miss){
     return '<span class="' + cls + bon + '">' + h + "</span>";
   }
   var cur = t.charAt(p), curH = cur === "\n" ? " &crarr;" : cur === " " ? "&nbsp;" : esc(cur);
-  $("passage").innerHTML = part(0, p, "done") + (p < t.length ? '<span class="cur' + (miss ? " miss" : "") + '">' + curH + "</span>" + (cur === "\n" ? "\n" : "") : "") + part(p + 1, t.length, "rest");
+  (race.el || $("passage")).innerHTML = part(0, p, "done") + (p < t.length ? '<span class="cur' + (miss ? " miss" : "") + '">' + curH + "</span>" + (cur === "\n" ? "\n" : "") : "") + part(p + 1, t.length, "rest");
+  var cel = (race.el || $("passage")).querySelector(".cur");
+  if(cel && cel.getBoundingClientRect){ var rb = cel.getBoundingClientRect(); if(rb.bottom > window.innerHeight - 70 || rb.top < 0) window.scrollBy(0, rb.top - window.innerHeight * 0.45); }
 }
 function pips(){
   var b = $("nitroPips").querySelectorAll("b"), n = race ? race.run.nitros : 0;
@@ -484,7 +575,8 @@ function feed(ch, e){
   lastKey = now();
   var caps = !!(e && e.getModifierState && e.getModifierState("CapsLock"));
   $("capsChip").classList.toggle("on", caps);
-  if(ch === "Enter" && race.mode !== "long"){
+  if(ch === "Enter" && race.mode === "long") ch = "\n";
+  else if(ch === "Enter"){
     if(race.run.useNitro()){ race.boosts++; race.boostUntil = now() + 1500; pips(); }
     return true;
   }
@@ -493,7 +585,7 @@ function feed(ch, e){
   if(r.nitro) pips();
   renderPassage(!r.ok && !(caps && /[a-z]/i.test(ch)));
   if(race.onKey) race.onKey(r);
-  if(r.done) finish();
+  if(r.done){ if(race.onDone) race.onDone(); else finish(); }
   return true;
 }
 document.addEventListener("keydown", function(e){
@@ -520,7 +612,7 @@ tin.addEventListener("input", function(e){
 function pause(){ if(race && race.run) race.run.pause(now()); TR.state = "paused"; $("pauseOv").classList.add("on"); }
 $("pauseBtn").onclick = pause;
 $("resumeBtn").onclick = function(){ $("pauseOv").classList.remove("on"); TR.state = "racing"; lastKey = now(); focusIn(); };
-$("pauseDone").onclick = function(){ $("pauseOv").classList.remove("on"); race = null; doneForNow(); };
+$("pauseDone").onclick = function(){ $("pauseOv").classList.remove("on"); if(race && race.onLeave) race.onLeave(); race = null; doneForNow(); };
 
 function finish(){
   race.done = true; TR.state = "finished";
@@ -615,6 +707,259 @@ function garage(){
 $("garageBtn").onclick = garage;
 $("modeGarage").onclick = garage;
 $("garageBack").onclick = goHome;
+
+
+/* ---------------- shared bits ---------------- */
+function loadScript(src, test, cb){
+  if(test()){ cb(); return; }
+  var el = document.createElement("script"); el.src = src; el.onload = function(){ cb(); }; document.body.appendChild(el);
+}
+function pickN(arr, n){ var a = arr.slice(), out = []; while(a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+function sub(id, part){ Array.prototype.forEach.call($(id).children, function(c){ if(c.id) c.hidden = c.id !== part; }); }
+var QS = location.search;
+
+/* ---------------- Sprint ---------------- */
+var SP = { pair: [], sel: 0, mins: 5, end: 0, first: 0, timer: null, checked: false, text: "", sent: false };
+function openSprint(){
+  show("sprint"); sub("sprint", "spPick"); TR.state = "sprint";
+  loadScript("/lp/type-rex/words.js?v=1", function(){ return !!window.TYPEREX_WORDS; }, function(){});
+  loadScript("/lp/type-rex/check.js?v=1", function(){ return !!window.TypeRexCheck; }, function(){});
+  newPair();
+  var h = "";
+  [5, 10, 15, 25, 45].forEach(function(m){ h += '<button class="min' + (SP.mins === m ? " sel" : "") + '" data-min="' + m + '" type="button">' + m + "</button>"; });
+  $("mins").innerHTML = h + '<div style="width:100%;text-align:center;font-weight:700;color:#3c5a62">minutes</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("#mins .min"), function(b){
+    b.onclick = function(){ SP.mins = +b.getAttribute("data-min"); openSprintMins(); };
+  });
+}
+function openSprintMins(){ Array.prototype.forEach.call(document.querySelectorAll("#mins .min"), function(b){ b.classList.toggle("sel", +b.getAttribute("data-min") === SP.mins); }); }
+function newPair(){
+  var p1 = pickN(TX.prompts.filter(function(p){ return p.paper === 1; }), 1)[0], p2 = pickN(TX.prompts.filter(function(p){ return p.paper === 2; }), 1)[0];
+  SP.pair = [p1, p2]; SP.sel = 0;
+  drawPair();
+}
+function drawPair(){
+  $("prompts").innerHTML = SP.pair.map(function(p, i){
+    return '<button class="prompt' + (SP.sel === i ? " sel" : "") + '" data-i="' + i + '" type="button"><small>' + (p.paper === 1 ? "Imagine it" : "Make your point") + "</small>" + esc(p.task) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#prompts .prompt"), function(b){ b.onclick = function(){ SP.sel = +b.getAttribute("data-i"); drawPair(); }; });
+}
+$("sprintSwap").onclick = newPair;
+$("sprintHome").onclick = goHome;
+$("modeSprint").onclick = openSprint;
+$("sprintGo").onclick = function(){
+  var p = SP.pair[SP.sel];
+  sub("sprint", "spWrite");
+  $("spTask").innerHTML = esc(p.task) + '<div style="font-size:.95rem;font-weight:400;color:#3c5a62;margin-top:4px">Ideas: ' + p.chips.map(esc).join(", ") + "</div>";
+  $("spLinks").innerHTML = pickN(TX.links, 8).map(function(l){ return '<button type="button">' + esc(l) + "</button>"; }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#spLinks button"), function(b){
+    b.onclick = function(){ insertWord(b.textContent); };
+  });
+  $("sprintText").value = ""; SP.text = ""; SP.first = 0; SP.checked = false; SP.sent = false;
+  SP.end = now() + SP.mins * 60000;
+  $("sprintDone").textContent = "I'm done";
+  clearInterval(SP.timer); SP.timer = setInterval(sprintTick, 500); sprintTick();
+  $("sprintText").focus();
+};
+function insertWord(w){
+  var ta = $("sprintText"), a = ta.selectionStart || ta.value.length, b = ta.selectionEnd || a;
+  var before = ta.value.slice(0, a), sp = before && !/\s$/.test(before) ? " " : "";
+  ta.value = before + sp + w + " " + ta.value.slice(b);
+  ta.selectionStart = ta.selectionEnd = (before + sp + w + " ").length; ta.focus(); sprintCount();
+}
+function sprintTick(){
+  var left = Math.max(0, SP.end - now()), m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60;
+  $("spClock").textContent = m + ":" + (sec < 10 ? "0" : "") + sec;
+  if(left <= 0){ clearInterval(SP.timer); SP.timer = null; sprintCheck(); }
+}
+function sprintCount(){
+  var v = $("sprintText").value, words = (v.match(/[A-Za-z0-9']+/g) || []).length;
+  if(!SP.first && v) SP.first = now();
+  var mins = SP.first ? Math.max(0.05, (now() - SP.first) / 60000) : 0;
+  SP.wpm = mins && (now() - SP.first) > 3000 ? Math.round(v.replace(/\s+/g, " ").length / 5 / mins) : 0;
+  $("spCount").textContent = words + (words === 1 ? " word" : " words");
+  $("spWpm").innerHTML = SP.wpm + " <small>wpm</small>";
+}
+var sta = $("sprintText");
+sta.addEventListener("paste", function(e){ e.preventDefault(); });
+sta.addEventListener("drop", function(e){ e.preventDefault(); });
+sta.addEventListener("input", function(e){
+  if(e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop"){ sta.value = SP.text; return; }
+  SP.text = sta.value; sprintCount();
+});
+$("sprintDone").onclick = function(){ clearInterval(SP.timer); SP.timer = null; sprintCheck(); };
+function sprintCheck(){
+  var go = function(){
+    if(!window.TYPEREX_WORDS || !window.TypeRexCheck){ setTimeout(go, 150); return; }
+    if(!TR.dict) TR.dict = TypeRexCheck.dict(window.TYPEREX_WORDS);
+    var text = $("sprintText").value, r = TypeRexCheck.check(text, TR.dict, TX), p = SP.pair[SP.sel];
+    sub("sprint", "spCheck");
+    /* marks: one per slip, no overlaps */
+    var h = "", at = 0, n = 0;
+    SP.slips = [];
+    r.slips.forEach(function(sl){
+      var len = Math.max(1, sl.word.length);
+      var a = sl.kind === "stop" ? sl.at - len + 1 : sl.at;
+      if(a < at) return;
+      h += esc(text.slice(at, a)) + '<mark class="slip" data-n="' + n + '">' + esc(text.slice(a, a + len)) + "</mark>";
+      SP.slips.push(sl); n++; at = a + len;
+    });
+    h += esc(text.slice(at));
+    $("sprintCheck").innerHTML = h || "<em>Nothing written this time, and that is fine.</em>";
+    Array.prototype.forEach.call(document.querySelectorAll("#sprintCheck mark.slip"), function(m){
+      m.onclick = function(){ var sl = SP.slips[+m.getAttribute("data-n")]; $("slipNote").textContent = sl.word + ": " + sl.note; };
+    });
+    $("slipNote").textContent = n ? "Tap anything with a glow to see why." : "Nothing glowing. Lovely and clean.";
+    $("spStats").innerHTML = '<div class="stat">' + r.words + '<small>words</small></div><div class="stat">' + (SP.wpm || 0) + '<small>words a minute</small></div>' +
+      '<div class="stat">' + r.paragraphs + '<small>paragraphs</small></div><div class="stat">' + r.links.length + '<small>link words</small></div>';
+    var rec = { date: new Date().toISOString().slice(0, 10), id: p.id, mins: SP.mins, words: r.words, wpm: SP.wpm || 0, text: text.slice(0, 6000) };
+    if(!SP.checked){
+      SP.checked = true; addSparks(5); S.totals.sprints++;
+      S.sprints = S.sprints.concat([rec]).slice(-5);
+      sessionStat().sprint = { mins: SP.mins, words: r.words, wpm: SP.wpm || 0 };
+    }else S.sprints[S.sprints.length - 1] = rec;
+    save();
+    if(!SP.sent && window.Base5Send){
+      SP.sent = true;
+      $("sprintSend").innerHTML = "";
+      try{ Base5Send.mount($("sprintSend"), { tool: "Type Rex Sprint", filename: "type-rex-sprint", getText: function(){
+        var last = S.sprints[S.sprints.length - 1] || rec;
+        return "Type Rex Sprint\\nTask: " + p.task + "\\nTime: " + SP.mins + " minutes\\nWords: " + last.words + " (" + last.wpm + " wpm)\\n\\n" + $("sprintText").value;
+      } }); }catch(e){}
+    }
+  };
+  go();
+}
+$("sprintEdit").onclick = function(){ sub("sprint", "spWrite"); $("spClock").textContent = "fixing"; $("sprintDone").textContent = "Check again"; $("sprintText").focus(); };
+$("sprintBack").onclick = function(){ doneForNow(); };
+
+/* ---------------- Long haul ---------------- */
+var SHORT = TEST && /[?&]leg=short/.test(QS);
+var GONE = ["Would you test a time machine on yourself first?", "Would you believe the Time Traveller?", "Would you jump 800,000 years ahead?",
+  "Would you stay in a world with no work?", "Would you go looking for the lost machine?", "Would you climb down the well?",
+  "Would you go back for a friend?", "Would you explore the old museum?", "Would you walk through the dark forest?",
+  "Would you fight or run?", "Would you go to the end of the world?", "Would you watch the last sunset?", "Would you set off again?"];
+function novelReady(cb){ loadScript("/lp/type-rex/novel.js?v=1", function(){ return !!window.TYPEREX_NOVEL; }, cb); }
+function openLong(){
+  show("longhaul"); sub("longhaul", "lhLobby"); TR.state = "longhaul";
+  novelReady(function(){
+    var N = window.TYPEREX_NOVEL, ch = Math.min(S.novel.ch, N.chapters.length - 1), C = N.chapters[ch];
+    var finished = S.novel.ch >= N.chapters.length;
+    $("lhTitle").textContent = finished ? "The whole book, done" : C.title;
+    $("lhLine").innerHTML = finished ? "You rode all the way through The Time Machine. Fancy going round again?" :
+      "Stop " + (S.novel.leg + 1) + " of " + C.legs.length + " &middot; " + esc(N.title) + ", " + esc(N.author) + ", " + N.year;
+    $("longGo").textContent = finished ? "Go round again" : (S.novel.pos ? "Carry on" : "All aboard");
+    drawMap(finished ? null : C, S.novel.leg);
+  });
+}
+function drawMap(C, leg){
+  var c = $("lhMap").getContext("2d"), W = 1180, H = 230;
+  c.fillStyle = "#e6f4f7"; c.fillRect(0, 0, W, H);
+  c.fillStyle = "rgba(0,114,145,.12)"; for(var i = 0; i < 6; i++){ c.beginPath(); c.ellipse(i * 230 + 60, 210, 180, 70, 0, 0, Math.PI * 2); c.fill(); }
+  var n = C ? C.legs.length : 1, pts = [];
+  for(var k = 0; k <= n; k++){ var x = 70 + (W - 140) * k / n; pts.push([x, 120 + Math.sin(k * 1.3) * 30]); }
+  c.beginPath(); pts.forEach(function(p, i){ if(i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+  c.strokeStyle = "#7d8b90"; c.lineWidth = 10; c.stroke(); c.strokeStyle = "#fff"; c.setLineDash([8, 10]); c.lineWidth = 3; c.stroke(); c.setLineDash([]);
+  pts.forEach(function(p, i){
+    var done = C && i <= leg, cur = C && i === leg;
+    c.beginPath(); c.arc(p[0], p[1], cur ? 15 : 11, 0, Math.PI * 2);
+    c.fillStyle = cur ? "#ef7724" : done ? "#007291" : "#fff"; c.fill(); c.lineWidth = 4; c.strokeStyle = "#0a2f38"; c.stroke();
+  });
+  var p = pts[Math.min(leg, pts.length - 1)];
+  if(C){ ART.t = 0; ART.dino(c, p[0], p[1] - 58, 0.42, "wave"); }
+  else{ ART.dino(c, W / 2, 110, 0.9, "rawr"); }
+}
+$("modeLong").onclick = openLong;
+$("longHome").onclick = goHome;
+$("longGo").onclick = function(){
+  novelReady(function(){
+    var N = window.TYPEREX_NOVEL;
+    if(S.novel.ch >= N.chapters.length){ S.novel = { ch: 0, leg: 0, pos: 0 }; save(); }
+    startLeg();
+  });
+};
+function legText(){
+  var N = window.TYPEREX_NOVEL, t = N.chapters[S.novel.ch].legs[S.novel.leg];
+  if(SHORT){ var m = /^[\s\S]*?[.?!]['"]?(?=\s|$)/.exec(t); if(m) t = m[0]; }
+  return t;
+}
+var lhSaveAt = 0;
+function startLeg(){
+  var text = legText(), run = TypeRex.Run(text, { nlAsSpace: true, bank: TX.bank, nitroEvery: 1e9 });
+  if(S.novel.pos > 0 && S.novel.pos < text.length) run.pos = S.novel.pos;
+  race = { mode: "long", run: run, text: text, mainLen: text.length, el: $("lhPassage"), done: false,
+    onKey: function(){ S.novel.pos = run.pos; if(now() - lhSaveAt > 2000){ lhSaveAt = now(); save(); } },
+    onLeave: function(){ S.novel.pos = run.pos; save(); },
+    onDone: legDone };
+  show("longhaul"); sub("longhaul", "lhRide");
+  var N = window.TYPEREX_NOVEL;
+  $("lhWhere").textContent = N.chapters[S.novel.ch].title + ", stop " + (S.novel.leg + 1) + " of " + N.chapters[S.novel.ch].legs.length;
+  $("lhWpm").innerHTML = "0 <small>wpm</small>";
+  renderPassage(false);
+  TR.state = "racing";
+  focusIn();
+  requestAnimationFrame(drawRide);
+}
+$("lhPause").onclick = pause;
+window.addEventListener("pagehide", function(){ if(race && race.mode === "long" && !race.done){ S.novel.pos = race.run.pos; save(); } });
+function drawRide(){
+  if(!race || race.mode !== "long" || !$("longhaul").classList.contains("on")) return;
+  var c = $("lhCv").getContext("2d"), W = 1180, H = 260, t = now() / 1000, ch = S.novel.ch;
+  ART.t = t;
+  var skies = [["#bfe3ee", "#fef8f4"], ["#bfe3ee", "#fef8f4"], ["#ffd9a8", "#fff1d6"], ["#cfe8c9", "#f2fbe9"], ["#cfe8c9", "#f2fbe9"],
+    ["#2c393d", "#4a5f66"], ["#cfe8c9", "#f2fbe9"], ["#d7d0e8", "#f1ecfa"], ["#2c393d", "#4a5f66"], ["#ffb27a", "#ffe0c2"], ["#f4a36b", "#ffd2a8"], ["#f4a36b", "#ffd2a8"], ["#bfe3ee", "#fef8f4"]];
+  var sk = skies[ch % skies.length], g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  var prog = race.run.pos / race.text.length, scroll = prog * 1600;
+  c.fillStyle = "rgba(0,114,145,.18)";
+  for(var i = -1; i < 7; i++){ var hx = i * 240 - (scroll * 0.3) % 240; c.beginPath(); c.ellipse(hx, 230, 160, 80, 0, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = "rgba(10,47,56,.18)";
+  for(var j = -1; j < 14; j++){ var tx = j * 110 - (scroll * 0.8) % 110; c.fillRect(tx, 150, 14, 60); c.beginPath(); c.arc(tx + 7, 146, 24, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = "#8b6b4a"; c.fillRect(0, 222, W, 38);
+  for(var k = -1; k < 40; k++){ c.fillStyle = "#5e4630"; c.fillRect(k * 34 - (scroll % 34), 224, 18, 8); }
+  ART.train(c, 40 + prog * (W - 560), 222, 1, t);
+  var st = race.run.stats(now());
+  $("lhWpm").innerHTML = st.wpm + " <small>wpm</small>";
+  requestAnimationFrame(drawRide);
+}
+function legDone(){
+  race.done = true; TR.state = "station";
+  var st = race.run.stats(now()), slips = race.run.slips(), N = window.TYPEREX_NOVEL;
+  var wasLeg = S.novel.leg, wasCh = S.novel.ch, C = N.chapters[wasCh];
+  S.totals.legs++; S.totals.clean += race.run.right; addSparks(5);
+  S.novel.pos = 0; S.novel.leg++;
+  var chapterEnd = S.novel.leg >= C.legs.length;
+  if(chapterEnd){ S.novel.ch++; S.novel.leg = 0; }
+  var ss = sessionStat(); ss.legs = (ss.legs || 0) + 1; ss.chapter = C.title;
+  slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
+  save();
+  rawr();
+  show("station");
+  $("stTitle").textContent = chapterEnd ? "End of " + C.title : "Stop " + (wasLeg + 1);
+  $("stWpm").innerHTML = st.wpm + "<small>words a minute</small>";
+  $("stAcc").innerHTML = st.acc + "%<small>accuracy</small>";
+  $("stSlips").innerHTML = slips.slice(0, 2).map(function(s){ return "<li><b>" + esc(s.word) + "</b>: " + esc(s.note) + "</li>"; }).join("");
+  var gb = $("goneBox");
+  if(wasLeg === 0 && S.gone[wasCh] == null){
+    gb.innerHTML = "<p>" + esc(GONE[wasCh % GONE.length]) + '</p><div class="btns" style="margin-top:0"><button class="btn" data-a="yes" type="button">Yes</button><button class="btn" data-a="no" type="button">No</button><button class="btn" data-a="depends" type="button">Depends</button></div>';
+    Array.prototype.forEach.call(gb.querySelectorAll("button"), function(b){
+      b.onclick = function(){ S.gone[wasCh] = b.getAttribute("data-a"); save(); Array.prototype.forEach.call(gb.querySelectorAll("button"), function(x){ x.classList.toggle("sel", x === b); }); };
+    });
+  }else gb.innerHTML = "";
+  $("nextLeg").textContent = S.novel.ch >= N.chapters.length ? "Back to the start" : "Next stop";
+  var c = $("stCv").getContext("2d"); c.clearRect(0, 0, 560, 300);
+  c.fillStyle = "#e6f4f7"; c.fillRect(0, 0, 560, 300);
+  c.fillStyle = "#c9d3d6"; c.fillRect(0, 230, 560, 70);
+  c.fillStyle = "#0a2f38"; c.fillRect(30, 70, 8, 160); c.fillStyle = "#ef7724"; c.fillRect(10, 60, 120, 34);
+  ART.t = 0; ART.dino(c, 300, 170, 1.4, "rawr");
+}
+$("nextLeg").onclick = function(){
+  var N = window.TYPEREX_NOVEL;
+  if(S.novel.ch >= N.chapters.length){ openLong(); return; }
+  startLeg();
+};
+$("stDone").onclick = function(){ doneForNow(); };
+TR.openSprint = openSprint; TR.openLong = openLong;
 
 TR.startRace = startRace; TR.goHome = goHome; TR.feed = feed; TR.renderPassage = renderPassage; TR.rawr = rawr;
 TR.saveNow = save; TR.addSparks = addSparks; TR.sessionStat = sessionStat; TR.esc = esc; TR.now = now; TR.focusIn = focusIn;
