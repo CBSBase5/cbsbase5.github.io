@@ -317,6 +317,16 @@ A.jay = function(c, x, y, s, mood){
     [[-10, -2], [10, -2]].forEach(function(e){ ell(c, e[0], e[1], 4.8, 4.6, "#fff", BLACK, 1.4); ell(c, e[0] + 1, e[1], 2.6, 2.8, "#6b4226"); ell(c, e[0] + 1, e[1], 1.3, 1.4, INK); ell(c, e[0] + 2, e[1] - 1.2, 0.8, 0.8, "#fff"); });
   }
   c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(3, 6, -1, 8); c.strokeStyle = SKD; c.lineWidth = 2.2; c.stroke();
+  /* ginger beard (Dec 2026): along the jaw from ear to ear, full at the chin, with a moustache; the mouth sits on top */
+  var GB = "#c8612a", GBD = "#94431a", GBL = "#ec8e4e";
+  var beard = function(k){ k.moveTo(-25, -6); k.quadraticCurveTo(-27, 20, -12, 31); k.quadraticCurveTo(0, 39, 12, 31); k.quadraticCurveTo(27, 20, 25, -6);
+    k.lineTo(20, -5); k.quadraticCurveTo(19, 7, 10, 8); k.quadraticCurveTo(0, 5, -10, 8); k.quadraticCurveTo(-19, 7, -20, -5); k.closePath(); };
+  c.beginPath(); beard(c); c.strokeStyle = BLACK; c.lineWidth = 3; c.lineJoin = "round"; c.stroke();
+  var bg2 = c.createLinearGradient(0, -6, 0, 36); bg2.addColorStop(0, GB); bg2.addColorStop(1, GBD); c.fillStyle = bg2; c.fill();
+  c.save(); c.beginPath(); beard(c); c.clip();
+  [[-19, 6, -21, 14], [-14, 18, -15, 26], [-6, 24, -6, 32], [6, 24, 6, 32], [14, 18, 15, 26], [19, 6, 21, 14], [-2, 29, 0, 35]].forEach(function(h){ line(c, h, GBD, 1.6); });
+  [[-17, 2, -18, 9], [-9, 22, -10, 28], [8, 22, 9, 28], [17, 2, 18, 9]].forEach(function(h){ line(c, h, GBL, 1.6); });
+  c.restore();
   if(mood === "rawr"){ ell(c, 0, 15, 7, 6, BLACK); ell(c, 0, 18, 4, 2, "#ff8fa3"); }
   else if(mood === "wince"){ line(c, [-7, 15, -3, 13, 1, 15, 5, 13, 8, 15], INK, 2.4); }
   else{ c.beginPath(); c.moveTo(-9, 12); c.quadraticCurveTo(0, mood === "focus" ? 16 : 21, 9, 12); if(mood !== "focus"){ c.closePath(); c.fillStyle = BLACK; c.fill(); rr(c, -6, 12, 12, 3, 1, "#fff"); } else { c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke(); } }

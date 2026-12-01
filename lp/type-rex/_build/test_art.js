@@ -22,7 +22,9 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     assert.deepStrictEqual(info.poses, ["drive", "rawr", "wave", "lean"]);
     /* Jay's haircut (Dec 2026): skin fade on the sides, messy on top */
     var hair = await p.evaluate("(function(){ var cv = document.createElement('canvas'); cv.width = 200; cv.height = 200; var c = cv.getContext('2d'); c.fillStyle = '#2a1446'; c.fillRect(0, 0, 200, 200); TypeRexArt.jay(c, 100, 110, 2, 'focus');" +
-      " function px(x, y){ var d = c.getImageData(100 + x * 2, 110 + y * 2, 1, 1).data; return d[0] + d[1] + d[2]; } return { temple: px(-21, -12), top: px(0, -34) }; })()");
+      " function px(x, y){ var d = c.getImageData(100 + x * 2, 110 + y * 2, 1, 1).data; return d[0] + d[1] + d[2]; } function rgb(x, y){ var d = c.getImageData(100 + x * 2, 110 + y * 2, 1, 1).data; return [d[0], d[1], d[2]]; } return { temple: px(-21, -12), top: px(0, -34), chin: rgb(0, 28), jaw: rgb(-18, 14) }; })()");
+    /* and a ginger beard (Dec 2026) */
+    [hair.chin, hair.jaw].forEach(function(q){ assert.ok(q[0] > 150 && q[1] > 60 && q[1] < 140 && q[2] < 80, "ginger beard missing, pixel " + q); });
     assert.ok(hair.temple > 380, "sides should be faded to skin, got " + hair.temple);
     assert.ok(hair.top < 330, "top should be hair, got " + hair.top);
     /* the dino's visual bits work: brows show, sweat shows, shades cover the lenses, the crown leaves the bobble, headphones sit on the head */
