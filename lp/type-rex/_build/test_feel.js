@@ -36,6 +36,73 @@ test("engine pitch rises with speed and heat, and stays sensible", function(){
   assert.ok(F.enginePitch(9999, 4) <= 260, "capped");
 });
 
+function seeded(seed){ return function(){ seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+function rival(o){ var r = { kind: "bambi", cps: 5, len: 300, prog: 0, bias: 0 }; for(var k in (o || {})) r[k] = o[k]; return r; }
+function speedOf(op, lp, t){ var before = op.prog; F.stepRival(op, lp, 0.1, t || 0, seeded(1)); return (op.prog - before) * op.len / 0.1; }
+function race(lpCps, op, rng){
+  var t = 0, lp = 0, len = op.len, dt = 0.05, lpDone = null;
+  while(t < 600){
+    t += dt; lp = Math.min(1, lp + lpCps * dt / len);
+    if(lp >= 1 && lpDone === null) lpDone = t;
+    F.stepRival(op, lp, dt, t, rng);
+    if(lpDone !== null && op.doneAt != null) break;
+    if(lpDone !== null && t > lpDone + 60) break;
+  }
+  return { lp: lpDone, op: op.doneAt };
+}
+
+test("rivals stay close through the middle", function(){
+  var op = rival(), t = 0, lp = 0, gap = 0;
+  while(lp < 0.8){ t += 0.05; lp += 5 * 0.05 / 300; F.stepRival(op, lp, 0.05, t, seeded(2)); gap = Math.max(gap, Math.abs(op.prog - lp)); }
+  assert.ok(gap < 0.06, "gap " + gap);
+});
+
+test("a rival behind catches up, one far ahead eases off", function(){
+  assert.ok(speedOf(rival({ prog: 0.1 }), 0.4) > 5.5);
+  assert.ok(speedOf(rival({ prog: 0.6 }), 0.3) < 4.5);
+});
+
+test("no catch up in the last 10%: it is pure typing", function(){
+  var v = speedOf(rival({ prog: 0.5 }), 0.95);
+  assert.ok(Math.abs(v - 5) < 0.01, "speed " + v);
+});
+
+test("beat your own average to win", function(){
+  var avg = 5;
+  var a = race(avg, rival({ cps: avg * 1.05 }), seeded(3));
+  assert.ok(a.op < a.lp, "a rival 5% over his average wins if he types at his average");
+  var b = race(avg * 1.15, rival({ cps: avg * 1.05 }), seeded(3));
+  assert.ok(b.lp < b.op, "typing 15% over his average wins");
+});
+
+test("Jay boss surges with Eyebrow boost", function(){
+  var op = rival({ kind: "jay", boss: "jay" }), ev = [], rng = seeded(4), t = 0, maxv = 0;
+  for(; t < 30; t += 0.1){ var before = op.prog, e = F.stepRival(op, op.prog, 0.1, t, rng); if(e) ev.push(e); maxv = Math.max(maxv, (op.prog - before) * op.len / 0.1); if(op.prog > 0.85) op.prog = 0.2; }
+  assert.ok(ev.indexOf("Eyebrow boost!") >= 0, "events " + ev);
+  assert.ok(maxv > 5 * 1.3, "max speed " + maxv);
+});
+
+test("Bonnie boss has zoomies and stops for squirrels", function(){
+  var op = rival({ kind: "bonnie", boss: "bonnie" }), ev = [], rng = seeded(5), t = 0, stopped = false;
+  for(; t < 40; t += 0.1){ var before = op.prog, e = F.stepRival(op, op.prog, 0.1, t, rng); if(e) ev.push(e); if(op.stallUntil > t && op.prog === before) stopped = true; if(op.prog > 0.85) op.prog = 0.2; }
+  assert.ok(ev.indexOf("Zoomies!") >= 0, "events " + ev);
+  assert.ok(ev.indexOf("Squirrel!") >= 0, "events " + ev);
+  assert.ok(stopped, "stands still during a squirrel");
+});
+
+test("hold keeps a rival still (for testing)", function(){
+  var op = rival({ prog: 0.3, hold: true });
+  F.stepRival(op, 0.5, 1, 1, seeded(6));
+  assert.strictEqual(op.prog, 0.3);
+});
+
+test("rival names in the overtake pop", function(){
+  assert.strictEqual(F.passWord({ kind: "bambi" }), "Passed Bambi!");
+  assert.strictEqual(F.passWord({ kind: "pidge" }), "Passed Pidge!");
+  assert.strictEqual(F.passWord({ kind: "gob" }), "Passed Gob!");
+  assert.strictEqual(F.passWord({ kind: "clank" }), "Passed Clank!");
+});
+
 tests.forEach(function(t){
   try{ t[1](); n++; }catch(e){ console.error("FAIL " + t[0] + ": " + e.message); process.exitCode = 1; }
 });
