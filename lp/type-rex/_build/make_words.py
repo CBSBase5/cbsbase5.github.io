@@ -19,7 +19,7 @@ def fetch(name):
     if not os.path.exists(path):
         with urllib.request.urlopen(BASE + name) as r, open(path, "wb") as f:
             f.write(r.read())
-    return open(path, encoding="utf-8").read().replace("’", "'")
+    return open(path, encoding="utf-8").read().replace("\u2019", "'")
 
 
 def rules(aff):
