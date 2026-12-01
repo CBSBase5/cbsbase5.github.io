@@ -31,6 +31,29 @@ SHARED = r"(engine\.js|skin\.js|progress\.js|egw\.css|daily-bank-|swipe-bank-)"
 LP_CSS = "/lp/lp.css?v=1"
 CONF = "/lp/conf.js?v=1"
 CAT_V = "2"
+TYPE_REX_BUTTON = (
+    '    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">\n'
+    '    <style>'
+    '#typeRexBtn{position:relative;display:flex;align-items:center;gap:14px;max-width:620px;margin:14px 0 4px;padding:12px 26px 12px 16px;'
+    'text-decoration:none;color:#fff;background:linear-gradient(100deg,#140a26 0%,#2a1046 55%,#3a1260 100%);border:2px solid #ff2e88;'
+    'transform:skewX(-10deg);box-shadow:0 0 0 1px #2de2e6 inset,0 0 18px rgba(255,46,136,.55),0 0 42px rgba(45,226,230,.25);transition:transform .12s,box-shadow .2s}'
+    '#typeRexBtn>*{transform:skewX(10deg)}'
+    '#typeRexBtn:hover,#typeRexBtn:focus-visible{transform:skewX(-10deg) translateY(-2px);box-shadow:0 0 0 1px #2de2e6 inset,0 0 26px rgba(255,46,136,.85),0 0 60px rgba(45,226,230,.4);outline:none}'
+    '#typeRexBtn svg{width:58px;height:46px;flex:none}'
+    '#typeRexBtn b{display:block;font:400 2rem/1 Anton,Impact,"Arial Black",sans-serif;letter-spacing:.04em;text-transform:uppercase;'
+    'background:linear-gradient(180deg,#ffd23f,#ff8a3d 50%,#ff2e88);-webkit-background-clip:text;background-clip:text;color:transparent}'
+    '#typeRexBtn small{display:block;color:#2de2e6;font-weight:700;font-size:.92rem;margin-top:3px}'
+    '#typeRexBtn .go{margin-left:auto;font:400 1.6rem Anton,Impact,sans-serif;color:#ff2e88;text-shadow:0 0 10px #ff2e88}'
+    '@media (prefers-reduced-motion:reduce){#typeRexBtn{transition:none}}'
+    '</style>\n'
+    '    <a id="typeRexBtn" href="/lp/type-rex.html" aria-label="Type Rex">'
+    '<svg viewBox="0 0 64 50" aria-hidden="true"><ellipse cx="30" cy="32" rx="20" ry="14" fill="#007291" stroke="#0d0618" stroke-width="3"/>'
+    '<ellipse cx="45" cy="35" rx="11" ry="8" fill="#007291" stroke="#0d0618" stroke-width="3"/>'
+    '<circle cx="33" cy="29" r="5.5" fill="#d8f6fb" stroke="#0d0618" stroke-width="2.5"/><circle cx="45" cy="30" r="4.6" fill="#d8f6fb" stroke="#0d0618" stroke-width="2.5"/>'
+    '<circle cx="34" cy="29.5" r="2" fill="#0d0618"/><circle cx="45.8" cy="30.5" r="1.8" fill="#0d0618"/>'
+    '<path d="M12 22Q13 6 31 6Q49 6 50 22Z" fill="#ef7724" stroke="#0d0618" stroke-width="3"/><path d="M14 13H48M12.5 18H49.5" stroke="#161616" stroke-width="3"/>'
+    '<rect x="10" y="20" width="42" height="7" rx="3.5" fill="#ef7724" stroke="#0d0618" stroke-width="2.5"/><circle cx="31" cy="5" r="4.5" fill="#ef7724" stroke="#0d0618" stroke-width="2"/></svg>'
+    '<span><b>Type Rex</b><small>Race, sprint or ride the train</small></span><span class="go">&rsaquo;</span></a>\n')
 TYPE_REX_FOLD = ('  <a class="fold" href="/lp/type-rex.html" style="--accent:#ef7724">\n'
                  '    <span><b>Type Rex</b><small>Race, sprint or ride the train. Your typing, your bests.</small></span><span class="chev">&rsaquo;</span>\n'
                  '  </a>\n\n')
@@ -78,6 +101,8 @@ def hub_patches(name, s):
         s = must(s, "<small>Only if you want to: how things are going, with a progress code for Jay's view.</small>",
                  "<small>Only if you want to: a quick note to Jay on how things are going.</small>", 1, name)
         s = must(s, '  lines.push("");\n  lines.push("== For Jay\'s view ==");\n  lines.push("Paste this whole email at cbsbase5.github.io/lp/teacher.html");\n  lines.push(jayCode || EGWPROG.encodeSync("JAY", EGWPROG.report()));\n', "", 1, name)
+        # Type Rex's own neon button, straight under the Start button on the front door (Jay, 1 Dec 2026)
+        s = must(s, '    <div id="pathStart"></div>\n', '    <div id="pathStart"></div>\n' + TYPE_REX_BUTTON, 1, name)
         # Type Rex, LP's own typing game (a room from 2 Dec 2026), straight before Your sky
         s = must(s, '  <a class="fold" href="/lp/sky.html"', TYPE_REX_FOLD + '  <a class="fold" href="/lp/sky.html"', 1, name)
         # Mark Jay's work is a mixed four subject extra, not in LP's HQ

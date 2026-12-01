@@ -26,6 +26,20 @@ async function foldShown(p, url){
     var r = await foldShown(p, s.url + "/egw/index.html?guest=1&hqtest&rdate=2026-12-02");
     assert.strictEqual(r, "none");
   });
+  await step("neon Type Rex button sits under the Start button on LP's front door", async function(){
+    await p.goto(s.url + "/lp/index.html?guest=1&hqtest");
+    await p.waitForTimeout(1500);
+    var r = await p.evaluate("(function(){ var b = document.getElementById('typeRexBtn'), st = document.querySelector('#pathStart .hp-go'); if(!b || !st) return null; var rb = b.getBoundingClientRect(), rs = st.getBoundingClientRect(); return { href: b.getAttribute('href'), below: rb.top >= rs.bottom, shown: rb.height > 30 && getComputedStyle(b).display !== 'none', text: b.textContent }; })()");
+    assert.ok(r, "button or Start missing");
+    assert.strictEqual(r.href, "/lp/type-rex.html");
+    assert.ok(r.below, "under the Start button");
+    assert.ok(r.shown, "visible on the front door");
+    assert.ok(/type rex/i.test(r.text), r.text);
+    await p.screenshot({ path: path.join(__dirname, "shot-hq.png") });
+    await p.goto(s.url + "/egw/index.html?guest=1&hqtest");
+    await p.waitForTimeout(800);
+    assert.strictEqual(await p.evaluate("!!document.getElementById('typeRexBtn')"), false, "not in EGW's HQ");
+  });
   await step("tab icon", async function(){
     var html = fs.readFileSync(path.join(ROOT, "lp/type-rex.html"), "utf8");
     assert.ok(html.indexOf('<link rel="icon" href="/icons/type-rex.svg" type="image/svg+xml">') > 0);
