@@ -1,0 +1,93 @@
+/* Type Rex texts tests. Run: node lp/type-rex/_build/test_texts.js */
+var assert = require("assert");
+var T = require("../texts.js");
+var tests = [], n = 0;
+function test(name, fn){ tests.push([name, fn]); }
+function words(s){ return s.split(/\s+/).filter(function(w){ return /[A-Za-z0-9]/.test(w); }).length; }
+var RANGE = { mild: [25, 40], medium: [40, 60], spicy: [55, 75] };
+var TAGS = {
+  stop: /\./, q: /\?/, excl: /!/, comma: /,/, apos: /'/, speech: /"/, semi: /;/, colon: /:/, dash: / - /
+};
+var SET_TEXTS = /Christmas Carol|Jekyll|Frankenstein|Great Expectations|Jane Eyre|Pride and Prejudice|Silas Marner|Sign of Four|Inspector Calls|Blood Brothers|Lord of the Flies|Animal Farm|Never Let Me Go|Anita and Me|Leave Taking|Pigeon English|Macbeth|Romeo|Tempest|Much Ado|Merchant of Venice|Twelfth Night|Julius Caesar|Curious Incident|\bDNA\b|History Boys|Journey.s End|Princess and the Hustler|Kindertransport|Lady Macbeth/i;
+
+test("at least 15 races per level", function(){
+  ["mild", "medium", "spicy"].forEach(function(lv){
+    var c = T.races.filter(function(r){ return r.lv === lv; }).length;
+    assert.ok(c >= 15, lv + " has " + c);
+  });
+});
+
+test("word counts fit the level", function(){
+  T.races.forEach(function(r){
+    var w = words(r.text), g = RANGE[r.lv];
+    assert.ok(g, r.id + " level " + r.lv);
+    assert.ok(w >= g[0] && w <= g[1], r.id + " has " + w + " words for " + r.lv);
+  });
+});
+
+test("mild punctuation is simple", function(){
+  T.races.filter(function(r){ return r.lv === "mild"; }).forEach(function(r){
+    assert.ok(/^[A-Za-z0-9 .,?!']+$/.test(r.text), r.id);
+  });
+});
+
+test("spicy has semicolons and colons", function(){
+  var c = T.races.filter(function(r){ return r.lv === "spicy" && (r.tags.indexOf("semi") >= 0 || r.tags.indexOf("colon") >= 0); }).length;
+  assert.ok(c >= 8, "only " + c);
+});
+
+test("every bank and homophone word appears in a race", function(){
+  var all = " " + T.races.map(function(r){ return r.text; }).join(" ").toLowerCase().replace(/[^a-z0-9']+/g, " ") + " ";
+  Object.keys(T.bank).forEach(function(w){ assert.ok(all.indexOf(" " + w.toLowerCase() + " ") >= 0, "bank word " + w); });
+  T.homophones.forEach(function(h){
+    assert.ok(h.note && h.note.length > 5, "note for " + h.words.join("/"));
+    h.words.forEach(function(w){ assert.ok(all.indexOf(" " + w.toLowerCase() + " ") >= 0, "homophone " + w); });
+  });
+});
+
+test("bank has the spec words with notes", function(){
+  ["necessary", "definitely", "separate", "beginning", "believe", "receive", "government", "environment",
+   "embarrass", "occasionally", "rhythm"].forEach(function(w){
+    assert.ok(T.bank[w] && T.bank[w].length > 5, w);
+  });
+});
+
+test("race text is clean", function(){
+  var ids = {};
+  T.races.forEach(function(r){
+    assert.ok(!ids[r.id], "duplicate id " + r.id); ids[r.id] = 1;
+    assert.ok(/^[\x20-\x7e]+$/.test(r.text), r.id + " not ASCII or has a newline");
+    assert.ok(r.text.indexOf("  ") < 0, r.id + " double space");
+    assert.ok(/[.?!"]$/.test(r.text), r.id + " ending");
+    assert.ok(/^[A-Z"]/.test(r.text), r.id + " start");
+    assert.strictEqual((r.text.match(/"/g) || []).length % 2, 0, r.id + " speech marks pair");
+  });
+});
+
+test("tags match the text", function(){
+  T.races.forEach(function(r){
+    Object.keys(TAGS).forEach(function(t){
+      var has = TAGS[t].test(r.text), tagged = r.tags.indexOf(t) >= 0;
+      assert.strictEqual(tagged, has, r.id + " tag " + t);
+    });
+    assert.ok(r.tags.indexOf("caps") >= 0, r.id + " caps");
+  });
+});
+
+test("no set texts as sources", function(){
+  T.races.forEach(function(r){ assert.ok(r.src && !SET_TEXTS.test(r.src), r.id + " src " + r.src); });
+});
+
+test("prompts and links", function(){
+  [1, 2].forEach(function(p){
+    var c = T.prompts.filter(function(x){ return x.paper === p; }).length;
+    assert.ok(c >= 6, "paper " + p + " has " + c);
+  });
+  T.prompts.forEach(function(x){ assert.ok(x.id && x.task && x.chips && x.chips.length >= 3, "prompt " + x.id); });
+  assert.ok(T.links.length >= 20);
+});
+
+tests.forEach(function(t){
+  try{ t[1](); n++; }catch(e){ console.error("FAIL " + t[0] + ": " + e.message); process.exitCode = 1; }
+});
+console.log(process.exitCode ? "texts: " + n + " of " + tests.length + " passed" : "texts: all " + n + " passed");
