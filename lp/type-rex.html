@@ -73,6 +73,13 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 .racebox.shake{animation:boxshake .26s linear}
 @keyframes boxshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
 .rpops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bossintro{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:24px;background:rgba(13,6,24,.82)}
+.bossintro.on{display:flex;animation:fade .25s ease}
+.bossintro canvas{width:300px;height:220px;border:3px solid var(--gold);box-shadow:0 0 30px rgba(255,197,61,.5);transform:skewX(-6deg)}
+.bossintro .bn{font:400 3.2rem/1 var(--display);text-transform:uppercase;color:var(--gold);transform:skewX(-10deg);text-shadow:4px 4px 0 var(--deep),0 0 20px rgba(255,197,61,.6)}
+.bossintro .bl{font:700 1.3rem var(--body);color:#fff;margin-top:10px;max-width:420px}
+.bossres{display:none;margin-top:10px;font:400 1.6rem var(--display);letter-spacing:.03em;color:var(--gold);transform:skewX(-8deg)}
+.bossres.on{display:block}
 .rpop{position:absolute;font:400 2rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;white-space:nowrap;
   -webkit-text-stroke:2px var(--deep);text-shadow:0 0 16px rgba(45,226,230,.9);animation:rpop 1.1s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes rpop{0%{opacity:0;transform:translateY(10px) scale(.6) skewX(-10deg)}20%{opacity:1;transform:translateY(-4px) scale(1.15) skewX(-10deg)}75%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1) skewX(-10deg)}}
@@ -250,6 +257,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
       <canvas id="raceCv" width="1180" height="470"></canvas>
       <div class="lights" id="lights"><i></i><i></i><i></i></div>
       <div class="count" id="count" aria-live="polite"></div>
+      <div class="bossintro" id="bossIntro"><canvas id="bossCv" width="300" height="220"></canvas><div><div class="bn" id="bossName"></div><div class="bl" id="bossLineIn"></div></div></div>
       <div class="rpops" id="racePops"></div>
     </div>
     <div class="hud">
@@ -272,6 +280,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
             <div class="stat" id="resAcc"></div>
             <div class="stat" id="resStreak"></div>
           </div>
+          <div class="bossres" id="bossRes"></div>
           <div class="pb" id="resPb">New personal best!</div>
           <div class="newcar" id="resNew"></div>
         </div>
@@ -424,9 +433,9 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
 <script src="/data/b5evidence.js?v=1"></script>
 <script src="/lp/type-rex/engine.js?v=2"></script>
 <script src="/lp/type-rex/texts.js?v=1"></script>
-<script src="/lp/type-rex/art.js?v=4"></script>
-<script src="/lp/type-rex/loot.js?v=1"></script>
-<script src="/lp/type-rex/feel.js?v=1"></script>
+<script src="/lp/type-rex/art.js?v=5"></script>
+<script src="/lp/type-rex/loot.js?v=2"></script>
+<script src="/lp/type-rex/feel.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -481,7 +490,9 @@ function audio(){
     load("/lp/type-rex/rawr.webm", "/lp/type-rex/rawr.mp3");
   }catch(e){ AC = null; }
 }
+/* his rawr is saved for one moment only: winning a race (Jay, 1 Dec 2026) */
 function rawr(){
+  TR.rawrCount = (TR.rawrCount || 0) + 1;
   if(S.mute || !AC || !RAWR) return;
   var t = now(); if(t - lastRawr < 900) return; lastRawr = t;
   try{ var src = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 0.8; src.buffer = RAWR; src.connect(g); g.connect(AC.destination); src.start(); }catch(e){}
@@ -600,24 +611,45 @@ function pickRace(lv){
   S.recentIds.push(pick.id); if(S.recentIds.length > 6) S.recentIds.shift();
   return { r: pick, bonus: bonus };
 }
-function opponents(lv){
-  var pace = LV[lv].pace, rec = (S.recent[lv] || []).slice(-3), ops = [];
-  var defaults = [Math.round(pace * 0.8), pace, Math.round(pace * 1.15)];
-  for(var i = 0; i < 3; i++){
-    var w = rec[rec.length - 1 - i] || defaults[i];
-    ops.push({ kind: "ghost", wpm: Math.max(6, w), car: S.car, paint: S.paint, label: "ghost" });
-  }
-  ops.push({ kind: "jay", wpm: pace, car: "jeep", paint: 2 });
-  ops.push({ kind: "bonnie", wpm: Math.round(pace * 0.72), car: "bubble", paint: 3, wobble: true });
+/* Rivals pace off his own average, never his live speed, so typing faster than
+   usual wins; a rubber band keeps the pack close until the last 10% (feel.js).
+   Every third race is a boss race: Jay or Bonnie, tougher each time they lose. */
+var RIVALS = [
+  { kind: "bambi", car: "steam", wrap: "plum", mult: 1.06, bias: 0.02, wobble: 0 },
+  { kind: "pidge", car: "bubble", wrap: "glacier", mult: 1.0, bias: -0.01, wobble: 0.02 },
+  { kind: "gob", car: "trolley", wrap: "mint", mult: 1.03, bias: 0, wobble: 0.03 },
+  { kind: "clank", car: "racer", wrap: "chrome", mult: 1.08, bias: -0.02, wobble: 0 }
+];
+var BOSSES = {
+  jay: { car: "jeep", wrap: "base5", mult: 1.12, bias: 0.01, intro: "Fancy a proper race? My eyebrows are warmed up.",
+    win: "You beat Jay! \"Brilliant typing. Rematch soon?\"", lose: "Jay takes this one. \"So close! Next time it is yours.\"" },
+  bonnie: { car: "bubble", wrap: "sunset", mult: 1.16, bias: 0.015, intro: "Bonnie has the zoomies. Watch out for squirrels.",
+    win: "You beat Bonnie! She would like a belly rub now.", lose: "Bonnie wins, then does zoomies all the way home." }
+};
+function baseWpm(lv){
+  var rec = (S.recent[lv] || []).filter(function(w){ return w > 0; }).slice(-3);
+  if(rec.length) return rec.reduce(function(a, b){ return a + b; }, 0) / rec.length;
+  return Math.max(LV[lv].pace, S.best[lv] ? S.best[lv].wpm * 0.9 : 0);
+}
+function bossMult(kind){ return BOSSES[kind].mult + 0.04 * ((S.boss && S.boss[kind]) || 0); }
+function bossCps(kind, lv){ return baseWpm(lv) * 5 / 60 * bossMult(kind); }
+TR.bossCps = bossCps;
+function opponents(lv, boss, len){
+  var base = baseWpm(lv) * 5 / 60, list = RIVALS.slice(), ops = [];
+  if(boss){ list = list.sort(function(){ return Math.random() - 0.5; }).slice(0, 2); var B = BOSSES[boss];
+    ops.push({ kind: boss, boss: boss, car: B.car, paint: Math.max(0, ART.paintIndex(B.wrap)), cps: bossCps(boss, lv), bias: B.bias, wobble: 0, len: len, prog: 0 }); }
+  list.forEach(function(r){ ops.push({ kind: r.kind, car: r.car, paint: Math.max(0, ART.paintIndex(r.wrap)), cps: base * r.mult, bias: r.bias, wobble: r.wobble, phase: Math.random() * 6, len: len, prog: 0 }); });
   return ops;
 }
 function startRace(){
   var lv = S.level, p = pickRace(lv), text = p.r.text + (p.bonus ? " " + p.bonus : "");
   TR.lastMode = "track";
+  if(!S.boss) S.boss = { jay: 0, bonnie: 0 };
+  var boss = (S.race.inStop || 0) === 2 ? (S.bossNext || "jay") : null;
   race = {
     lv: lv, src: p.r, bonus: p.bonus, text: text, mainLen: p.r.text.length,
     run: TypeRex.Run(text, { nitroEvery: 20, maxNitro: 3, bank: TX.bank }),
-    ops: opponents(lv), t0: null, boosts: 0, boostUntil: 0, done: false, parked: Math.random() < 0.05
+    ops: opponents(lv, boss, text.length), boss: boss, t0: null, boosts: 0, boostUntil: 0, done: false, parked: Math.random() < 0.05
   };
   save();
   show("race"); TR.state = "countdown";
@@ -626,8 +658,19 @@ function startRace(){
   $("src").textContent = p.r.src === "Type Rex" ? "" : p.r.src;
   pips();
   $("liveWpm").innerHTML = "0 <small>wpm</small>";
-  countdown(function(){ TR.state = "racing"; race.go = now(); rawr(); engineOn(); focusIn(); });
+  var go = function(){ countdown(function(){ TR.state = "racing"; race.go = now(); race.lastT = 0; engineOn(); focusIn(); }); };
   requestAnimationFrame(drawRace);
+  if(boss) bossIntro(boss, go); else go();
+}
+function bossIntro(kind, then){
+  var box = $("bossIntro"), B = BOSSES[kind], c = $("bossCv").getContext("2d");
+  $("bossName").textContent = "Boss race: " + (kind === "jay" ? "Jay" : "Bonnie") + ((S.boss[kind] || 0) ? " (level " + (S.boss[kind] + 1) + ")" : "");
+  $("bossLineIn").textContent = B.intro;
+  c.clearRect(0, 0, 300, 220);
+  var g = c.createLinearGradient(0, 0, 300, 220); g.addColorStop(0, "#ff2e88"); g.addColorStop(1, "#3a1260"); c.fillStyle = g; c.fillRect(0, 0, 300, 220);
+  if(kind === "jay") ART.jay(c, 150, 120, 1.45, "focus"); else ART.bonnie(c, 150, 130, 2.2, "focus");
+  box.classList.add("on"); TR.state = "boss";
+  setTimeout(function(){ box.classList.remove("on"); TR.state = "countdown"; then(); }, TEST ? 250 : 2200);
 }
 function countdown(done){
   var L = $("lights"), I = L.querySelectorAll("i"), step = TEST ? 90 : 700, n = 0;
@@ -719,7 +762,6 @@ function milestone(n){
   combo.appendChild(pop);
   setTimeout(function(){ if(pop.parentNode) pop.parentNode.removeChild(pop); }, 1100);
   sfx.chime(tierOf(n));
-  if(n === 100) rawr();
   if(race) race.burst = now();
   if(n >= 50) shake();
 }
@@ -797,6 +839,14 @@ function pips(popNew){
   var b = $("nitroPips").querySelectorAll("b"), n = race ? race.run.nitros : 0;
   Array.prototype.forEach.call(b, function(x, i){ x.className = i < n ? "full" + (popNew && i === n - 1 ? " fill" : "") : ""; });
 }
+function stepOps(t, mine){
+  var dt = Math.max(0, Math.min(0.25, t - (race.lastT || 0))); race.lastT = t;
+  if(!dt) return;
+  race.ops.forEach(function(o){
+    var ev = TypeRexFeel.stepRival(o, mine, dt, t, Math.random);
+    if(ev){ racePop(ev, (o.prog * 0.85) + 0.05, 0.3); sfx.whoosh(); }
+  });
+}
 function progOf(o, secs, len){
   var cps = o.wpm * 5 / 60;
   if(o.wobble) secs = secs + Math.sin(secs * 1.7) * 1.2 + (Math.sin(secs * 0.37) > 0.8 ? secs * 0.08 : 0);
@@ -817,11 +867,19 @@ function drawRace(){
   /* finish line */
   for(var y = 0; y < H; y += 12){ c.fillStyle = (y / 12) % 2 ? "#fff" : "#0d0618"; c.fillRect(W - 70, y, 12, 12); c.fillStyle = (y / 12) % 2 ? "#0d0618" : "#fff"; c.fillRect(W - 58, y, 12, 12); }
   var x0 = 90, x1 = W - 120, sc = Math.min(0.6, lh / 96), carY = function(i){ return i * lh + lh * 0.72; };
+  var mineNow = race.run.pos / race.text.length;
+  if(going && !race.done && race.run.pausedAt === null) stepOps(secsF, mineNow);
+  ART.rivalMood = {};
   race.ops.forEach(function(o, i){
-    var pr = race.done && race.finishSecs != null ? progOf(o, race.finishSecs, race.text.length) : progOf(o, secsF, race.text.length);
-    o.prog = pr;
-    ART.car(c, x0 + pr * (x1 - x0), carY(i + 1), sc, o.car, o.paint, o.kind === "ghost" ? "ghost" : o.kind);
+    var y = carY(i + 1), x = x0 + o.prog * (x1 - x0);
+    ART.rivalMood[o.kind] = o.passedAt && now() - o.passedAt < 900 ? "wince" : o.prog > mineNow + 0.04 ? "happy" : "focus";
+    if(o.boss){
+      c.save(); c.shadowColor = "#ffc53d"; c.shadowBlur = 22; c.fillStyle = "rgba(255,197,61,.45)"; c.beginPath(); c.ellipse(x, y + 26 * sc, 110 * sc, 13 * sc, 0, 0, Math.PI * 2); c.fill(); c.restore();
+      c.save(); c.font = "400 18px Anton, Impact, sans-serif"; c.fillStyle = "#ffc53d"; c.fillText("BOSS", 8, y - 6); c.restore();
+    }
+    ART.car(c, x, y, sc, o.car, o.paint, o.kind);
   });
+  ART.rivalMood = null;
   if(race.parked){
     c.save(); c.fillStyle = "#1b0f2e"; c.strokeStyle = "#ff2e88"; c.lineWidth = 3;
     c.beginPath(); c.rect(W * 0.5 - 230, 6, 460, 28); c.fill(); c.stroke();
@@ -834,7 +892,7 @@ function drawRace(){
   var placeNow = F.place(mine, race.ops); TR.livePlaceVal = placeNow;
   if(going && !race.done){
     var aheadNow = F.ahead(mine, race.ops);
-    if(race.prevAhead) F.passed(race.prevAhead, mine, race.ops).forEach(function(o){ var w = F.passWord(o); TR.lastPass = w; racePop(w, myx / W, (SKY + myy) / 470); sfx.whoosh(); });
+    if(race.prevAhead) F.passed(race.prevAhead, mine, race.ops).forEach(function(o){ var w = F.passWord(o); TR.lastPass = w; o.passedAt = now(); racePop(w, myx / W, (SKY + myy) / 470); sfx.whoosh(); });
     race.prevAhead = aheadNow;
   }
   /* his trail: the equipped one, or speed lines; hotter streak, longer trail; nitro maxes it */
@@ -946,8 +1004,14 @@ function finish(){
   var secs = Math.max(0.1, (t - race.run.start - race.run.paused) / 1000);
   var shown = Math.max(0.1, secs - race.boosts * 0.5);
   race.finishSecs = shown;
-  var len = race.text.length, place = 1;
-  race.ops.forEach(function(o){ var cps = o.wpm * 5 / 60, tt = len / cps; if(o.wobble) tt *= 0.98; if(tt < shown) place++; });
+  stepOps(secs, 1);
+  var place = 1 + race.ops.filter(function(o){ return o.doneAt != null && o.doneAt < shown; }).length;
+  if(race.boss){
+    var bo = race.ops.filter(function(o){ return o.boss; })[0];
+    st.bossKind = race.boss; st.bossWin = !(bo && bo.doneAt != null && bo.doneAt < shown);
+    if(st.bossWin) S.boss[race.boss] = (S.boss[race.boss] || 0) + 1;
+    S.bossNext = race.boss === "jay" ? "bonnie" : "jay";
+  }
   var lv = race.lv, slips = race.run.slips(), bs = race.run.bestStreak;
   var streakPb = bs > (S.bestStreak || 0) && bs >= 10;
   if(bs > (S.bestStreak || 0)) S.bestStreak = bs;
@@ -975,9 +1039,9 @@ function finish(){
   var pit = S.race.inStop >= 3;
   if(pit){ S.race.inStop = 0; addSparks(5); }
   save();
-  if(isPb) setTimeout(rawr, 200);
+  if(place === 1) setTimeout(rawr, 200);
   setTimeout(function(){
-    if(pit){ showPit(st); reveal(st, "pit"); return; }
+    if(pit){ showPit(st); reveal(st, "pit"); if(st.bossKind) $("pitLine").textContent = (st.bossWin ? BOSSES[st.bossKind].win : BOSSES[st.bossKind].lose) + " " + $("pitLine").textContent; return; }
     showResult(st, place, slips, isPb, newCars);
   }, TEST ? 30 : 700);
 }
@@ -1037,7 +1101,7 @@ function reveal(st, where){
         $("dropEquip").hidden = false;
         $("dropEquip").onclick = function(){ equip(it); $("dropEquip").textContent = "On!"; };
       }else{ $("dropName").textContent = "Already yours"; $("dropName").hidden = false; $("dropKind").textContent = "Every " + LOOT.rarity(rr).name + " one is in your garage."; }
-      if(["legendary", "mythic", "exotic"].indexOf(rr) >= 0){ confetti(); rawr(); sfx.chime(4); } else sfx.chime(2);
+      if(["legendary", "mythic", "exotic"].indexOf(rr) >= 0){ confetti(); sfx.chime(4); } else sfx.chime(2);
     }
     if(it) preview(c, 600, 340, it);
     if(el > 9000 || !$("result").classList.contains("on")){ clearInterval(revealTimer); }
@@ -1056,6 +1120,8 @@ function ordinal(n){ return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd
 function showResult(st, place, slips, isPb, newCars){
   show("result");
   $("resPlace").textContent = ordinal(place);
+  $("bossRes").classList.toggle("on", !!st.bossKind);
+  $("bossRes").textContent = st.bossKind ? (st.bossWin ? BOSSES[st.bossKind].win : BOSSES[st.bossKind].lose) : "";
   var rp = $("resPlace"); rp.classList.remove("slam"); void rp.offsetWidth; rp.classList.add("slam");
   $("resWpm").innerHTML = st.wpm + "<small>words a minute</small>";
   $("resAcc").innerHTML = st.acc + "%<small>accuracy</small>";
@@ -1365,7 +1431,6 @@ function legDone(){
   var legDrop = LOOT.roll(S, st.acc, RNG), legFeats = LOOT.checkFeats(S);
   slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
   save();
-  rawr();
   show("station");
   $("stTitle").textContent = chapterEnd ? "End of " + C.title : "Stop " + (wasLeg + 1);
   $("stWpm").innerHTML = st.wpm + "<small>words a minute</small>";
@@ -1446,7 +1511,7 @@ document.addEventListener("keydown", function(e){
     var eg = $("egg"), cv = eg.querySelector("canvas"), c = cv.getContext("2d");
     c.clearRect(0, 0, 600, 420); ART.t = 0; ART.dino(c, 290, 250, 3.2, "rawr");
     eg.classList.remove("on"); void eg.offsetWidth; eg.classList.add("on");
-    audio(); setTimeout(rawr, 60);
+    audio(); sfx.chime(3);
     setTimeout(function(){ eg.classList.remove("on"); }, 1700);
   }
 });

@@ -367,17 +367,16 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.deepStrictEqual(await gf.evaluate("window.SEEN"), ["3", "2", "1", "GO!"]);
   });
 
-  await step("live place and overtaking Jay", async function(){
+  await step("live place and overtaking a rival", async function(){
     var text = await gf.evaluate("TR.run().text");
     await gf.keyboard.type(text.slice(0, 2));
-    await gf.evaluate("TR.getRace().ops[3].wpm = 3000");
-    await gf.waitForTimeout(400);
+    var name = await gf.evaluate("(function(){ var R = TR.getRace(), me = R.run.pos / R.text.length; R.ops.forEach(function(o){ o.hold = true; o.prog = 0; }); R.ops[0].prog = me + 0.02; return TypeRexFeel.NAMES[R.ops[0].kind]; })()");
+    await gf.waitForTimeout(150);
     var p1 = await gf.evaluate("TR.livePlace()");
-    assert.ok(p1 >= 2, "Jay should be ahead, place " + p1);
-    await gf.evaluate("TR.getRace().ops[3].wpm = 1");
+    assert.ok(p1 >= 2, name + " should be ahead, place " + p1);
     await gf.keyboard.type(text.slice(2, 14));
     await gf.waitForTimeout(300);
-    assert.strictEqual(await gf.evaluate("TR.lastPass"), "Passed Jay!");
+    assert.strictEqual(await gf.evaluate("TR.lastPass"), "Passed " + name + "!");
   });
 
   await step("driver winces at a slip and grins on a streak", async function(){
@@ -402,6 +401,88 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     await gf.keyboard.type(text.slice(at));
     await gf.waitForSelector("#result.on", { timeout: 8000 });
     assert.ok(await gf.evaluate("document.getElementById('resPlace').classList.contains('slam')"));
+  });
+
+  /* ---------- rivals and bosses ---------- */
+  var bz = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  bz.on("pageerror", function(e){ errs.push(String(e)); });
+  await bz.goto(URL);
+  await bz.waitForSelector("#home.on");
+
+  await step("rivals are their own drivers, not dinos, paced off his average", async function(){
+    await bz.evaluate("(function(){ var S = TR.save(); S.recent.medium = [40, 40, 40]; TR.saveNow(); })()");
+    await bz.click("[data-lv=medium]");
+    await bz.click("#startBtn");
+    await bz.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    var ops = await bz.evaluate("TR.getRace().ops.map(function(o){ return { kind: o.kind, cps: o.cps }; })");
+    assert.strictEqual(ops.length, 4, "four rivals");
+    ops.forEach(function(o){
+      assert.ok(["bambi", "pidge", "gob", "clank"].indexOf(o.kind) >= 0, "kind " + o.kind);
+      var wpm = o.cps * 60 / 5; assert.ok(wpm >= 40 && wpm <= 40 * 1.12, o.kind + " at " + wpm);
+    });
+    var text = await bz.evaluate("TR.run().text");
+    await bz.keyboard.type(text);
+    await bz.waitForSelector("#result.on", { timeout: 8000 });
+  });
+
+  await step("every third race is a boss race with an intro", async function(){
+    await bz.click("#nextBtn");
+    await race(bz, -1);
+    await bz.click("#nextBtn");
+    await bz.waitForSelector("#bossIntro.on", { timeout: 4000 });
+    var who = await bz.evaluate("TR.getRace().boss");
+    assert.ok(who === "jay" || who === "bonnie", "boss " + who);
+    assert.ok(new RegExp(who, "i").test(await bz.textContent("#bossIntro")), "intro names the boss");
+    await bz.screenshot({ path: path.join(__dirname, "shot-boss.png") });
+    await bz.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    var kinds = await bz.evaluate("TR.getRace().ops.map(function(o){ return o.kind; })");
+    assert.ok(kinds.indexOf(who) >= 0, "boss on the grid " + kinds);
+  });
+
+  await step("beating the boss unlocks a prize and makes them tougher", async function(){
+    var who = await bz.evaluate("TR.getRace().boss");
+    var before = await bz.evaluate("(function(){ var R = TR.getRace(); var b = R.ops.filter(function(o){ return o.boss; })[0]; b.hold = true; return b.cps; })()");
+    var text = await bz.evaluate("TR.run().text"), at = await bz.evaluate("TR.run().pos");
+    await bz.keyboard.type(text.slice(at));
+    await bz.waitForSelector("#pit.on, #result.on", { timeout: 8000 });
+    var S = await saved(bz);
+    assert.strictEqual(S.boss[who], 1, "boss beaten once");
+    assert.ok(S.loot.owned[who === "jay" ? "bigbrows" : "zoomies"], "prize unlocked");
+    assert.ok(/beat/i.test(await bz.textContent(await bz.isVisible("#pit.on") ? "#pit" : "#result")), "says he beat them");
+    var next = await bz.evaluate("TR.bossCps('" + who + "', 'medium')");
+    assert.ok(next > before, "tougher next time: " + before + " -> " + next);
+  });
+
+  /* ---------- his rawr plays only when he wins a race ---------- */
+  var rw = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  rw.on("pageerror", function(e){ errs.push(String(e)); });
+  await rw.goto(URL);
+  await rw.waitForSelector("#home.on");
+
+  await step("no rawr at the start, one rawr for a win", async function(){
+    await rw.click("[data-lv=mild]");
+    await rw.click("#startBtn");
+    await rw.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    assert.strictEqual(await rw.evaluate("TR.rawrCount || 0"), 0, "rawr at GO");
+    var text = await rw.evaluate("TR.run().text");
+    await rw.keyboard.type(text);
+    await rw.waitForSelector("#result.on", { timeout: 8000 });
+    assert.strictEqual(await rw.textContent("#resPlace"), "1st");
+    await rw.waitForTimeout(400);
+    assert.strictEqual(await rw.evaluate("TR.rawrCount"), 1, "one rawr for the win");
+  });
+
+  await step("no rawr when he does not win", async function(){
+    await rw.click("#nextBtn");
+    await rw.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await rw.evaluate("TR.getRace().ops.forEach(function(o){ o.prog = 0.999; })");
+    await rw.waitForTimeout(300);
+    var text = await rw.evaluate("TR.run().text");
+    await rw.keyboard.type(text);
+    await rw.waitForSelector("#result.on", { timeout: 8000 });
+    assert.notStrictEqual(await rw.textContent("#resPlace"), "1st");
+    await rw.waitForTimeout(400);
+    assert.strictEqual(await rw.evaluate("TR.rawrCount"), 1, "still only the one rawr");
   });
 
   await b.close(); s.close();
