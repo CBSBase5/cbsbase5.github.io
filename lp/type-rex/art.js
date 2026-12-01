@@ -317,15 +317,14 @@ A.jay = function(c, x, y, s, mood){
     [[-10, -2], [10, -2]].forEach(function(e){ ell(c, e[0], e[1], 4.8, 4.6, "#fff", BLACK, 1.4); ell(c, e[0] + 1, e[1], 2.6, 2.8, "#6b4226"); ell(c, e[0] + 1, e[1], 1.3, 1.4, INK); ell(c, e[0] + 2, e[1] - 1.2, 0.8, 0.8, "#fff"); });
   }
   c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(3, 6, -1, 8); c.strokeStyle = SKD; c.lineWidth = 2.2; c.stroke();
-  /* ginger beard (Dec 2026): along the jaw from ear to ear, full at the chin, with a moustache; the mouth sits on top */
-  var GB = "#c8612a", GBD = "#94431a", GBL = "#ec8e4e";
-  var beard = function(k){ k.moveTo(-25, -6); k.quadraticCurveTo(-27, 20, -12, 31); k.quadraticCurveTo(0, 39, 12, 31); k.quadraticCurveTo(27, 20, 25, -6);
-    k.lineTo(20, -5); k.quadraticCurveTo(19, 7, 10, 8); k.quadraticCurveTo(0, 5, -10, 8); k.quadraticCurveTo(-19, 7, -20, -5); k.closePath(); };
-  c.beginPath(); beard(c); c.strokeStyle = BLACK; c.lineWidth = 3; c.lineJoin = "round"; c.stroke();
-  var bg2 = c.createLinearGradient(0, -6, 0, 36); bg2.addColorStop(0, GB); bg2.addColorStop(1, GBD); c.fillStyle = bg2; c.fill();
+  /* ginger beard (Dec 2026): short and close along the jaw, with a light moustache; the mouth sits on top */
+  var GB = "#c8612a", GBD = "#a24c1f";
+  var beard = function(k){ k.moveTo(-24, -4); k.quadraticCurveTo(-24, 18, -10, 25); k.quadraticCurveTo(0, 29, 10, 25); k.quadraticCurveTo(24, 18, 24, -4);
+    k.lineTo(21.5, -4); k.quadraticCurveTo(21, 12, 11, 11); k.quadraticCurveTo(0, 7, -11, 11); k.quadraticCurveTo(-21, 12, -21.5, -4); k.closePath(); };
+  c.beginPath(); beard(c); c.strokeStyle = BLACK; c.lineWidth = 2.2; c.lineJoin = "round"; c.stroke();
+  c.fillStyle = GB; c.fill();
   c.save(); c.beginPath(); beard(c); c.clip();
-  [[-19, 6, -21, 14], [-14, 18, -15, 26], [-6, 24, -6, 32], [6, 24, 6, 32], [14, 18, 15, 26], [19, 6, 21, 14], [-2, 29, 0, 35]].forEach(function(h){ line(c, h, GBD, 1.6); });
-  [[-17, 2, -18, 9], [-9, 22, -10, 28], [8, 22, 9, 28], [17, 2, 18, 9]].forEach(function(h){ line(c, h, GBL, 1.6); });
+  for(var bd = 0; bd < 26; bd++){ c.fillStyle = bd % 2 ? GBD : "#e07a3c"; c.fillRect(-20 + (bd * 13) % 40, 4 + (bd * 7) % 22, 1.3, 1.3); }
   c.restore();
   if(mood === "rawr"){ ell(c, 0, 15, 7, 6, BLACK); ell(c, 0, 18, 4, 2, "#ff8fa3"); }
   else if(mood === "wince"){ line(c, [-7, 15, -3, 13, 1, 15, 5, 13, 8, 15], INK, 2.4); }
