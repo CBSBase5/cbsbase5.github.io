@@ -353,6 +353,57 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.ok(/Solid Gold/.test(await L2.textContent("#result")), "feat revealed");
   });
 
+  /* ---------- game feel ---------- */
+  var gf = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  gf.on("pageerror", function(e){ errs.push(String(e)); });
+  await gf.goto(URL);
+  await gf.waitForSelector("#home.on");
+
+  await step("countdown shows 3, 2, 1, GO!", async function(){
+    await gf.evaluate("window.SEEN = []; new MutationObserver(function(){ var t = document.getElementById('count').textContent; if(t && window.SEEN[window.SEEN.length - 1] !== t) window.SEEN.push(t); }).observe(document.getElementById('count'), { childList: true, characterData: true, subtree: true })");
+    await gf.click("[data-lv=medium]");
+    await gf.click("#startBtn");
+    await gf.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    assert.deepStrictEqual(await gf.evaluate("window.SEEN"), ["3", "2", "1", "GO!"]);
+  });
+
+  await step("live place and overtaking Jay", async function(){
+    var text = await gf.evaluate("TR.run().text");
+    await gf.keyboard.type(text.slice(0, 2));
+    await gf.evaluate("TR.getRace().ops[3].wpm = 3000");
+    await gf.waitForTimeout(400);
+    var p1 = await gf.evaluate("TR.livePlace()");
+    assert.ok(p1 >= 2, "Jay should be ahead, place " + p1);
+    await gf.evaluate("TR.getRace().ops[3].wpm = 1");
+    await gf.keyboard.type(text.slice(2, 14));
+    await gf.waitForTimeout(300);
+    assert.strictEqual(await gf.evaluate("TR.lastPass"), "Passed Jay!");
+  });
+
+  await step("driver winces at a slip and grins on a streak", async function(){
+    await gf.keyboard.type("#");
+    assert.strictEqual(await gf.evaluate("TR.driverMood()"), "wince");
+    await gf.waitForTimeout(700);
+    assert.strictEqual(await gf.evaluate("TR.driverMood()"), "focus");
+    var text = await gf.evaluate("TR.run().text"), at = await gf.evaluate("TR.run().pos");
+    await gf.keyboard.type(text.slice(at, at + 30));
+    assert.strictEqual(await gf.evaluate("TR.driverMood()"), "happy");
+  });
+
+  await step("nitro pulls a wheelie with a shake", async function(){
+    await gf.keyboard.press("Enter");
+    var r = await gf.evaluate("[document.querySelector('#race .racebox').classList.contains('shake'), TR.getRace().wheelieUntil > performance.now()]");
+    assert.deepStrictEqual(r, [true, true]);
+    await gf.screenshot({ path: path.join(__dirname, "shot-feel.png") });
+  });
+
+  await step("the result banner slams in", async function(){
+    var text = await gf.evaluate("TR.run().text"), at = await gf.evaluate("TR.run().pos");
+    await gf.keyboard.type(text.slice(at));
+    await gf.waitForSelector("#result.on", { timeout: 8000 });
+    assert.ok(await gf.evaluate("document.getElementById('resPlace').classList.contains('slam')"));
+  });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;
