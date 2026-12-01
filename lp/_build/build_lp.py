@@ -31,6 +31,9 @@ SHARED = r"(engine\.js|skin\.js|progress\.js|egw\.css|daily-bank-|swipe-bank-)"
 LP_CSS = "/lp/lp.css?v=1"
 CONF = "/lp/conf.js?v=1"
 CAT_V = "2"
+TYPE_REX_FOLD = ('  <a class="fold" href="/lp/type-rex.html" style="--accent:#ef7724">\n'
+                 '    <span><b>Type Rex</b><small>Race, sprint or ride the train. Your typing, your bests.</small></span><span class="chev">&rsaquo;</span>\n'
+                 '  </a>\n\n')
 
 
 def must(s, a, b, count=None, where=""):
@@ -75,6 +78,8 @@ def hub_patches(name, s):
         s = must(s, "<small>Only if you want to: how things are going, with a progress code for Jay's view.</small>",
                  "<small>Only if you want to: a quick note to Jay on how things are going.</small>", 1, name)
         s = must(s, '  lines.push("");\n  lines.push("== For Jay\'s view ==");\n  lines.push("Paste this whole email at cbsbase5.github.io/lp/teacher.html");\n  lines.push(jayCode || EGWPROG.encodeSync("JAY", EGWPROG.report()));\n', "", 1, name)
+        # Type Rex, LP's own typing game (a room from 2 Dec 2026), straight before Your sky
+        s = must(s, '  <a class="fold" href="/lp/sky.html"', TYPE_REX_FOLD + '  <a class="fold" href="/lp/sky.html"', 1, name)
         # Mark Jay's work is a mixed four subject extra, not in LP's HQ
         s = re.sub(r"\n\s*ideas\.push\('<a href=\"/lp/mark-jay\.html\">.*?\);", "", s, count=1)
         if "mark-jay" in s:

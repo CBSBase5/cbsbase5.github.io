@@ -38,6 +38,7 @@ var ROOMS = [
   { id: "swipe",  name: "Swipe deck",            from: "2026-11-05", sel: ['a.fold[href$="/swipe.html"]'] },
   { id: "flip",   name: "Flip a card",           from: "2026-11-06", sel: ["#secDice"] },
   { id: "sky",    name: "Your sky",              from: "2026-11-09", sel: ['a.fold[href$="/sky.html"]'] },
+  { id: "typerex", name: "Type Rex",             from: "2026-12-02", only: ["LP"], sel: ['a.fold[href$="/type-rex.html"]'] },
   { id: "catch",  name: "Catch Jay out",         from: "2026-11-10", sel: [".hqx-cj"] },
   { id: "look",   name: "Change the look",       from: "2026-11-12", sel: ['a.fold[href$="/looks.html"]'] },
   { id: "papers", name: "Skills map",            from: "2026-11-13", sel: ['a.fold[href$="/papers.html"]', '.hqnav a[href$="/papers.html"]', "#exams"],

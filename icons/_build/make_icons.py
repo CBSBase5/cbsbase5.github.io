@@ -233,6 +233,19 @@ ICONS = {
     # COLOURS of /style.css) under the orange bridge arch: see hq_icon.
 
     # ---------- games in the vault ----------
+    "icons/type-rex": (P,
+        # LP's dino: teal head, round glasses, orange and black stripy beanie with a bobble, dot eyes
+        '<ellipse cx="31" cy="40" rx="21" ry="16" fill="%s"/>' % T +
+        '<ellipse cx="47" cy="44" rx="12" ry="9" fill="%s"/>' % T +
+        '<path d="M44 49Q50 53 56 48" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round"/>' % K +
+        '<circle cx="34" cy="37" r="6" fill="%s" stroke="%s" stroke-width="2.2"/>' % (P, K) +
+        '<circle cx="47" cy="38" r="5.2" fill="%s" stroke="%s" stroke-width="2.2"/>' % (P, K) +
+        '<path d="M40 37h2" stroke="%s" stroke-width="2.2"/>' % K + eyes(34.5, 47.5, 37.5, 2.3) +
+        '<path d="M11 31Q12 12 31 12Q50 12 51 31Z" fill="%s"/>' % O +
+        '<path d="M13 22H49M11.5 27H50.5" stroke="#161616" stroke-width="3"/>' +
+        '<path d="M15.5 17H46.5" stroke="#161616" stroke-width="3"/>' +
+        '<rect x="9" y="28" width="44" height="7" rx="3.5" fill="%s" stroke="%s" stroke-width="1.6"/>' % (O, K) +
+        '<circle cx="31" cy="9" r="5" fill="%s" stroke="%s" stroke-width="1.6"/>' % (O, K)),
     "icons/its-time": (P,
         '<circle cx="34" cy="30" r="22" fill="%s"/>' % T +
         '<circle cx="35" cy="29" r="15.5" fill="%s"/>' % C +
