@@ -377,3 +377,64 @@ var EDGE = {
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Claim: the old man is lonely. Which quotation is the strongest evidence?",
+   "options": [
+    "\"He set two cups out every morning, out of habit, and put one back.\"",
+    "\"He was old, and walked slowly with a stick.\"",
+    "\"He lived alone in a small house at the end of the road.\"",
+    "\"He liked strong tea and the radio in the morning.\""
+   ],
+   "answer": 0,
+   "why": "The second cup suggests someone who used to be there, and putting it back shows they are gone."
+  },
+  {
+   "type": "mc",
+   "q": "In \"the shop was crammed with dusty, forgotten things\", which single word does most to suggest nobody has visited for a long time?",
+   "options": [
+    "forgotten",
+    "shop",
+    "crammed",
+    "things"
+   ],
+   "answer": 0,
+   "why": "Dusty helps, but forgotten suggests nobody has thought about them for ages."
+  },
+  {
+   "type": "text",
+   "q": "Zoom in on one word: what does \"crept\" suggest in \"The fog crept up the street\"?",
+   "need": [
+    [
+     "crept",
+     "creep"
+    ],
+    [
+     "slow",
+     "quiet",
+     "sneak",
+     "danger",
+     "alive",
+     "creepy",
+     "threat",
+     "secret",
+     "silent",
+     "eerie"
+    ]
+   ],
+   "model": "\"Crept\" makes the fog sound alive and sneaky, as if it is slowly hunting something.",
+   "why": "Crept gives the fog a will of its own: slow, quiet and a bit threatening."
+  }
+ ],
+ "challenge": {
+  "title": "Barrister's closing speech",
+  "html": "<p>Pick a character from any book, film or game. Make a claim about them, then give your two strongest pieces of evidence and zoom in on one word.</p>",
+  "ph": "I put it to you that..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["prove-it"]);

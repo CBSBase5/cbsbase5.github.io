@@ -519,3 +519,57 @@ var STORY_MIDAS_MILD = "<p class=\"a2task\"><b>The golden touch</b><br>" +
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Why might people long ago tell a story like Icarus instead of just giving a rule like \"listen to your parents\"?",
+   "options": [
+    "A story is easier to remember and makes you feel the danger",
+    "Rules had not been invented yet, so stories were all they had",
+    "Stories were only ever told to entertain people at night",
+    "Most people could not read, so rules were no use to them"
+   ],
+   "answer": 0,
+   "why": "Stories stick. You remember Icarus falling far longer than you would remember a rule."
+  },
+  {
+   "type": "mc",
+   "q": "Two cultures far apart both have a flood myth. Which is the most sensible explanation?",
+   "options": [
+    "Floods happened in many places, so many people told stories about them",
+    "They must have copied each other through traders and travellers",
+    "It proves that the same flood once covered the whole world",
+    "It is just a coincidence, with no reason behind it at all"
+   ],
+   "answer": 0,
+   "why": "Rivers flood all over the world. Shared experiences lead to similar stories."
+  },
+  {
+   "type": "text",
+   "q": "Name a modern film, game or story with a hidden message, and say what the message is.",
+   "need": [
+    [
+     "message",
+     "teach",
+     "shows",
+     "about",
+     "means",
+     "lesson",
+     "learn"
+    ]
+   ],
+   "model": "Toy Story teaches that friendship matters more than being the newest or best.",
+   "why": "Most stories still carry a lesson underneath. Myths were the films of their day."
+  }
+ ],
+ "challenge": {
+  "title": "Write a myth for now",
+  "html": "<p>Invent a short myth with a hidden message for people today: about phones, sharing, or anything that matters to you. Keep it under 100 words.</p>",
+  "ph": "Long ago, in a town where..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["hidden-messages"]);

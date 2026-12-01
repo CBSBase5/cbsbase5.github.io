@@ -656,3 +656,33 @@ var DEV = {
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for LP only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Mind reader", "Mind reader: a step past Spicy, GCSE pitch. Only if you fancy it: tone, showing not telling, and gist with a twist.", {
+11: { q: "Look back at the text about [[event]]. Why might the writer show us the laces, instead of just saying \"they were nervous\"?",
+  options: ["Showing, not telling: the reader works out the nerves from the action, which feels more real", "The writer wanted to show the laces were new and kept coming undone", "Laces matter a lot in sport, so the writer is showing they were well prepared", "To slow the story down so the reader has time to rest"], answer: 0,
+  slips: { "1": "Writers choose this on purpose.", "2": "The laces are a clue to a feeling, not a fact about sport.", "3": "Length is not the reason: think about what the reader does." },
+  hint: "What does the reader have to do when the writer does not say it?", why: "When a writer shows an action, the reader has to work out the feeling, and that makes it feel real." },
+13: { q: "Which word best describes the tone of the cafe review, and why?",
+  options: ["Sarcastic: \"which at least matched the welcome\" seems to praise but really means both were cold", "Neutral: it just reports the waiting times and the food", "Enthusiastic: it describes the food and the welcome in detail", "Angry: the writer is furious and wants the cafe closed"], answer: 0,
+  slips: { "1": "\"We timed it: fifty\" is not neutral. It is a dig.", "2": "Detail does not mean praise. Look at what the details say.", "3": "There is no shouting: the writer is cool and dry, which is sarcasm." },
+  hint: "Does \"at least matched the welcome\" really mean something good?", why: "Sarcasm says one thing and means another. The welcome was as cold as the chips." },
+17: { keepFig: true, q: "In one sentence, sum up Nan's postcard <b>and</b> what it shows about her.",
+  need: [["holiday", "seaside", "sea", "hotel", "away", "trip", "beach", "rain"], ["cheer", "positive", "humour", "funny", "joke", "optimis", "best of", "good sport", "laugh", "brave", "happy"]],
+  model: "Nan is on a rainy seaside holiday but still enjoying it, which shows she is cheerful and makes the best of things.",
+  slips: [[["rain"], "Good, that is the gist. Now add what it shows about Nan as a person."]],
+  hint: "Gist first, then: which shows she is...", why: "The gist is the rainy holiday she is still enjoying. The jokes show her good humour." }
+});
+})((window.A2PACKS || {})["core-get-the-gist"], ["LP"]);

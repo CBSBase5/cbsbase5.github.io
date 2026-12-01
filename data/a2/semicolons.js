@@ -387,3 +387,53 @@ var LISTS = '<svg viewBox="0 0 520 230" role="img" aria-label="Two versions of a
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Which sentence uses a semicolon correctly?",
+   "options": [
+    "Bonnie was tired; she had walked five miles.",
+    "Bonnie was tired; because she had walked five miles.",
+    "Bonnie; was tired after her walk.",
+    "Bonnie was tired; and hungry."
+   ],
+   "answer": 0,
+   "why": "A semicolon joins two full sentences that are closely linked. The others do not have a full sentence on each side."
+  },
+  {
+   "type": "mc",
+   "q": "Which list needs semicolons?",
+   "options": [
+    "We met Sam, from Leeds; Ali, from York; and Jo, from Hull.",
+    "We bought eggs, milk, bread and a big bag of flour.",
+    "Jay, Bonnie and Bambi went out for a long walk.",
+    "She was tall, kind, funny and very good at chess."
+   ],
+   "answer": 0,
+   "why": "When the items already contain commas, semicolons keep them apart."
+  },
+  {
+   "type": "mc",
+   "q": "\"It was late, we went home.\" This is a comma splice. Which fix is correct?",
+   "options": ["It was late; we went home.", "It was late; and we went home.", "It was; late we went home.", "It was late we went home."],
+   "answer": 0,
+   "why": "A comma cannot join two full sentences on its own. A semicolon can: It was late; we went home. (So could a full stop, or \"so\".)"
+  }
+ ],
+ "challenge": {
+  "title": "Colon or semicolon?",
+  "html": "<p>Write one sentence with a colon that introduces something, and one with a semicolon that joins two linked ideas. Then explain in your own words the difference.</p>",
+  "ph": "Colon: ... Semicolon: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["semicolons"]);
+
+/* 1 Dec 2026: slips (what probably went wrong) for the steps that had none. */
+(function(P){ if(!P) return; var S = P.steps;
+S[15].slips = {"2":"A colon needs a full sentence before it. \"The film was\" is not finished.","3":"A semicolon needs a full sentence on both sides. \"pizza and chips\" is not one.","miss":"Two are right: one colon before a list, one semicolon between two full sentences."};
+S[15].lv.spicy.slips = {"1":"That is a comma splice: two full sentences joined only by a comma.","4":"\"Because it rained\" is not a full sentence, so a semicolon cannot follow it. Use a comma.","miss":"Three are right. Check each semicolon has a full sentence on both sides."};
+})((window.A2PACKS || {})["semicolons"]);

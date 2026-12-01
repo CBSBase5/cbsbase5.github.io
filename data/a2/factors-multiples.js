@@ -431,3 +431,55 @@ function mountRects(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "Write 360 as a product of primes. What is the biggest prime factor?",
+   "a": 5,
+   "why": "360 = 2 &times; 2 &times; 2 &times; 3 &times; 3 &times; 5, so the biggest prime factor is <b>5</b>."
+  },
+  {
+   "type": "num",
+   "q": "Two buses leave together. One comes every 12 minutes, the other every 18. How many minutes until they next leave together?",
+   "a": 36,
+   "why": "The lowest common multiple of 12 and 18 is <b>36</b>."
+  },
+  {
+   "type": "num",
+   "q": "Jay has 48 bird seed balls and 60 fat balls. He wants identical bags with no leftovers. What is the most bags he can make?",
+   "a": 12,
+   "why": "The highest common factor of 48 and 60 is <b>12</b>: 12 bags of 4 seed balls and 5 fat balls."
+  }
+ ],
+ "challenge": {
+  "title": "Find the pattern",
+  "html": "<p>Which numbers under 50 have exactly three factors? Find them all, then explain what they have in common.</p>",
+  "ph": "4 has 1, 2, 4..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["factors-multiples"]);
+
+/* 1 Dec 2026: a second way in (a picture first) beside a learn card, read by /egw/engine.js. */
+(function(P){ if(!P) return;
+P.steps[0].see = {"name":"See it","fig":"<svg viewBox=\"0 0 560 170\" role=\"img\" aria-label=\"A number line from 0 to 21 with a frog hopping in jumps of 3, landing on 3, 6, 9, 12, 15, 18 and 21\"><rect width=\"560\" height=\"170\" rx=\"16\" fill=\"#eefaf3\"/><path d=\"M30 120h500\" stroke=\"#141a33\" stroke-width=\"3\"/><path d=\"M30 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"30\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">0</text><path d=\"M53.80952380952381 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M77.61904761904762 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M101.42857142857143 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"101.42857142857143\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">3</text><path d=\"M125.23809523809524 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M149.04761904761904 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M172.85714285714286 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"172.85714285714286\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">6</text><path d=\"M196.66666666666666 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M220.47619047619048 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M244.28571428571428 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"244.28571428571428\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">9</text><path d=\"M268.0952380952381 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M291.9047619047619 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M315.7142857142857 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"315.7142857142857\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">12</text><path d=\"M339.5238095238095 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M363.3333333333333 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M387.14285714285717 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"387.14285714285717\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">15</text><path d=\"M410.95238095238096 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M434.76190476190476 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M458.57142857142856 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"458.57142857142856\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">18</text><path d=\"M482.3809523809524 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M506.1904761904762 114v12\" stroke=\"#141a33\" stroke-width=\"1.5\"/><path d=\"M530 110v20\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"530\" y=\"152\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">21</text><path d=\"M30 108Q65.71428571428572 50 101.42857142857143 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><path d=\"M101.42857142857143 108Q137.14285714285714 50 172.85714285714286 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><path d=\"M172.85714285714286 108Q208.57142857142856 50 244.28571428571428 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><path d=\"M244.28571428571428 108Q280 50 315.7142857142857 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><path d=\"M315.7142857142857 108Q351.42857142857144 50 387.14285714285717 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><path d=\"M387.14285714285717 108Q422.8571428571429 50 458.57142857142856 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><path d=\"M458.57142857142856 108Q494.2857142857143 50 530 108\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><ellipse cx=\"530\" cy=\"98\" rx=\"16\" ry=\"11\" fill=\"#6bbf59\"/><circle cx=\"524\" cy=\"90\" r=\"4\" fill=\"#fff\"/><circle cx=\"536\" cy=\"90\" r=\"4\" fill=\"#fff\"/><circle cx=\"524\" cy=\"90\" r=\"2\" fill=\"#141a33\"/><circle cx=\"536\" cy=\"90\" r=\"2\" fill=\"#141a33\"/><text x=\"40\" y=\"34\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"16\" fill=\"#141a33\" font-weight=\"700\">Every landing spot is a multiple of 3</text></svg>","html":"<p>A frog hops 3 at a time from 0. Everywhere it lands is a <b>multiple of 3</b>: 3, 6, 9, 12, 15, 18, 21... and it can keep going forever.</p>"};
+})((window.A2PACKS || {})["factors-multiples"]);
+
+/* 1 Dec 2026: a hands-on swap. This was a pick one question; now the cards get dragged. */
+(function(P){ if(!P) return; var S = P.steps, t = S[3].topic;
+S[3] = { type: "sort", topic: t,
+  q: "Sort the years. Is each one a multiple of 4 (a leap year), or not?",
+  buckets: ["Multiple of 4", "Not a multiple of 4"],
+  cards: [["2028", 0], ["2032", 0], ["2024", 0], ["2026", 1], ["2030", 1], ["2031", 1]],
+  hint: "Halve it, then halve it again. If you get a whole number both times, it is in the 4 times table.",
+  why: "2024, 2028 and 2032 are in the 4 times table. The others leave something over.",
+  lv: {
+    mild: { q: "Sort the numbers. Are they in the 5 times table?", buckets: ["In the 5 times table", "Not in it"], cards: [["15", 0], ["30", 0], ["45", 0], ["12", 1], ["23", 1], ["38", 1]],
+      hint: "The 5 times table always ends in 5 or 0.", why: "15, 30 and 45 end in 5 or 0, so they are multiples of 5." },
+    spicy: { q: "Sort the numbers. Is each a multiple of 6?", buckets: ["Multiple of 6", "Not a multiple of 6"], cards: [["42", 0], ["78", 0], ["96", 0], ["44", 1], ["63", 1], ["100", 1]],
+      hint: "A multiple of 6 is even and its digits add up to a multiple of 3.", why: "42, 78 and 96 are even and their digits add to a multiple of 3. 44 and 100 fail the 3 test; 63 is odd." }
+  } };
+})((window.A2PACKS || {})["factors-multiples"]);

@@ -558,3 +558,45 @@ function mountRoute(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "On a 1 : 25 000 map, a lake covers 4 cm&sup2;. What is its real area in km&sup2;?",
+   "a": 0.25,
+   "why": "1 cm is 250 m, so 1 cm&sup2; is 250 &times; 250 = 62,500 m&sup2;. 4 cm&sup2; is 250,000 m&sup2; = <b>0.25 km&sup2;</b>."
+  },
+  {
+   "type": "num",
+   "q": "Two towns are 18 km apart. On a map they are 7.2 cm apart. The scale is 1 : n. What is n?",
+   "a": 250000,
+   "why": "18 km = 1,800,000 cm. 1,800,000 &divide; 7.2 = <b>250,000</b>, so 1 : 250 000."
+  },
+  {
+   "type": "mc",
+   "q": "A map is enlarged so it is twice as long and twice as wide. What happens to the scale?",
+   "options": [
+    "1 : 50 000 becomes 1 : 25 000",
+    "1 : 50 000 becomes 1 : 100 000",
+    "It stays the same",
+    "1 : 50 000 becomes 1 : 12 500"
+   ],
+   "answer": 0,
+   "why": "Each real distance now takes twice as much paper, so 1 cm stands for half as far: 1 : 25 000."
+  }
+ ],
+ "challenge": {
+  "title": "Map your route",
+  "html": "<p>Pick a walk you know: home to school, or round a park. Estimate how long it is in metres. What scale would fit it on a page of this size, and how long would the route be on the map?</p>",
+  "ph": "My route is about... so a scale of 1 : ... would make it ... cm"
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["map-scales"]);
+
+/* 1 Dec 2026: a second way in (a picture first) beside a learn card, read by /egw/engine.js. */
+(function(P){ if(!P) return;
+P.steps[4].see = {"name":"See it","fig":"<svg viewBox=\"0 0 560 180\" role=\"img\" aria-label=\"A ruler under a map path 3.5 cm long. Each centimetre is 2 km, so the path is 7 km\"><rect width=\"560\" height=\"180\" rx=\"16\" fill=\"#eefaf3\"/><circle cx=\"80\" cy=\"60\" r=\"10\" fill=\"#ff5d8f\"/><circle cx=\"430\" cy=\"60\" r=\"10\" fill=\"#3a8fd6\"/><path d=\"M80 60H430\" stroke=\"#141a33\" stroke-width=\"3\" stroke-dasharray=\"8 6\"/><rect x=\"70\" y=\"90\" width=\"400\" height=\"44\" rx=\"4\" fill=\"#ffd23f\" stroke=\"#141a33\" stroke-width=\"2\"/><path d=\"M80 90v18\" stroke=\"#141a33\" stroke-width=\"2\"/><text x=\"80\" y=\"126\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"12\" fill=\"#141a33\" text-anchor=\"middle\">0 cm</text><text x=\"130\" y=\"160\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"13\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0f7d5e\">2 km</text><path d=\"M180 90v18\" stroke=\"#141a33\" stroke-width=\"2\"/><text x=\"180\" y=\"126\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"12\" fill=\"#141a33\" text-anchor=\"middle\">1 cm</text><text x=\"230\" y=\"160\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"13\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0f7d5e\">2 km</text><path d=\"M280 90v18\" stroke=\"#141a33\" stroke-width=\"2\"/><text x=\"280\" y=\"126\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"12\" fill=\"#141a33\" text-anchor=\"middle\">2 cm</text><text x=\"330\" y=\"160\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"13\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0f7d5e\">2 km</text><path d=\"M380 90v18\" stroke=\"#141a33\" stroke-width=\"2\"/><text x=\"380\" y=\"126\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"12\" fill=\"#141a33\" text-anchor=\"middle\">3 cm</text><text x=\"430\" y=\"160\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"13\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0f7d5e\">2 km</text><path d=\"M480 90v18\" stroke=\"#141a33\" stroke-width=\"2\"/><text x=\"480\" y=\"126\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"12\" fill=\"#141a33\" text-anchor=\"middle\">4 cm</text><text x=\"255\" y=\"34\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">3.5 cm on the map: 3.5 lots of 2 km = 7 km</text></svg>","html":"<p>Every centimetre on the ruler stands for <b>2 km</b>. The path is 3.5 cm, so it is 3.5 lots of 2 km: <b>7 km</b>.</p>"};
+})((window.A2PACKS || {})["map-scales"]);

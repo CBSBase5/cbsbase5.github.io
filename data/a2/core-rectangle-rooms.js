@@ -498,3 +498,32 @@ var LEARN2 = fig(Ush(10, 6, 3, 4, 2), { hide: { 4: "a", 7: "b" }, note: "Across:
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for LP only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Head architect", "Head architect: a step past Spicy, GCSE Higher pitch. Only if you fancy it: square roots, algebra with sides, and scale.", {
+2: { q: "A rectangle's length is 3 m more than its width. Its perimeter is 26 m. Find the width, then the area.", boxes: [{ label: "Width", a: 5, post: "m" }, { label: "Area", a: 40, post: "m&sup2;" }],
+  slips: [[0, 6.5, "Half the perimeter is 13, but that is width and length together: w + (w + 3) = 13."], [0, 8, "That is the length. The width is 3 m less."], [1, 26, "That is the perimeter. Area is width times length: 5 &times; 8."]],
+  hint: "w + w + 3 = 13, so 2w = 10.", why: "Half the perimeter is 13. w + (w + 3) = 13, so w = <b>5 m</b> and the length is 8 m. Area = 5 &times; 8 = <b>40 m&sup2;</b>." },
+4: { q: "A square has an area of <b>50 m&sup2;</b>. How long is each side, and what is the perimeter? Give both to 2 decimal places.", boxes: [{ label: "Side", a: 7.07, tol: 0.01, post: "m" }, { label: "Perimeter", a: 28.28, tol: 0.04, post: "m" }],
+  slips: [[0, 25, "Halving is not the opposite of squaring. Use the square root."], [0, 12.5, "That divides by 4. The side is the square root of the area."], [1, 200, "That is 4 &times; 50. Find the side first."]],
+  hint: "Side = &radic;50. Perimeter = 4 &times; side.", why: "&radic;50 = 7.071..., so the side is <b>7.07 m</b> and the perimeter is 4 &times; 7.071 = <b>28.28 m</b>." },
+14: { q: "A room is 5.2 m by 3.6 m. Carpet is sold in whole m&sup2; at &pound;18.50, and you add 10% extra for cutting. How many m&sup2; do you buy, and what does it cost?", boxes: [{ label: "Carpet", a: 21, post: "m&sup2;" }, { label: "Cost", a: 388.5, pre: "&pound;" }],
+  slips: [[0, 19, "That is the floor area rounded. Add the 10% extra first."], [0, 20, "Round up, not to the nearest: 20.59 m&sup2; needs 21 whole m&sup2;."], [1, 380.95, "That prices 20.592 m&sup2;. You buy whole m&sup2;: 21."]],
+  hint: "5.2 &times; 3.6, then &times; 1.1, then round up.", why: "18.72 m&sup2; &times; 1.1 = 20.592, so buy <b>21 m&sup2;</b>. 21 &times; &pound;18.50 = <b>&pound;388.50</b>." },
+19: { q: "A rectangle is enlarged so that every length is <b>3 times</b> as long. What happens to its area?", options: ["It is 9 times as big", "It is 3 times as big", "It is 6 times as big", "It stays the same"], answer: 0,
+  slips: { "1": "That is what happens to the perimeter. Area uses two lengths, both tripled.", "2": "Area multiplies, not adds: 3 &times; 3.", "3": "The shape is the same, but bigger, so it covers more." },
+  hint: "Try it: a 1 by 2 rectangle becomes 3 by 6.", why: "Length and width both triple, so the area is 3 &times; 3 = <b>9 times</b> as big. 1 &times; 2 = 2, and 3 &times; 6 = 18." }
+});
+})((window.A2PACKS || {})["core-rectangle-rooms"], ["LP"]);

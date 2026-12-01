@@ -44,10 +44,12 @@ function resolver(p, lv, th){
   return function(s, vi){
     const o = {};
     Object.keys(s).forEach(k => { if(k !== "lv" && k !== "vary") o[k] = s[k]; });
-    if(s.lv && s.lv[lv]) Object.keys(s.lv[lv]).forEach(k => { if(k !== "topic") o[k] = s.lv[lv][k]; });
-    const vv = vi && Array.isArray(s.vary) ? s.vary[vi - 1] : null;
+    const pick = x => x ? (x[lv] || (lv === "extra" ? x.spicy : null)) : null;
+    if(pick(s.lv)) Object.keys(pick(s.lv)).forEach(k => { if(k !== "topic") o[k] = pick(s.lv)[k]; });
+    let vv = vi && Array.isArray(s.vary) ? s.vary[vi - 1] : null;
+    if(vv && pick(s.lv) && !pick(vv.lv)) vv = null;
     if(vv){ Object.keys(vv).forEach(k => { if(k !== "topic" && k !== "type" && k !== "lv") o[k] = vv[k]; });
-      if(vv.lv && vv.lv[lv]) Object.keys(vv.lv[lv]).forEach(k => { if(k !== "topic" && k !== "type") o[k] = vv.lv[lv][k]; }); }
+      if(pick(vv.lv)) Object.keys(pick(vv.lv)).forEach(k => { if(k !== "topic" && k !== "type") o[k] = pick(vv.lv)[k]; }); }
     const out = {};
     Object.keys(o).forEach(k => out[k] = typeof o[k] === "function" ? o[k] : tok(o[k]));
     return out;
@@ -70,9 +72,11 @@ function check(slug){
   if(p.id !== "a2-" + slug) errs.push("id should be a2-" + slug);
   ["title", "subject", "blurb", "line", "note"].forEach(k => { if(!p[k] || typeof p[k] !== "string") errs.push("missing " + k); });
   if(!p.mins) errs.push("missing mins");
-  if(!Array.isArray(p.levels) || p.levels.length !== 3) errs.push("needs three levels");
+  const XTRA = Array.isArray(p.levels) && p.levels.length === 4 && p.levels[3].id === "extra";
+  if(!Array.isArray(p.levels) || (p.levels.length !== 3 && !XTRA)) errs.push("needs three levels (plus an optional fourth, id extra, with only:[HQ ids])");
   else{
-    const ids = p.levels.map(l => l.id).join(",");
+    if(XTRA && !(Array.isArray(p.levels[3].only) && p.levels[3].only.length)) errs.push("the extra level needs only:[HQ ids]");
+    const ids = p.levels.slice(0, 3).map(l => l.id).join(",");
     if(ids !== "mild,medium,spicy") errs.push("level ids must be mild,medium,spicy (names can be anything): " + ids);
     p.levels.forEach(l => { if(!l.name || !l.line) errs.push("level " + l.id + " needs name and line"); if(/easy|hard/i.test(l.name)) errs.push("level name says easy/hard: " + l.name); });
   }
@@ -95,7 +99,7 @@ function check(slug){
     if(!s.topic) errs.push("step " + i + ": no topic");
     if(s.lv){
       Object.keys(s.lv).forEach(k => {
-        if(["mild", "medium", "spicy"].indexOf(k) < 0) errs.push("step " + i + ": lv key " + k);
+        if(["mild", "medium", "spicy", "extra"].indexOf(k) < 0) errs.push("step " + i + ": lv key " + k);
         if(s.lv[k].type || s.lv[k].topic) errs.push("step " + i + ": lv cannot change type or topic");
       });
     }
@@ -115,7 +119,22 @@ function check(slug){
   if(chunks.length < 3 || chunks.length > 6) warns.push(chunks.length + " chunks (aim for 3 to 5)");
   chunks.forEach(c => { if(c.q < 2 || c.q > 6) warns.push("chunk \"" + c.t + "\" has " + c.q + " questions (aim 3 to 5)"); });
 
-  ["mild", "medium", "spicy"].forEach(lv => themes.forEach(th => {
+  /* Go further (1 Dec 2026): optional harder questions and an open challenge on the finish screen */
+  if(p.further){
+    const g = p.further;
+    if(!(g.qs && g.qs.length) && !g.challenge) errs.push("further needs qs or a challenge");
+    (g.qs || []).forEach((q, n) => {
+      const at = "further " + n + ": ";
+      if(!q.q) errs.push(at + "no q");
+      if(q.type === "mc"){ if(!(q.options && q.answer >= 0 && q.answer < q.options.length)) errs.push(at + "mc options/answer"); }
+      else if(q.type === "num"){ if(typeof q.a !== "number") errs.push(at + "num needs a:<number>"); }
+      else if(q.type === "text"){ if(!(q.need && q.need.length)) errs.push(at + "text needs need"); else if(q.model && !textHit(q, q.model)) errs.push(at + "model fails need"); }
+      else errs.push(at + "type must be mc, num or text");
+      if(!q.why && !q.model) warns.push(at + "no why");
+    });
+    if(g.challenge && !(g.challenge.title && g.challenge.html)) errs.push("further challenge needs title and html");
+  }
+  (XTRA ? ["mild", "medium", "spicy", "extra"] : ["mild", "medium", "spicy"]).forEach(lv => themes.forEach(th => {
     const R = resolver(p, lv, th), tag = "[" + lv + (th ? "/" + th : "") + "] ";
     p.steps.forEach((raw, i) => { [0].concat((raw.vary || []).map((x, n) => n + 1)).forEach(vi => {
       const s = R(raw, vi), at = tag + "step " + i + (vi ? " version " + (vi + 1) : "") + " (" + s.type + "): ";
@@ -141,6 +160,7 @@ function check(slug){
         case "multi":
           if(!Array.isArray(s.options) || !Array.isArray(s.answers) || !s.answers.length) errs.push(at + "options/answers");
           else if(s.answers.some(a => !(a >= 0 && a < s.options.length))) errs.push(at + "answers out of range");
+          else if(s.slips && !Array.isArray(s.slips)) Object.keys(s.slips).forEach(k => { if(k === "any" || k === "miss") return; if(!(+k >= 0 && +k < s.options.length)) errs.push(at + "slip for option " + k + " (no such option)"); else if(s.answers.indexOf(+k) >= 0) errs.push(at + "slip on a right answer " + k); });
           break;
         case "num":
           if(!Array.isArray(s.boxes) || !s.boxes.length) errs.push(at + "boxes");

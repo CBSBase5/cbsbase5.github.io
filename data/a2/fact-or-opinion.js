@@ -444,3 +444,73 @@ function reviewHtml(lv){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "\"The film, which lasts two hours, is a masterpiece.\" Which part is opinion?",
+   "options": [
+    "is a masterpiece",
+    "The film",
+    "which lasts two hours",
+    "Nothing: it is all fact"
+   ],
+   "answer": 0,
+   "why": "Two hours can be checked. Masterpiece is a judgement."
+  },
+  {
+   "type": "mc",
+   "q": "\"Experts agree this is the best phone ever made.\" Why is this sneaky?",
+   "options": [
+    "It makes an opinion sound like a fact, using experts nobody can check",
+    "It is a fact, because experts are the people who would know",
+    "It is fine, because the advert does not use the word I",
+    "It is fine: experts are always right about phones"
+   ],
+   "answer": 0,
+   "why": "Best is still an opinion, and unnamed experts cannot be checked."
+  },
+  {
+   "type": "text",
+   "q": "Turn this opinion into a fact someone could check: \"The park is too small.\"",
+   "need": [
+    [
+     "metre",
+     "acre",
+     "hectare",
+     "m&sup2;",
+     "square",
+     "size",
+     "covers",
+     "km",
+     "field",
+     "pitch",
+     "only",
+     "has"
+    ]
+   ],
+   "model": "The park covers about one hectare, the size of a football pitch.",
+   "why": "Facts use measurable things: sizes, numbers, dates."
+  }
+ ],
+ "challenge": {
+  "title": "Two reviews",
+  "html": "<p>Write two short reviews of the same place: one full of opinions, one only facts. Which would help a stranger more, and why?</p>",
+  "ph": "Opinion review: ... Fact review: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["fact-or-opinion"]);
+
+/* 1 Dec 2026: slips (what probably went wrong) for the steps that had none. */
+(function(P){ if(!P) return; var S = P.steps;
+S[11].slips = {"3":"Easily the best is a judgement. Someone else might prefer something else.","4":"Sadly and a disgrace are opinions. Nobody measured a disgrace.","miss":"There are three facts: things anyone could check, like times and prices."};
+S[11].lv.mild.slips = {"2":"Brilliant is an opinion. Not everyone would agree.","3":"Should is advice, not a fact.","miss":"There are two facts: a time and a price."};
+S[11].lv.spicy.slips = {"3":"The price is a fact, but shocking adds an opinion, so the sentence is not only fact.","4":"Frankly and rip off are opinions.","miss":"Three sentences are only fact. Check each one for a sneaky opinion word."};
+S[7].slips = [[["true","real","happen"],"Good start. Say what makes it an opinion: could everyone agree, or check it?"],[["fact"],"It sounds like a fact, but amazing is a feeling, and nobody can measure it."]];
+S[18].slips = [[["rain"],"Good, you used the fact. Now add how someone glad about it might feel: the garden, the crops, a cosy day in."]];
+S[7].lv.spicy.slips = [[["opinion"], "Look again: it sounds persuasive, but which part could someone actually check?"]];
+S[18].lv.spicy.slips = [[["amazing", "great", "best", "terrible"], "Good, a feeling word. Make sure both sentences use the same fact: 40 people came."]];
+})((window.A2PACKS || {})["fact-or-opinion"]);

@@ -657,3 +657,37 @@ var SSB = svg(520, 180, "A comment in three parts: I can see, this suggests, bec
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for EGW only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Mind reader", "Mind reader: GCSE Higher pitch. Only if you fancy it: weigh up readings, judge statements, and write with an alternative.", {
+9: { q: "\"[[Who]] checked their phone for the fourth time. Still nothing. 'I'm fine,' they said, a bit too quickly.\" Which reading is most perceptive?",
+  options: ["\"A bit too quickly\" undercuts their words, so the reader sees what they are hiding", "They are fine, because they say so, and the reader has no reason to doubt them", "They are being rude, because they do not explain anything to the person asking", "They are tired of being asked how they are, so they answer quickly to end it"], answer: 0,
+  slips: { "1": "Characters do not always tell the truth. What does \"too quickly\" tell you?", "2": "There is no sign of rudeness: the clues point to worry.", "3": "Possible, but it ignores the phone checks." },
+  hint: "Which answer uses all the clues, and says what the writer is doing?", why: "The gap between what is said and how it is said lets the reader know more than the other characters do." },
+11: { q: "A student writes: \"The writer makes us feel that [[who]] dreads going in.\" The text: \"stood outside [[place]] for a long time, hand on the door, before finally pushing it open.\" How far do you agree?",
+  options: ["Mostly: \"finally\" shows reluctance, but they still push it open, so dread and courage", "Not at all: they do push the door open in the end, so they cannot be worried", "Completely: standing outside for a long time can only mean dread, nothing else", "You cannot judge at all until you know what is waiting for them behind the door"], answer: 0,
+  slips: { "1": "Opening it does not cancel the long wait. Weigh both.", "2": "Strong answers notice what goes against a reading too.", "3": "You can judge from the evidence you have: that is the skill." },
+  hint: "Top answers agree, then add a twist the evidence supports.", why: "Evaluation means weighing: agree with what the evidence supports, and notice the detail that complicates it." },
+13: { q: "Now with an alternative. Finish the comment: I can see the message says Seen 3:02, and it is now 4:41. This suggests..., although it could also mean...",
+  need: [["ignor", "upset", "avoid", "angry", "annoy", "not want", "does not want", "doesnt want", "fall"], ["although", "however", "could also", "but", "alternatively", " or "], ["busy", "forgot", "asleep", "work", "died", "battery", "driving", "school", "lesson", "later", "think"]],
+  model: "This suggests the friend is ignoring them, because they read it nearly two hours ago, although it could also mean they were busy and forgot to reply.",
+  slips: [[["seen", "4:41"], "Good, you have the clue. Now say what it suggests, then give a second possible reading."]],
+  hint: "Main reading, because..., then although it could also mean...", why: "Offering an alternative reading shows you know the evidence is a clue, not proof." },
+15: { keepFig: true, q: "Which evaluation of the poster is strongest?",
+  options: ["Our bottle becomes the fish's world, implying we trap nature, but it relies on feeling, not proof", "The fish is in a bottle, which is sad, and it makes the reader feel sorry for it", "The poster works mainly because it has bright colours that catch the eye from far away", "The poster proves that plastic kills every fish in the sea, so we must stop using it"], answer: 0,
+  slips: { "1": "True, but what does the image suggest, and how well does it work?", "2": "Colour may help, but the meaning is in the image of the trapped fish.", "3": "A picture suggests; it cannot prove." },
+  hint: "Which comment says what it suggests, how, and how well?", why: "Strong evaluation names the idea, explains the method, and judges its strength and its limits." }
+});
+})((window.A2PACKS || {})["core-what-is-not-said"], ["EGW"]);

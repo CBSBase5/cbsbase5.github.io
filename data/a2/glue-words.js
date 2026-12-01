@@ -469,3 +469,60 @@ function mountGlue(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "\"The trip was cheap. ___, it was a lot of fun.\" Which word fits best?",
+   "options": [
+    "Moreover",
+    "However",
+    "Therefore",
+    "Instead"
+   ],
+   "answer": 0,
+   "why": "Both points are good things, so the join adds: moreover. However would suggest a contrast."
+  },
+  {
+   "type": "mc",
+   "q": "\"The bus broke down. ___, we were late.\" Which word shows the exact relationship?",
+   "options": [
+    "As a result",
+    "Similarly",
+    "In addition",
+    "Despite this"
+   ],
+   "answer": 0,
+   "why": "The second thing happened because of the first: cause and effect."
+  },
+  {
+   "type": "text",
+   "q": "Join these with a word that shows contrast: \"It was raining. We went to the beach.\"",
+   "need": [
+    [
+     "although",
+     "however",
+     "but",
+     "despite",
+     "even though",
+     "though",
+     "yet",
+     "nevertheless",
+     "still",
+     "whereas"
+    ]
+   ],
+   "model": "Although it was raining, we went to the beach.",
+   "why": "Contrast words: although, however, despite, nevertheless, yet."
+  }
+ ],
+ "challenge": {
+  "title": "Glue a paragraph",
+  "html": "<p>Write a short paragraph about a day out, using at least three different glue words: one that adds, one that contrasts, and one that shows a result.</p>",
+  "ph": "First... However... As a result..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["glue-words"]);

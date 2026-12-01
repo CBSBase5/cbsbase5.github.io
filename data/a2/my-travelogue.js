@@ -413,3 +413,67 @@ function planWidget(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Which opener makes a travelogue sentence most vivid?",
+   "options": [
+    "Shivering in the queue, I watched the snow fall on the castle walls.",
+    "I went to the castle with my family on Saturday.",
+    "The castle was there, and it was very old and big.",
+    "Then I went to the castle and it was good."
+   ],
+   "answer": 0,
+   "why": "A fronted ing clause puts the reader in the moment and adds a sense."
+  },
+  {
+   "type": "mc",
+   "q": "Which sentence stays in the first person and the past tense?",
+   "options": [
+    "I climbed to the top and looked out over the sea.",
+    "I climb to the top and look out over the sea.",
+    "You climb to the top and look out.",
+    "We will climb to the top tomorrow."
+   ],
+   "answer": 0,
+   "why": "Climbed and looked are past tense, and I keeps it first person."
+  },
+  {
+   "type": "text",
+   "q": "Write one sentence about a place you have been, using at least two senses.",
+   "need": [
+    [
+     "saw",
+     "see",
+     "smell",
+     "heard",
+     "hear",
+     "tast",
+     "felt",
+     "feel",
+     "touch",
+     "look",
+     "sound",
+     "bright",
+     "loud",
+     "cold",
+     "warm",
+     "salty",
+     "sweet"
+    ]
+   ],
+   "model": "I could smell salty chips and hear the gulls shrieking above the pier.",
+   "why": "Senses put the reader there: what you saw, heard, smelt, tasted and felt."
+  }
+ ],
+ "challenge": {
+  "title": "Postcard from anywhere",
+  "html": "<p>Write a postcard from a real or imaginary place. Use the first person, the past tense, a varied opener, and at least two senses. Under 80 words.</p>",
+  "ph": "Dear Jay, ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["my-travelogue"]);

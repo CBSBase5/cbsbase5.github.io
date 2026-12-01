@@ -456,3 +456,67 @@ function bit(p, lv){ return '<div class="a2task"><p>' + p[lv] + '</p></div>'; }
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "\"The house was quiet. Too quiet.\" What does \"Too quiet\" add?",
+   "options": [
+    "It suggests something is wrong, so the reader feels uneasy",
+    "It repeats the first sentence for no reason",
+    "It shows the house is empty and safe",
+    "It tells us the time of day"
+   ],
+   "answer": 0,
+   "why": "Quiet is normally good. \"Too\" turns it into a warning sign."
+  },
+  {
+   "type": "mc",
+   "q": "Which word choice hints that the narrator dislikes the visitor?",
+   "options": [
+    "He barged in, dripping on the carpet",
+    "He came in from the rain",
+    "He arrived at six, as planned",
+    "He stepped into the hall quietly"
+   ],
+   "answer": 0,
+   "why": "Barged and dripping on the carpet make him rude and messy. The others are neutral."
+  },
+  {
+   "type": "text",
+   "q": "Rewrite \"She walked to the door\" so it hints she is nervous, without using the word nervous.",
+   "need": [
+    [
+     "door"
+    ],
+    [
+     "slow",
+     "crept",
+     "hesit",
+     "paus",
+     "shak",
+     "trembl",
+     "edged",
+     "tiptoe",
+     "careful",
+     "breath",
+     "heart",
+     "froze",
+     "reluct",
+     "inch"
+    ]
+   ],
+   "model": "She edged slowly towards the door, holding her breath.",
+   "why": "Showing not telling: the way she moves lets the reader work out the feeling."
+  }
+ ],
+ "challenge": {
+  "title": "Hide a feeling",
+  "html": "<p>Write three sentences about someone waiting for news. Do not name the feeling. Let the actions and word choices do the work.</p>",
+  "ph": "They checked..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["between-lines"]);

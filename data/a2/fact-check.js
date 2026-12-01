@@ -258,3 +258,12 @@ function board(notes){
   }
 };
 })();
+
+/* 1 Dec 2026: slips (what probably went wrong) for the steps that had none. */
+(function(P){ if(!P) return; var S = P.steps;
+S[6].slips = {"1":"Ugly is an opinion. Someone else might think it looks great.","3":"Fun is an opinion. Not everyone would agree.","miss":"There are two facts: things you could check by looking or counting."};
+S[6].lv.spicy.slips = {"1":"Nobody will ever forget is a guess about the future. It cannot be checked.","3":"Greatest moment in history is a judgement.","miss":"Two can be checked: a score and a date."};
+S[14].slips = {"3":"Most exciting is a judgement. Others might disagree.","4":"Did everyone really go home happy? Nobody could check that.","miss":"There are three facts: a number, a time and a bus."};
+S[14].lv.mild.slips = {"1":"Great fun is an opinion."};
+S[7].slips = [[["nice","best","boring","cosy","good","lovely","ugly"],"That is an opinion. Try something anyone could check: a colour, a number, what is on the wall."]];
+})((window.A2PACKS || {})["fact-check"]);

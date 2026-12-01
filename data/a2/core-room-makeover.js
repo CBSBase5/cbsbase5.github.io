@@ -614,3 +614,32 @@ function Lroom(W, H, cw, ch, p, o){
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for EGW only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Site manager", "Site manager: GCSE Higher pitch. Only if you fancy it: compound shapes, circles, scale and percentage change.", {
+9: { q: "The end wall of an attic is a rectangle 4.5 m wide and 2.4 m high, with a triangle on top, 4.5 m wide and 1.6 m high. What is the area of the whole wall?", boxes: [{ label: "Area", a: 14.4, post: "m&sup2;" }],
+  slips: [[18, "The triangle is half of a rectangle: 4.5 &times; 1.6 &divide; 2."], [10.8, "That is just the rectangle. Add the triangle on top."], [3.6, "That is just the triangle. Add the rectangle underneath."]],
+  hint: "Rectangle 4.5 &times; 2.4, plus triangle 4.5 &times; 1.6 &divide; 2.", why: "Rectangle 10.8 m&sup2; + triangle 3.6 m&sup2; = <b>14.4 m&sup2;</b>." },
+12: { q: "A floor is 12 m&sup2;. A plan is drawn to a scale of <b>1 : 50</b>. What is the area of the floor on the plan?", options: ["48 cm&sup2;", "2400 cm&sup2;", "240 cm&sup2;", "0.24 cm&sup2;"], answer: 0,
+  slips: { "1": "That divides by 50 once. Area scales by 50 &times; 50 = 2500.", "2": "Check the units: 12 m&sup2; is 120,000 cm&sup2;, then divide by 2500.", "3": "That divided the m&sup2; straight by 50. Change to cm&sup2; first: 120,000 cm&sup2;." },
+  hint: "Lengths shrink by 50, so areas shrink by 50 &times; 50.", why: "12 m&sup2; = 120,000 cm&sup2;. 120,000 &divide; 2500 = <b>48 cm&sup2;</b>." },
+16: { q: "Jay builds Bonnie a round paddling pond, <b>1.8 m across</b>. A rubber strip goes all the way round the edge. How long is the strip? Give it to 2 decimal places.", boxes: [{ label: "Length", a: 5.65, tol: 0.01, post: "m" }],
+  slips: [[2.83, "That is the radius times pi: half way round. Use the diameter: &pi; &times; 1.8."], [2.54, "That is the area, &pi;r&sup2;. The edge needs the circumference."], [10.18, "That is 2 &times; &pi; &times; 1.8. The 1.8 is already the diameter."]],
+  hint: "Circumference = &pi; &times; diameter.", why: "&pi; &times; 1.8 = 5.654..., so <b>5.65 m</b>." },
+19: { q: "Flooring cost &pound;266.40. The price goes <b>up 5%</b>, then a year later <b>down 5%</b>. What does it cost now, to the nearest penny?", boxes: [{ label: "Price now", a: 265.73, tol: 0.01, pre: "&pound;" }],
+  slips: [[266.4, "Up 5% then down 5% does not cancel out: the 5% off is taken from a bigger number."], [279.72, "That is only the rise. Now take 5% off the new price."], [253.08, "That is only the fall. Do the 5% rise first."]],
+  hint: "&times; 1.05, then &times; 0.95.", why: "266.40 &times; 1.05 &times; 0.95 = 265.734, so <b>&pound;265.73</b>. A little less than it started." }
+});
+})((window.A2PACKS || {})["core-room-makeover"], ["EGW"]);

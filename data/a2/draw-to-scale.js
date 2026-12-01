@@ -530,3 +530,40 @@ function drawWidget(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "A room is 7.5 m long. On a plan it is 15 cm. The scale is 1 : n. What is n?",
+   "a": 50,
+   "why": "7.5 m = 750 cm. 750 &divide; 15 = <b>50</b>, so the scale is 1 : 50."
+  },
+  {
+   "type": "num",
+   "q": "On a 1 : 100 plan, a room is 4.2 cm by 3 cm. What is the real floor area, in m&sup2;?",
+   "a": 12.6,
+   "why": "Real sizes: 4.2 m by 3 m. Area 4.2 &times; 3 = <b>12.6 m&sup2;</b>."
+  },
+  {
+   "type": "mc",
+   "q": "A house is 12 m wide. Your paper is 20 cm wide. Which scale fits it best, leaving a margin?",
+   "options": [
+    "1 : 100 (12 cm)",
+    "1 : 50 (24 cm)",
+    "1 : 20 (60 cm)",
+    "1 : 1000 (1.2 cm)"
+   ],
+   "answer": 0,
+   "why": "1 : 50 is too big for the paper and 1 : 1000 is tiny. 1 : 100 gives 12 cm, with room to spare."
+  }
+ ],
+ "challenge": {
+  "title": "Plan your dream room",
+  "html": "<p>Sketch your dream room. Give its real length and width, choose a scale that would fit on A4, and work out the size on paper.</p>",
+  "ph": "Real size: ... Scale: ... On paper: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["draw-to-scale"]);

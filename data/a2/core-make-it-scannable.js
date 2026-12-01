@@ -687,3 +687,36 @@ var SLEEPY = '<svg viewBox="0 0 400 170" role="img" aria-label="Bonnie asleep ne
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for LP only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Speed reader", "Speed reader: a step past Spicy, GCSE pitch. Only if you fancy it: headings that answer, front loading, and parallel lists.", {
+3: { q: "A long safety notice will mostly be read on phones. Which change would help most?",
+  options: ["Put the key word first in each heading and bullet, like \"Fire: leave by the back door\"", "Make every line bold so that nothing on the notice is missed", "Put everything in capitals so the notice stands out on a small screen", "Add more detail to every bullet so readers have the full picture"], answer: 0,
+  slips: { "1": "If everything is bold, nothing stands out.", "2": "Capitals are slower to read, and feel like shouting.", "3": "More detail makes it slower to scan." },
+  hint: "On a phone, readers see the first word or two of each line.", why: "Front loading puts the key word where the eye lands first, so readers find what they need in seconds." },
+7: { q: "A reader is scanning for the cost. Which heading helps them most?",
+  options: ["Costs: &pound;3 a week", "Some information about money", "Money", "Please read this section carefully"], answer: 0,
+  slips: { "1": "Long and vague: the reader still has to read on.", "2": "Better, but the reader still has to read the section to find the answer.", "3": "This tells the reader nothing about what is in it." },
+  hint: "Which one answers the question without reading any further?", why: "The best headings for scanning carry the answer itself, so some readers never need the paragraph." },
+8: { q: "Write a heading that tells the reader the key action straight away, not just the topic. The section: Stay with your group. If you feel unwell, tell a member of staff. First aid is by the front door.",
+  need: [["stay", "tell", "ask", "keep", "find", "go"], ["group", "staff", "safe", "unwell", "first aid", "help"]], model: "Stay with your group and tell staff if unwell",
+  slips: [[["safety", "rules"], "That names the topic. Can the heading tell them what to do?"]],
+  hint: "Start with a doing word: Stay, Tell...", why: "An action heading tells a scanning reader what to do before they read a word more." },
+12: { q: "Which list is parallel (every point built the same way)?",
+  options: ["&bull; Booking a place &bull; Paying the fee &bull; Collecting your badge", "&bull; Book a place &bull; Paying the fee &bull; Your badge", "&bull; Booking a place &bull; Pay the fee &bull; Badge collection", "&bull; To book a place &bull; Paying &bull; Collect badge"], answer: 0,
+  slips: { "1": "Book, Paying, Your: three different shapes.", "2": "Booking, Pay, Badge: three different shapes.", "3": "To book, Paying, Collect: three different shapes." },
+  hint: "Look at the first word of each point.", why: "Booking, Paying, Collecting: every point starts the same way, so the eye glides down the list." }
+});
+})((window.A2PACKS || {})["core-make-it-scannable"], ["LP"]);

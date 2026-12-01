@@ -438,3 +438,39 @@ var FEEDER = '<svg viewBox="0 0 520 210" role="img" aria-label="Jay next to a bi
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "How many cm&sup2; are in 1 m&sup2;?",
+   "a": 10000,
+   "why": "1 m = 100 cm, so 1 m&sup2; = 100 &times; 100 = <b>10,000 cm&sup2;</b>."
+  },
+  {
+   "type": "num",
+   "q": "A recipe needs 750 g of flour for 6 people. How many kg for 20 people?",
+   "a": 2.5,
+   "why": "125 g a person. 125 &times; 20 = 2500 g = <b>2.5 kg</b>."
+  },
+  {
+   "type": "num",
+   "q": "A car uses 6 litres of fuel every 100 km. How many litres for 350 km?",
+   "a": 21,
+   "why": "3.5 lots of 100 km, so 6 &times; 3.5 = <b>21 litres</b>."
+  }
+ ],
+ "challenge": {
+  "title": "Convert your day",
+  "html": "<p>Estimate how far you walk in a day in metres, and how much water you drink in millilitres. Convert both into kilometres and litres. Then work out a week.</p>",
+  "ph": "I walk about ... m = ... km"
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["convert-it"]);
+
+/* 1 Dec 2026: a second way in (a picture first) beside a learn card, read by /egw/engine.js. */
+(function(P){ if(!P) return;
+P.steps[12].see = {"name":"See it","fig":"<svg viewBox=\"0 0 560 190\" role=\"img\" aria-label=\"A balance. 1.2 kg is written as 1200 g and sits lower than 900 g, so it is heavier\"><rect width=\"560\" height=\"190\" rx=\"16\" fill=\"#f3efff\"/><path d=\"M280 40v110M230 160h100\" stroke=\"#141a33\" stroke-width=\"5\"/><path d=\"M120 70L440 30\" stroke=\"#141a33\" stroke-width=\"5\"/><path d=\"M120 70v30M440 30v30\" stroke=\"#141a33\" stroke-width=\"2\"/><rect x=\"70\" y=\"100\" width=\"100\" height=\"46\" rx=\"8\" fill=\"#ff8a3d\"/><text x=\"120\" y=\"122\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#fff\">1.2 kg</text><text x=\"120\" y=\"140\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"13\" fill=\"#141a33\" text-anchor=\"middle\" fill=\"#fff\">= 1200 g</text><rect x=\"390\" y=\"60\" width=\"100\" height=\"40\" rx=\"8\" fill=\"#3a8fd6\"/><text x=\"440\" y=\"86\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#fff\">900 g</text><text x=\"280\" y=\"180\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"14\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">Same unit first: 1200 g beats 900 g</text></svg>","html":"<p>Put both on the balance in <b>grams</b>. 1.2 kg is 1200 g, so that side drops: it is heavier, even though 900 looked like the bigger number.</p>"};
+})((window.A2PACKS || {})["convert-it"]);

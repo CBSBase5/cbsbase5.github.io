@@ -634,3 +634,41 @@ var NEWS = "<p class=\"a2task\">Plans to make [[plan]] even bigger were announce
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for EGW only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Spin master", "Spin master: GCSE Higher pitch. Only if you fancy it: name the method, analyse the words, judge how well it works.", {
+3: { q: "\"Some people say it brings money into local shops. But most of that money goes straight to the company.\" Which comment best explains the method?",
+  options: ["A counter argument, then a rebuttal: the writer raises the other side only to knock it down, which makes their own view look stronger and fairer", "Balanced reporting: the writer gives both sides equal space so the reader can make up their own mind", "An anecdote: a short personal story about local shops makes the point feel real and believable", "A rhetorical question: it makes the reader stop and wonder who really gains from the shops"], answer: 0,
+  slips: { "1": "It looks balanced, but the writer gets the last word and uses it to dismiss the other side.", "2": "There is no story here, only a claim and a reply to it.", "3": "Neither sentence asks anything." },
+  hint: "Who gets the last word, and what do they do with it?", why: "Counter argument and rebuttal. Mentioning the other side makes the writer seem fair; knocking it down straight away makes them seem right." },
+7: { q: "\"Plans to make [[plan]] bigger were waved through last night, despite the howls of those who live nearby.\" Which analysis is strongest?",
+  options: ["\"Waved through\" makes the decision sound careless and easy, while \"howls\" suggests real pain, so the writer positions the reader against the decision", "The sentence is neutral: it reports the vote and the residents' reaction without taking either side", "\"Howls\" compares residents to animals, so the writer is mocking them for making a fuss over nothing", "The writer is pleased, because \"waved through\" shows the plans went ahead quickly and smoothly"], answer: 0,
+  slips: { "1": "Look at the verbs: neutral would be \"approved\" and \"objections\".", "2": "Possible on its own, but \"despite\" and \"waved through\" show sympathy for the residents.", "3": "Going ahead is what happened, not how the writer feels about it." },
+  hint: "What would a neutral reporter have written instead of \"waved through\" and \"howls\"?", why: "Word choices carry the opinion: \"waved through\" suggests no proper thought, \"howls\" makes the objections sound desperate." },
+11: { q: "A council leaflet says crime <b>fell by 50%</b> after new street lights. The figures: 4 crimes the year before, 2 the year after. What is the strongest criticism?",
+  options: ["The numbers are so small that a change of 2 could easily be chance, so \"50%\" makes it sound bigger than it is", "The maths is wrong: going from 4 crimes to 2 is a fall of 2%, not 50%", "There is no problem: any fall in crime is good news, so the leaflet is fair", "Percentages should never be used for crime, only for money and sales"], answer: 0,
+  slips: { "1": "4 to 2 really is a 50% fall. The trick is the tiny numbers behind it.", "2": "True that it fell, but one or two crimes either way would swing the percentage wildly.", "3": "They can: the question is whether it is fair here." },
+  hint: "Is a 50% fall from 4 the same story as a 50% fall from 4,000?", why: "A percentage of a tiny number sounds impressive but proves very little. The leaflet hides the small numbers behind the big percentage." },
+15: { q: "\"Everyone knows [[plan]] is a waste of money.\" Which sentence analyses it best?",
+  options: ["\"Everyone knows\" presents an opinion as common sense, which isolates any reader who disagrees and makes them doubt themselves", "\"Everyone knows\" is a fact, because the writer has clearly asked lots of people", "This is a strong argument, because if lots of people agree it is probably true", "The writer is giving clear evidence that the plan costs more than it should"], answer: 0,
+  slips: { "1": "Everyone is a word, but \"everyone knows\" is not a fact: nobody checked.", "2": "That is the trick working on you. There is no proof that lots of people agree.", "3": "There is no number or source, so it is not evidence." },
+  hint: "How does it feel to be the one person who does not \"know\"?", why: "It is an appeal to common sense (a bandwagon): no proof, just pressure to go along with the crowd." },
+17: { q: "On your own, if you fancy it. Write one sentence analysing how \"Only a fool would vote against [[plan]]\" positions the reader. Quote the key word and use a verb like implies, suggests or positions.",
+  need: [["fool"], ["impl", "suggest", "position", "make", "force", "pressur", "push"], ["reader", "you", "voter", "people", "anyone", "audience"]],
+  model: "The insult \"fool\" implies that anyone who disagrees is stupid, which positions the reader to agree so they do not look foolish.",
+  slips: [[["persuade", "convince"], "Good start. Now say how: quote \"fool\" and say what it does to a reader who disagrees."]],
+  hint: "Quote \"fool\", say what it implies, then what it does to the reader.", why: "A top answer quotes precisely, names what the word implies, and explains the pressure it puts on the reader." }
+});
+})((window.A2PACKS || {})["core-spin-detector"], ["EGW"]);

@@ -397,3 +397,13 @@ var ART = {
   }
 };
 })();
+
+/* 1 Dec 2026: slips (what probably went wrong) for the steps that had none. */
+(function(P){ if(!P) return; var S = P.steps;
+S[12].slips = {"3":"Will is just about the future. It does not show a feeling.","4":"Streets is a neutral word: anyone could use it.","miss":"There are three loaded words. Look for the ones that make the plan sound bad."};
+S[12].lv.mild.slips = {"2":"Plan is a neutral word: anyone could use it.","3":"Streets is a neutral word.","miss":"Two words show the writer does not like it: one describes the plan, one says what it will do."};
+S[12].lv.spicy.slips = {"3":"Would help is the claim being reported, not the writer's doubt.","4":"A name is not a word that casts doubt.","miss":"Three things quietly cast doubt: a verb, a noun and a phrase at the end."};
+S[14].slips = {"2":"Neighbours are worried about noise, so they are against it.","3":"The council officer is checking the rules: neither for nor against.","miss":"Two people are for it. Look for who gains from the plan."};
+S[14].lv.mild.slips = {"2":"Neighbours are worried about noise, so they are against it.","miss":"Two people are for it. Look for who gains from the plan."};
+S[8].slips = [[["bad","rubbish","stupid"],"That is a feeling. Give a reason: what would actually go wrong?"]];
+})((window.A2PACKS || {})["whose-side"]);

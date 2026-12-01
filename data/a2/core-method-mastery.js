@@ -597,3 +597,35 @@ function packs(per, pp, single, need){
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for EGW only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Legend", "Legend: GCSE Higher pitch. Only if you fancy it: bigger nudges, tiny decimals, ratio and reverse percentages.", {
+3: { q: "Work out <b>19.98 &times; 45</b> in your head. Nudge 19.98 to 20 first.", boxes: [{ label: "19.98 &times; 45 =", a: 899.1 }],
+  slips: [[899.98, "You took 0.02 away once, but there are 45 lots of it. 0.02 &times; 45 = 0.9."], [900, "That is 20 &times; 45. Now take away the extra: 0.02 &times; 45."], [900.9, "20 is bigger than 19.98, so take the extra away instead of adding it."]],
+  hint: "20 &times; 45, then take away 45 lots of 0.02.", why: "20 &times; 45 = 900. 0.02 &times; 45 = 0.9. 900 &minus; 0.9 = <b>899.1</b>." },
+7: { q: "Work out <b>0.28 &times; 0.046</b>. Ignore the points first, then count the decimal places.", boxes: [{ label: "0.28 &times; 0.046 =", a: 0.01288 }],
+  slips: [[0.1288, "Count again: 0.28 has 2 decimal places and 0.046 has 3, so the answer needs 5."], [0.001288, "One place too many: 2 + 3 = 5 decimal places."], [1288, "That is 28 &times; 46. Now put the 5 decimal places back."]],
+  hint: "28 &times; 46 = 1288. Then 2 + 3 decimal places.", why: "28 &times; 46 = 1288, and there are 5 decimal places in the question, so <b>0.01288</b>. Check: about 0.3 &times; 0.05 = 0.015." },
+13: { q: "Work out <b>0.0396 &divide; 0.012</b>. Multiply both by 1000 first.", boxes: [{ label: "0.0396 &divide; 0.012 =", a: 3.3 }],
+  slips: [[0.33, "Multiply both numbers by the same amount: 39.6 &divide; 12, not 3.96 &divide; 12."], [33, "Too big by 10. 0.0396 &times; 1000 = 39.6."], [0.0033, "Dividing by a number less than 1 makes the answer bigger, not smaller."]],
+  hint: "0.0396 &divide; 0.012 is the same as 39.6 &divide; 12.", why: "&times; 1000 both: 39.6 &divide; 12 = <b>3.3</b>. Check: 3.3 &times; 0.012 = 0.0396." },
+17: { q: "&pound;157.50 is shared between two clubs in the ratio <b>2 : 5</b>. How much does the bigger share get?", boxes: [{ label: "Bigger share", a: 112.5, pre: "&pound;" }],
+  slips: [[45, "That is the smaller share, the 2 parts."], [78.75, "That splits it in half. Ratio 2 : 5 means 7 parts in total."], [31.5, "That is one part if there were 5 parts. There are 2 + 5 = 7 parts."]],
+  hint: "2 + 5 = 7 parts. Find one part, then times by 5.", why: "&pound;157.50 &divide; 7 = &pound;22.50 a part. 5 parts = <b>&pound;112.50</b>." },
+19: { q: "After a <b>15% discount</b>, a jacket costs &pound;57.80. What was the price before the discount?", boxes: [{ label: "Original price", a: 68, pre: "&pound;" }],
+  slips: [[66.47, "Adding 15% of the sale price is a common slip: the 15% was taken off the original, which is bigger."], [49.13, "That takes 15% off again. Go backwards: &pound;57.80 is 85% of the original."]],
+  hint: "&pound;57.80 is 85% of the original. Divide by 0.85.", why: "100% &minus; 15% = 85%, so &pound;57.80 &divide; 0.85 = <b>&pound;68</b>. Check: 15% of &pound;68 is &pound;10.20, and &pound;68 &minus; &pound;10.20 = &pound;57.80." }
+});
+})((window.A2PACKS || {})["core-method-mastery"], ["EGW"]);

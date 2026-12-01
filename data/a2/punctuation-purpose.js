@@ -311,3 +311,60 @@ var BRACK = '<svg viewBox="0 0 540 220" role="img" aria-label="Brackets hold an 
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "\"I opened the door and there it was: nothing.\" What does the colon do?",
+   "options": [
+    "It makes a pause before the surprise",
+    "It starts a list of things in the room",
+    "It shows that someone is about to speak",
+    "It is a mistake: it should be a comma"
+   ],
+   "answer": 0,
+   "why": "A colon can set up a reveal. The reader waits, then gets the twist."
+  },
+  {
+   "type": "mc",
+   "q": "Compare \"The storm hit.\" with \"The storm hit!\" What changes?",
+   "options": [
+    "The exclamation mark adds shock; the full stop sounds grim",
+    "Nothing: the words are the same, so they mean the same",
+    "The first one is a question about whether the storm hit",
+    "The second one is quieter, as if whispered to the reader"
+   ],
+   "answer": 0,
+   "why": "Same words, different feeling. The full stop is calm, almost cold; the exclamation mark is loud."
+  },
+  {
+   "type": "text",
+   "q": "Explain the effect of the dashes in: \"Jay said he'd be quick - he wasn't.\"",
+   "need": [
+    [
+     "pause",
+     "break",
+     "twist",
+     "surprise",
+     "funny",
+     "joke",
+     "contrast",
+     "drama",
+     "emphas",
+     "punch"
+    ]
+   ],
+   "model": "The dash makes a pause before the twist, so \"he wasn't\" lands like a punchline.",
+   "why": "A dash interrupts. Here it creates a comic pause before the reveal."
+  }
+ ],
+ "challenge": {
+  "title": "Director's cut",
+  "html": "<p>Write the same short moment twice: once with plain full stops, once using a colon, a dash and an ellipsis for effect. Then say which you prefer and why.</p>",
+  "ph": "Version 1: ... Version 2: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["punctuation-purpose"]);

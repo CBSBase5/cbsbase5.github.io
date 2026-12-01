@@ -455,3 +455,75 @@ var END_SETS = {
   }
 };
 })();
+
+/* 1 Dec 2026: fresh versions for a second go (the engine takes the next one each round),
+   and Go further, on the finish screen, for anyone who wants a harder one. */
+(function(P){
+if(!P) return;
+var S = P.steps;
+S[6].vary = [{
+  q: "Bonnie has run off with Jay's sandwich. Jay calls after her: \"Come back here, Bonnie\". Which end mark should go in the gap?",
+  options: ["A question mark", "An exclamation mark", "A full stop"], answer: 1,
+  slips: { "0": "Jay is not asking Bonnie a question. He is calling out, loudly.", "2": "A full stop is calm. Jay is chasing a dog with his lunch." },
+  hint: "Is Jay calm, or calling out?",
+  why: "Jay is calling out with a strong feeling, so it is an exclamation mark: \"Come back here, Bonnie!\""
+}];
+S[13].vary = [{
+  q: "[[Who]] writes a note: <b>Will you save me a seat at [[place]]</b>. Which end mark, and why?",
+  options: ["A question mark, because it asks something", "A full stop, because notes are always calm", "An exclamation mark, because saving seats matters"],
+  answer: 0,
+  slips: { "1": "Notes still need the right mark. Will you... is asking.", "2": "Mattering is not the same as a strong feeling. It is asking." },
+  hint: "Look at the first two words.",
+  why: "\"Will you...\" asks something, so it ends with a question mark.",
+  lv: { spicy: {
+    q: "<b>I wonder whether [[who]] will come to [[place]]</b>. Which end mark?",
+    options: ["A full stop: it says what I wonder, it does not ask anyone", "A question mark: it has the word whether in it", "An exclamation mark: wondering is a strong feeling"],
+    answer: 0,
+    slips: { "1": "Whether shows there is a question inside, but the sentence tells you what I wonder. That is an indirect question: full stop.", "2": "Wondering is calm. Nothing here is shouted." },
+    hint: "Is it asking someone, or telling you what is in my head?",
+    why: "It is an indirect question. It reports a wondering, so it takes a full stop. The direct version would be: Will [[who]] come?"
+  } }
+}];
+S[16].vary = [{
+  q: "A story has one exclamation mark in the whole chapter, right when the floor gives way. Why might the writer save it for that moment?",
+  options: ["So it really stands out at the most dramatic point", "Because writers are only allowed one per chapter", "Because the rest of the chapter is all questions"],
+  answer: 0,
+  slips: { "1": "There is no rule like that. It is a choice the writer makes.", "2": "Most of a chapter is telling, with full stops. Saving the ! makes one moment leap out." },
+  hint: "What happens to something you only see once?",
+  why: "Used once, an exclamation mark hits hard. Saving it makes the big moment feel even bigger.",
+  lv: {
+    mild: {
+      q: "You see a spider in the bath. You shout to everyone: <b>There is a spider in the bath</b>. How should it end?",
+      options: ["A question mark", "An exclamation mark", "A full stop"], answer: 1,
+      slips: { "0": "You are not asking. You are shouting a warning.", "2": "A full stop sounds calm. A spider in the bath is not calm." },
+      hint: "Are you calm, or shouting?",
+      why: "It is a shout, so an exclamation mark: \"There is a spider in the bath!\""
+    },
+    spicy: {
+      q: "A charity poster says: <b>\"Would you walk past a dog left out in the cold?\"</b> What is the question doing?",
+      options: ["Making the reader picture it, so they feel they should help", "Asking for a yes or no answer by email", "Showing the writer is not sure what the answer is"],
+      answer: 0,
+      slips: { "1": "Nobody is meant to write back. It is a rhetorical question.", "2": "The writer is very sure of the answer: of course you would not. That is the point." },
+      hint: "Is anyone really expected to answer?",
+      why: "It is a rhetorical question. It puts the reader in the picture and makes the answer feel obvious: no, so help."
+    }
+  }
+}];
+P.further = {
+  title: "Fancy a harder one?",
+  intro: "Only if you want more. These are trickier than the Shout level. Nothing here counts against you.",
+  qs: [
+    { type: "mc", q: "Which sentence is punctuated correctly?", options: ["She asked if the shop was open.", "She asked if the shop was open?", "Was the shop open, she asked."], answer: 0,
+      why: "It reports a question, so it takes a full stop. The third one needs a question mark inside the speech: \"Is the shop open?\" she asked." },
+    { type: "mc", q: "Which one is an exclamative sentence (a strong feeling that starts with What or How, but is not a question)?", options: ["How tall that tree has grown!", "How tall is that tree?", "How do trees grow so tall?"], answer: 0,
+      why: "How tall that tree has grown! is not asking anything. The words are in telling order: that tree has grown." },
+    { type: "text", q: "Write one rhetorical question that a poster for a local park might use.", need: [["why", "what", "how", "who", "when", "where", "would", "could", "can", "do", "is", "are", "will", "fancy", "ever"], ["you", "your"]], model: "Why sit inside when you could be outside?",
+      why: "A good one makes the reader picture themselves and nudges them to the answer, for example: Why sit inside when you could be outside?" }
+  ],
+  challenge: {
+    title: "One mark, three meanings",
+    html: "<p>Write the same short sentence three times: once with a full stop, once with a question mark, once with an exclamation mark. Then say who might say each one, and how they feel.</p>",
+    ph: "It is snowing. It is snowing? It is snowing! ..."
+  }
+};
+})((window.A2PACKS || {})["end-marks"]);

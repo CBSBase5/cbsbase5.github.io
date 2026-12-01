@@ -450,3 +450,64 @@ var SEG = {
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Which sentence is punctuated correctly?",
+   "options": [
+    "The children's coats were left in the teachers' room.",
+    "The childrens' coats were left in the teacher's' room.",
+    "The children's coats were left in the teachers room.",
+    "The childrens coats were left in the teachers' room."
+   ],
+   "answer": 0,
+   "why": "Children is already plural, so it takes 's. Teachers is a plural ending in s, so the apostrophe goes after it: teachers'."
+  },
+  {
+   "type": "mc",
+   "q": "Which comma changes the meaning?",
+   "options": [
+    "Let's eat, Jay. (talking to Jay)",
+    "After the match, we went home.",
+    "Bonnie, the poodle, sat down.",
+    "Yes, I would like that."
+   ],
+   "answer": 0,
+   "why": "Without the comma, \"Let's eat Jay\" means something very different. The comma shows you are talking to him."
+  },
+  {
+   "type": "text",
+   "q": "Write a sentence with a fronted adverbial of at least four words, followed by a comma.",
+   "need": [
+    [
+     "after",
+     "before",
+     "during",
+     "when",
+     "as",
+     "with",
+     "without",
+     "until",
+     "at",
+     "on",
+     "in",
+     "while",
+     "later",
+     "early"
+    ]
+   ],
+   "model": "Later that wet afternoon, we finally reached the top of the hill.",
+   "why": "A fronted adverbial tells when, where or how, and comes first, with a comma after it: Later that wet afternoon, we..."
+  }
+ ],
+ "challenge": {
+  "title": "The comma that saves lives",
+  "html": "<p>Invent two sentences that use exactly the same words, where moving or adding one comma or apostrophe changes the meaning completely. Then say what each one means.</p>",
+  "ph": "Let's eat, Bonnie. / Let's eat Bonnie."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["commas-apostrophes"]);

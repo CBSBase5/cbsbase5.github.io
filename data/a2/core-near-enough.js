@@ -422,3 +422,32 @@ function bounds(x, dp, unit){
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for LP only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Bullseye", "Bullseye: a step past Spicy, GCSE Higher pitch. Only if you fancy it: significant figures, estimating and error intervals.", {
+7: { q: "Round <b>0.004567</b> to 2 significant figures.", boxes: [{ label: "0.004567 &asymp;", a: 0.0046 }],
+  slips: [[0, "That is 2 decimal places. Significant figures start at the first digit that is not zero: the 4."], [0.0045, "Check the decider: the next digit is 6, so the 5 rounds up."], [0.005, "That is 1 significant figure. Keep two: the 4 and the 5."]],
+  hint: "Start counting at the 4. Keep two digits, then look at the next one.", why: "The first two significant figures are 4 and 5. The decider is 6, so it rounds up: <b>0.0046</b>." },
+8: { q: "What is <b>39.96</b> to 3 significant figures?", options: ["40.0", "40", "39.9", "40.00"], answer: 0,
+  slips: { "1": "40 only shows 1 or 2 significant figures. The 3 figures need the zero after the point.", "2": "The decider is 6, so the 9 rounds up, and that carries all the way.", "3": "That is 4 significant figures." },
+  hint: "Round, then make sure 3 figures are showing.", why: "39.96 rounds up to 40.0, and the zero after the point shows it is accurate to 3 significant figures." },
+12: { q: "Estimate <b>4.87 &times; 21.3 &divide; 0.49</b> by rounding each number to 1 significant figure first.", boxes: [{ label: "Estimate", a: 200 }],
+  slips: [[50, "Dividing by 0.5 doubles a number; it does not halve it."], [100, "That is 5 &times; 20. Now divide by 0.5."], [211.7, "That is the exact answer, rounded. An estimate rounds the numbers first."]],
+  hint: "5 &times; 20 &divide; 0.5", why: "5 &times; 20 = 100, and 100 &divide; 0.5 = <b>200</b>. (Exact: about 211.7, so the estimate is close.)" },
+19: { q: "A runner's time is 12 s to the nearest second. The distance is 100 m to the nearest 10 m. What is the <b>fastest</b> their speed could be? Give it to 2 decimal places.", boxes: [{ label: "Fastest speed", a: 9.13, tol: 0.01, post: "m/s" }],
+  slips: [[8.33, "That uses the rounded numbers. Fastest means the most distance in the least time."], [8.7, "Good: the least time is 11.5 s. Now use the greatest distance too: 105 m."], [8.75, "Good: 105 m. Now use the least time: 11.5 s."]],
+  hint: "Greatest distance &divide; least time: 105 &divide; 11.5.", why: "Distance up to 105 m, time down to 11.5 s. 105 &divide; 11.5 = 9.130..., so <b>9.13 m/s</b>." }
+});
+})((window.A2PACKS || {})["core-near-enough"], ["LP"]);

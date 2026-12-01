@@ -385,3 +385,65 @@ var LEAFLET = '<svg viewBox="0 0 520 200" role="img" aria-label="A campaign leaf
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "\"Sales of our juice have gone up 300%!\" What should a careful reader ask first?",
+   "options": [
+    "300% of what? Going from 1 bottle to 4 is also 300% up",
+    "Whether 300% is even possible, since nothing can go up more than 100%",
+    "How many flavours of juice the company sells now",
+    "Nothing: 300% is a huge rise, so the juice must be good"
+   ],
+   "answer": 0,
+   "why": "Percentages hide the starting number. A big percentage of a tiny number is still tiny."
+  },
+  {
+   "type": "mc",
+   "q": "\"Do you really want your children breathing dirty air?\" Which trick is this, and what does it do?",
+   "options": [
+    "A rhetorical question that uses emotion: nobody can say yes, so you feel pushed to agree",
+    "A fact, because air pollution really does exist and harms children",
+    "A statistic: it gives a number that proves the air is dirty",
+    "A balanced argument that lets parents weigh up both sides"
+   ],
+   "answer": 0,
+   "why": "It pairs a rhetorical question with an emotional appeal to children, so disagreeing feels heartless."
+  },
+  {
+   "type": "text",
+   "q": "Explain the effect of the word \"slammed\" in \"The plan was slammed by parents\". Say what it makes the reader think.",
+   "need": [
+    [
+     "slam"
+    ],
+    [
+     "angry",
+     "strong",
+     "furious",
+     "violent",
+     "harsh",
+     "upset",
+     "attack",
+     "hit",
+     "loud",
+     "bad",
+     "against",
+     "hate"
+    ]
+   ],
+   "model": "\"Slammed\" makes the parents sound angry and forceful, so the reader thinks the plan must be bad.",
+   "why": "Slammed is emotive: it sounds like a violent action, so the criticism feels bigger than \"criticised\"."
+  }
+ ],
+ "challenge": {
+  "title": "Unspin it",
+  "html": "<p>Find an advert or headline (or make one up) that uses a trick. Name the trick, then rewrite it honestly.</p>",
+  "ph": "Original: ... Trick: ... Honest version: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["argument-tricks"]);

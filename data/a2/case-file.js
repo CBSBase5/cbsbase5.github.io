@@ -470,3 +470,63 @@ var BONNIE_DOOR = '<svg viewBox="0 0 440 180" role="img" aria-label="Bonnie by t
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "\"She smiled at the news, then went very quiet for the rest of the evening.\" Which reading uses all the evidence?",
+   "options": [
+    "She was pleased on the surface, but something about the news worried her",
+    "She was simply happy, and the quiet was her relaxing",
+    "She was tired after a long day, so she went quiet",
+    "She did not hear the news properly, so she smiled to be polite"
+   ],
+   "answer": 0,
+   "why": "The smile and the long silence point different ways. The best reading explains both."
+  },
+  {
+   "type": "mc",
+   "q": "Which word in \"He slumped into the chair and stared at the unopened letter\" does most to suggest he is dreading it?",
+   "options": [
+    "slumped",
+    "chair",
+    "letter",
+    "the"
+   ],
+   "answer": 0,
+   "why": "Slumped suggests he has no energy or hope. Unopened helps too: he has not been able to face it."
+  },
+  {
+   "type": "text",
+   "q": "Write one sentence that offers two readings of this: \"He laughed, but his hands were shaking.\"",
+   "need": [
+    [
+     "laugh"
+    ],
+    [
+     "shak",
+     "hand"
+    ],
+    [
+     "or",
+     "although",
+     "but",
+     "could",
+     "might",
+     "either"
+    ]
+   ],
+   "model": "The laugh might mean he is amused, but his shaking hands suggest he could be scared and covering it up.",
+   "why": "Two readings: the laugh suggests one thing, the shaking hands another. Saying which is stronger is the Inspector move."
+  }
+ ],
+ "challenge": {
+  "title": "Write a case for Jay",
+  "html": "<p>Write three or four sentences about a character, with clues that could be read two ways. Leave it for someone else to crack. Do not say how they feel: let the clues do it.</p>",
+  "ph": "The character..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["case-file"]);

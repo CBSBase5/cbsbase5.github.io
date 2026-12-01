@@ -690,3 +690,41 @@ var NSE = '<svg viewBox="0 0 520 190" role="img" aria-label="Three steps: name t
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for EGW only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Chief architect", "Chief architect: GCSE Higher pitch. Only if you fancy it: perceptive comments on shifts, focus and whole text structure.", {
+1: { q: "\"[[Tense]]\" Which comment is most perceptive?",
+  options: ["The short sentences break the moment into separate beats, so time seems to slow even as the pace feels urgent, holding the reader inside the tension", "Short sentences make it exciting to read, and they keep the reader interested", "The sentences are short so the text is quick and easy to read for everyone", "The writer uses short sentences because the character is out of breath and cannot think straight"], answer: 0,
+  slips: { "1": "True, but how? Top comments say what the structure does to time and to the reader.", "2": "Ease of reading is not the effect here: it is about tension.", "3": "Possible, but it guesses about the character instead of the effect on the reader." },
+  hint: "Which one explains how, not just that?", why: "Perceptive comments explain the mechanism: the beats stretch the moment out, which is exactly what builds the tension." },
+6: { q: "After three long paragraphs about [[event]], the writer puts \"[[Gone]]\" on its own line. Which comment best explores the structural shift?",
+  options: ["It shifts abruptly from the build up to the aftermath, and the white space around it mirrors the emptiness, so the reader feels the loss as a jolt", "It is a one sentence paragraph, which the writer uses for effect to make it stand out", "The writer started a new paragraph because the topic changed from the event to something new", "It breaks up the long paragraphs, so the page looks less heavy and more interesting"], answer: 0,
+  slips: { "1": "Right feature, but \"for effect\" says nothing. What effect, and how?", "2": "There is a change, but this answer misses why it is set apart so sharply.", "3": "Looks are not the point: think about what the reader feels." },
+  hint: "Which comment links the layout to the meaning?", why: "The best comments link the shape to the meaning: a sudden line alone after long paragraphs feels like the floor dropping away." },
+11: { q: "A story opens with a closed door, and its very last line is the same closed door. What is the effect of this cyclical structure?",
+  options: ["Coming back to the start suggests nothing has really changed: the character may be trapped", "It shows the writer ran out of new ideas, so they reused the opening", "It reminds the reader what the story was about, in case they forgot", "It makes the story feel longer and more complete"], answer: 0,
+  slips: { "1": "Writers repeat images on purpose. Ask what coming back to the start means.", "2": "Partly, but the stronger idea is about the character: are they stuck?", "3": "Length is not an effect on the reader." },
+  hint: "If you end where you started, have you gone anywhere?", why: "A cyclical structure can suggest being stuck, or show how much the same thing now means something different." },
+16: { q: "A story begins with the whole town at night, then one lit window, then a hand on a door handle. What is the technique and its effect?",
+  options: ["Zooming in, like a camera: it narrows the reader's focus step by step onto one tense moment, building suspense", "A flashback: it takes the reader back into the past to explain the night", "Foreshadowing: the lit window hints at exactly what will happen at the end", "Description: it lists what is in the town so the reader can picture it"], answer: 0,
+  slips: { "1": "Nothing here goes back in time.", "2": "There may be a hint, but the structure is about narrowing the focus.", "3": "Nobody speaks." },
+  hint: "Big, smaller, smallest. What is the camera doing?", why: "A narrowing focus pulls the reader in until everything rests on one small action, which builds suspense." },
+17: { q: "If you fancy it. Write a comment on what happens when a writer shifts the focus from the outside world into a character's thoughts. Name the shift and its effect on the reader.",
+  need: [["shift", "move", "switch", "change", "zoom", "narrow", "focus"], ["thought", "feel", "mind", "inside", "emotion", "inner", "head"], ["reader", "us", "you"]],
+  model: "The writer shifts the focus from the busy street to the character's thoughts, which narrows the reader's attention to how anxious they feel inside.",
+  slips: [[["exciting", "interesting"], "Say how: what does moving inside the character's head let the reader feel?"]],
+  hint: "Name it (a shift in focus), then say what the reader now notices.", why: "Moving from outside to inside often slows the pace and brings the reader closer to the character's feelings." }
+});
+})((window.A2PACKS || {})["core-built-for-effect"], ["EGW"]);

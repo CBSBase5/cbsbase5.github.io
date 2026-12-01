@@ -432,3 +432,57 @@ function tryWidget(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Which is the best way to practise a new skill so it sticks?",
+   "options": [
+    "Short goes, spread over several days, with a little rest in between",
+    "One very long go, without stopping, until you finally get it right",
+    "Only practise once it already feels easy, so you never get it wrong",
+    "Watch someone else and never try it yourself"
+   ],
+   "answer": 0,
+   "why": "Spreading practice out gives your brain time to strengthen the new pathways between goes, especially while you sleep."
+  },
+  {
+   "type": "mc",
+   "q": "A climber's arms get tired quickly. Which change would help most?",
+   "options": [
+    "Keep the arms straight and push with the legs",
+    "Grip the wall as hard as possible",
+    "Climb faster to finish sooner",
+    "Bend the arms all the time"
+   ],
+   "answer": 0,
+   "why": "Straight arms let the bones take the weight, and legs are much stronger than arms."
+  },
+  {
+   "type": "text",
+   "q": "Name a tool or helper that makes a task easier for someone, and say how it helps.",
+   "need": [
+    [
+     "help",
+     "easier",
+     "so",
+     "because",
+     "lets",
+     "makes",
+     "stops"
+    ]
+   ],
+   "model": "A pencil grip helps because it stops your fingers slipping and makes writing less tiring.",
+   "why": "Lots of tools exist because someone needed them: grips, ramps, glasses, apps, timers."
+  }
+ ],
+ "challenge": {
+  "title": "Coach yourself",
+  "html": "<p>Pick a skill you would like to get better at. Break it into three small steps, and say which helper or tool might make the first step easier.</p>",
+  "ph": "Skill: ... Step 1: ... Helper: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["what-helps-me-move"]);

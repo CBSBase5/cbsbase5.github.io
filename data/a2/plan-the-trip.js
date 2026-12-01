@@ -581,3 +581,34 @@ function wrap(t, n, max){ var w = String(t).split(/\s+/), out = [], cur = ""; w.
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "A journey takes 2.75 hours. How many minutes is that?",
+   "a": 165,
+   "why": "0.75 of an hour is 45 minutes, so 2 hours 45 minutes = <b>165 minutes</b>."
+  },
+  {
+   "type": "num",
+   "q": "A hotel costs &pound;84 a night. There is 15% off for 3 nights or more. What do 4 nights cost?",
+   "a": 285.6,
+   "why": "4 &times; &pound;84 = &pound;336. 15% off: 336 &times; 0.85 = <b>&pound;285.60</b>."
+  },
+  {
+   "type": "num",
+   "q": "&pound;1 = 1.16 euros. A meal costs 29 euros. How much is that in pounds?",
+   "a": 25,
+   "why": "29 &divide; 1.16 = <b>&pound;25</b>."
+  }
+ ],
+ "challenge": {
+  "title": "Plan a weekend away",
+  "html": "<p>Pick a real place in the UK. Plan the trip: how you would get there, how long it takes, one thing to do, and a rough budget for two days.</p>",
+  "ph": "Destination: ... Travel: ... Budget: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["plan-the-trip"]);

@@ -116,7 +116,13 @@ function mergeEz(a, b){
 }
 function ezStep(s){ if(!EASY || !s || !s.ez) return s; var o = mergeEz(s, s.ez); delete o.ez; return o; }
 function reads(){ return !!HQ.readAloud && (!a2() || HQ.who === "LC"); }
-function lvList(){ return (cfg.levels && cfg.levels.length) ? cfg.levels : A2LEVELS; }
+function lvList(){
+  var L = (cfg.levels && cfg.levels.length) ? cfg.levels : A2LEVELS;
+  /* a level can be just for some HQs (1 Dec 2026: Extra spicy, GCSE Higher pitch, for EGW and LP) */
+  return L.filter(function(l){ return !l.only || l.only.indexOf(String(HQ.who || "").toUpperCase()) >= 0; });
+}
+/* a step's version for the level in play; Extra spicy falls back to Spicy where a step has no extra version */
+function lvOf(lv){ return lv ? (lv[A2LV] || (A2LV === "extra" ? lv.spicy : null) || null) : null; }
 function lvName(id){ var l = lvList().filter(function(x){ return x.id === id; })[0]; return l ? l.name : id; }
 function tok(v){
   if(typeof v === "string"){
@@ -138,20 +144,23 @@ function tok(v){
 function resolveStep(s){
   var o = {};
   Object.keys(s).forEach(function(k){ if(k !== "lv") o[k] = s[k]; });
-  if(s.lv && s.lv[A2LV]) Object.keys(s.lv[A2LV]).forEach(function(k){ if(k !== "topic") o[k] = s.lv[A2LV][k]; });
+  var sl = lvOf(s.lv);
+  if(sl) Object.keys(sl).forEach(function(k){ if(k !== "topic") o[k] = sl[k]; });
   /* vary: other versions of the same question; each fresh go takes the next one, so a replay gets new questions.
      A version can carry its own lv overrides too. */
   var vv = null;
   if(Array.isArray(s.vary) && s.vary.length){
     vv = s.vary[((state && state.round) || 0) % (s.vary.length + 1) - 1];
+    /* a version written without this level's own wording leaves that level on its original question */
+    if(vv && lvOf(s.lv) && !lvOf(vv.lv)) vv = null;
     if(vv){ Object.keys(vv).forEach(function(k){ if(k !== "topic" && k !== "type" && k !== "lv") o[k] = vv[k]; });
-      if(vv.lv && vv.lv[A2LV]) Object.keys(vv.lv[A2LV]).forEach(function(k){ if(k !== "topic" && k !== "type") o[k] = vv.lv[A2LV][k]; }); }
+      var vl = lvOf(vv.lv); if(vl) Object.keys(vl).forEach(function(k){ if(k !== "topic" && k !== "type") o[k] = vl[k]; }); }
   }
   delete o.vary;
   var ez = null;
   if(EASY){
     var mild = !a2() || A2LV === lvList()[0].id;
-    var lvEz = vv ? (vv.lv && vv.lv[A2LV] && vv.lv[A2LV].ez) : (s.lv && s.lv[A2LV] && s.lv[A2LV].ez);
+    var lvEz = vv ? (lvOf(vv.lv) && lvOf(vv.lv).ez) : (lvOf(s.lv) && lvOf(s.lv).ez);
     ez = lvEz || (mild ? (vv ? vv.ez : s.ez) : null) || null;
   }
   delete o.ez;
@@ -170,9 +179,16 @@ function a2Pick(){
   state.level = A2LV; if(A2TH) state.theme = A2TH;
 }
 function a2Resolve(){ steps = A2RAW.map(resolveStep); }
+/* a fresh go: keeps the level; the next round takes each step's next vary version, and, unless the
+   student picked a theme themselves, dresses it up as the next theme so names and places change too */
+function freshRound(){
+  var rnd = (state.round || 0) + 1, kLv = state.level, kTh = state.theme, picked = state.thPick;
+  if(!picked && kTh && cfg.themes){ var ids = Object.keys(cfg.themes); if(ids.length > 1) kTh = ids[(ids.indexOf(kTh) + 1) % ids.length]; }
+  state = fresh(); state.round = rnd; state.level = kLv; if(kTh) state.theme = kTh; if(picked) state.thPick = 1;
+}
 function a2Set(level, theme){
   if(level){ A2LV = level; state.level = level; try{ localStorage.setItem(PREFIX + "a2level.v1", level); }catch(e){} }
-  if(theme){ A2TH = theme; state.theme = theme; }
+  if(theme){ A2TH = theme; state.theme = theme; state.thPick = 1; }
   a2Resolve(); makeChunks(); save();
   a2DrawBars();
   if(!$("qCard").classList.contains("hidden")) go(state.pos);
@@ -227,6 +243,11 @@ function slipFor(s, v){
   if(!sl) return "";
   try{
     if(s.type === "mc" && sl[v] != null && !Array.isArray(sl)) return sl[v];
+    /* multi (1 Dec 2026): {optionIndex: "..."} for a wrong pick, and miss: "..." when a right one is left out */
+    if(s.type === "multi" && !Array.isArray(sl) && Array.isArray(v)){
+      for(var m = 0; m < v.length; m++) if((s.answers || []).indexOf(v[m]) < 0 && sl[v[m]] != null) return sl[v[m]];
+      if(sl.miss && (s.answers || []).some(function(k){ return v.indexOf(k) < 0; })) return sl.miss;
+    }
     if(s.type === "num" && Array.isArray(sl) && v && v.v){
       for(var j = 0; j < sl.length; j++){
         var r = sl[j], box = r.length === 3 ? r[0] : -1, val = r.length === 3 ? r[1] : r[0], say = r[r.length - 1];
@@ -567,6 +588,7 @@ function build(){
         '<div class="topicbar" id="topicBars"></div>' +
         '<div id="a2Real"></div>' +
         '<div id="a2Make"></div>' +
+        '<div id="a2Further"></div>' +
         '<details class="review"><summary>See each question</summary><div id="reviewList"></div></details>' +
         '<div class="qnav" style="margin-top:18px">' +
           '<button class="btn btn-quiet" id="againBtn">Back to the chunks</button>' +
@@ -586,7 +608,7 @@ function build(){
   $("beginBtn").onclick = function(){
     if(state.answers && Object.keys(state.answers).length){
       if(!confirm("Start again from the beginning? Your answers and sparks on this activity will be cleared.")) return;
-      var rnd = (state.round || 0) + 1, kLv = state.level, kTh = state.theme; state = fresh(); state.round = rnd; state.level = kLv; if(kTh) state.theme = kTh;
+      freshRound();
       if(a2()){ a2Pick(); a2Resolve(); makeChunks(); } save();
     }
     go(0);
@@ -609,7 +631,7 @@ function build(){
   $("breakBtn").onclick = showStart;
   $("freshBtn").onclick = function(){
     if(!confirm("Clear everything on this activity and start fresh?")) return;
-    var rnd = (state.round || 0) + 1, kLv = state.level, kTh = state.theme; state = fresh(); state.round = rnd; state.level = kLv; if(kTh) state.theme = kTh;
+    freshRound();
     if(a2()){ a2Pick(); a2Resolve(); makeChunks(); } save(); showStart();
   };
 
@@ -1105,7 +1127,7 @@ function go(i){
     cur.restore(a.value, false);
   }
   if(a2() && a && (a.status === "right1" || a.status === "right2") && s.explain) a2Explain(s, i);
-  if(P()) try{ P().step($("qCard"), { learn: s.type === "learn", boss: isBoss(i), body: body, i: i, k: k }); }catch(e){}
+  if(P()) try{ P().step($("qCard"), { learn: s.type === "learn", boss: isBoss(i), body: body, i: i, k: k, n: chunks.length, fight: fight(k) }); }catch(e){}
   if(F()) try{
     var sts = [];
     for(var q2 = c.from; q2 <= c.to; q2++) sts.push({ learn: steps[q2].type === "learn", status: (state.answers[q2] || {}).status || "", boss: isBoss(q2) });
@@ -1260,6 +1282,8 @@ function hpIntro(body, seen){
 var revealPending = false;
 var BIT_WORDS = EASY ? 30 : 60;
 R.learn = function(s, body, i){
+  /* see: {name, html, fig} adds a second way in beside the card as written for this level (1 Dec 2026) */
+  if(s.see && !(s.routes && s.routes.length)) s = Object.assign({}, s, { routes: [{ name: "Read it", html: s.html, fig: s.fig }, s.see] });
   if(s.routes && s.routes.length){
     /* two or more ways into the same idea: read it, see it, try it */
     body.innerHTML = '<h3 class="learnh">' + s.title + '</h3>' +
@@ -1831,7 +1855,7 @@ function check(giveUp){
     save();
   }
   bump(a.status, $("checkBtn"));
-  if(P()) try{ P().result({ status: a.status, boss: boss, combo: combo || (a.status === "right1" && state.streak === 3) }); }catch(e){}
+  if(P()) try{ P().result({ status: a.status, boss: boss, combo: combo || (a.status === "right1" && state.streak === 3), fight: fight(chunkOf[i]) }); }catch(e){}
   if(F()) try{ F().result({ status: a.status, s: s, i: i, card: $("qCard") }); }catch(e){}
   showFeedback(s, a.status, false);
   if(slip && a.status === "shown") $("qFb").insertAdjacentHTML("beforeend", '<p class="tiny a2slip">The likely slip: ' + slip + '</p>');
@@ -1917,6 +1941,7 @@ function finish(){
   if(a2() && marked && pct >= 0.85) note = "That is strong. If that felt comfortable, the next level up is there whenever you fancy it.";
   $("scoreNote").textContent = note;
   if(a2()) a2Finish();
+  if(a2()) try{ a2Further(); }catch(e){}
 
   $("tally").innerHTML =
     '<div class="tbox big"><b>' + sm.sparks + '</b><span>sparks</span></div>' +
@@ -1986,6 +2011,69 @@ function a2Helped(){
       save();
     };
   });
+}
+
+/* ---------- Go further (1 Dec 2026) ----------
+   An optional card on the finish screen for anyone who wants more: two or three harder questions that use the
+   skill somewhere new, then one open challenge. Unscored, no sparks lost, nothing needed. A pack sets
+     further: { title, intro, qs: [{ type: "mc"|"num"|"text", q, fig, options, answer, a, tol, need, model, why }],
+                challenge: { title, html, ph } }
+   Answers stay in the activity's save (state.further), so it follows the student. */
+function a2Further(){
+  var g = cfg.further, host = $("a2Further");
+  if(!host) return;
+  if(!g || !(g.qs || g.challenge)){ host.innerHTML = ""; return; }
+  state.further = state.further || {};
+  var qs = (g.qs || []).map(function(q){ var o = {}; Object.keys(q).forEach(function(k){ o[k] = lvOf(q.lv) && lvOf(q.lv)[k] !== undefined ? lvOf(q.lv)[k] : q[k]; }); return o; });
+  var open = !!state.further.open;
+  host.innerHTML = '<div class="a2further"><span class="kicker">Go further</span><h4>' + tok(g.title || "Fancy a harder one?") + '</h4>' +
+    '<p class="lead">' + tok(g.intro || "Only if you want more. Nothing here counts against you.") + '</p>' +
+    (open ? "" : '<button class="btn" type="button" id="gfOpen">Go further</button>') + '<div id="gfBody"></div></div>';
+  if(!open){ $("gfOpen").onclick = function(){ state.further.open = 1; save(); a2Further(); }; return; }
+  var body = $("gfBody"), html = "";
+  qs.forEach(function(q, n){
+    var done = state.further[n];
+    html += '<div class="gfq" data-n="' + n + '"><p class="prompt"><b>' + (n + 1) + '.</b> ' + tok(q.q || "") + '</p>' + (q.fig ? '<div class="fig">' + tok(q.fig) + '</div>' : "");
+    if(q.type === "mc"){
+      /* a steady shuffle (the same order every visit), so the right answer is not always first */
+      var ord = (q.options || []).map(function(o, k){ return k; }), hs = 0, qs2 = String(q.q || "") + n;
+      for(var c2 = 0; c2 < qs2.length; c2++) hs = (hs * 31 + qs2.charCodeAt(c2)) >>> 0;
+      for(var j = ord.length - 1; j > 0; j--){ hs = (hs * 1103515245 + 12345) >>> 0; var r = hs % (j + 1), tmp = ord[j]; ord[j] = ord[r]; ord[r] = tmp; }
+      html += '<div class="choices">' + ord.map(function(k){ var o = q.options[k]; return '<button type="button" class="choice' + (done && done.v === k ? (k === q.answer ? " right" : " near") : "") + '" data-k="' + k + '">' + tok(o) + '</button>'; }).join("") + '</div>';
+    }
+    else html += '<div class="gfrow"><input type="text" aria-label="Your answer" value="' + (done ? String(done.v).replace(/"/g, "&quot;") : "") + '"><button type="button" class="btn btn-quiet gfcheck">Check</button></div>';
+    html += '<div class="gffb">' + (done ? gfFeedback(q, done.ok) : "") + '</div></div>';
+  });
+  if(g.challenge){
+    var c = g.challenge;
+    html += '<div class="gfchal"><span class="kicker">Open challenge</span><h4>' + tok(c.title || "Your turn to lead") + '</h4><div class="learnbody">' + tok(c.html || "") + '</div>' +
+      '<textarea rows="4" id="gfText" placeholder="' + tok(c.ph || "Your idea...").replace(/"/g, "&quot;") + '">' + (state.further.text ? String(state.further.text).replace(/</g, "&lt;") : "") + '</textarea><div id="gfSend"></div></div>';
+  }
+  body.innerHTML = html;
+  [].forEach.call(body.querySelectorAll(".gfq"), function(el){
+    var n = +el.getAttribute("data-n"), q = qs[n], fb = el.querySelector(".gffb");
+    var mark = function(v){
+      var ok = false;
+      if(q.type === "mc") ok = v === q.answer;
+      else if(q.type === "num"){ var x = parseNum(v), want = [q.a].concat(q.alts || []); ok = !isNaN(x) && want.some(function(w){ return Math.abs(x - w) <= (q.tol || 0) + 1e-9; }); }
+      else { var t = " " + norm(v) + " "; ok = (q.need || []).every(function(grp){ return grp.some(function(w){ return t.indexOf(" " + norm(tok(w))) >= 0; }); }); }
+      state.further[n] = { v: v, ok: ok }; save();
+      fb.innerHTML = gfFeedback(q, ok);
+      if(q.type === "mc") [].forEach.call(el.querySelectorAll(".choice"), function(b){ var k = +b.getAttribute("data-k"); b.classList.toggle("right", ok && k === v); b.classList.toggle("near", !ok && k === v); });
+    };
+    [].forEach.call(el.querySelectorAll(".choice"), function(b){ b.onclick = function(){ mark(+b.getAttribute("data-k")); }; });
+    var inp = el.querySelector("input"), chk = el.querySelector(".gfcheck");
+    if(chk) chk.onclick = function(){ if(String(inp.value).trim()) mark(inp.value.trim()); };
+    if(inp) inp.onkeydown = function(e){ if(e.key === "Enter") chk.onclick(); };
+  });
+  var ta = $("gfText");
+  if(ta){
+    ta.oninput = function(){ state.further.text = ta.value.slice(0, 2000); save(); };
+    if(window.Base5Send) try{ Base5Send.mount($("gfSend"), { tool: HQNAME + ": " + cfg.title + ", go further", filename: HQ.who.toLowerCase() + "-" + cfg.id + "-further", getText: function(){ return cfg.title + " - " + stripTags(tok((g.challenge && g.challenge.title) || "Open challenge")) + "\n\n" + (ta.value || "(left empty)"); } }); }catch(e){}
+  }
+}
+function gfFeedback(q, ok){
+  return '<p class="' + (ok ? "gfok" : "gfnear") + '"><b>' + (ok ? "Yes." : "Not quite, and that is fine: it is a hard one.") + '</b> ' + tok(q.why || (q.model ? "One way: " + q.model : "")) + '</p>';
 }
 
 /* ---------- Autumn 2 finish: where you'd use this, and something to make ---------- */
@@ -2225,6 +2313,19 @@ function funApi(){
 }
 function unitWord(){ var p = P(); return p && p.unit ? p.unit() : "Chunk"; }
 function unitsWord(){ var u = unitWord().toLowerCase(); return u === "chunk" ? "chunks" : u + "s"; }
+/* the showdown (1 Dec 2026): the last chunk of an activity with three or more chunks is a face-off against a
+   rival from the HQ's world. Each marked question is a move: right knocks the rival back, a slip or Show me just
+   gets a laugh from them. Nobody loses: the rival always goes down in the end. play.js draws it. */
+function fight(k){
+  if(!P() || !cfg || cfg.review || cfg.escape || chunks.length < 3 || k !== chunks.length - 1) return null;
+  var c = chunks[k], total = 0, hits = 0, tried = 0;
+  for(var j = c.from; j <= c.to; j++){
+    var t = steps[j]; if(!scored(t) || t.type === "widget" || t.type === "unlock" || t.stretch) continue;
+    total++; var a = state.answers[j]; if(!a) continue;
+    if(a.status === "right1" || a.status === "right2"){ hits++; tried++; } else if(a.status === "shown" || a.status === "skipped") tried++;
+  }
+  return total >= 2 ? { total: total, hits: hits, tried: tried } : null;
+}
 /* the boss round: the last marked question of a chunk with at least two */
 function isBoss(i){
   if(!P() || !cfg || cfg.review || cfg.escape || !steps[i]) return false;
@@ -2242,7 +2343,7 @@ function run(c){
     var sc = document.createElement("script"), started = false, left = 2;
     var start = function(){ if(started) return; started = true; run(c); };
     var one = function(){ if(--left <= 0) start(); };
-    sc.src = "/egw/play.js?v=1";
+    sc.src = "/egw/play.js?v=2";
     sc.onload = sc.onerror = one;
     var fs = document.createElement("script");
     fs.src = "/egw/fun.js?v=1";

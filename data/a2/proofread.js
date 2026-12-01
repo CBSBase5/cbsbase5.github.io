@@ -467,3 +467,59 @@ function patrolWidget(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Which sentence has no mistakes?",
+   "options": [
+    "The dogs' lead was on its hook by the door.",
+    "The dog's leads was on it's hook by the door.",
+    "The dogs lead was on it's hook by the door.",
+    "The dogs' lead were on its' hook by the door."
+   ],
+   "answer": 0,
+   "why": "Dogs' for more than one dog, its with no apostrophe because it means belonging to it, and was for one lead."
+  },
+  {
+   "type": "mc",
+   "q": "Which sentence needs a comma after the opener?",
+   "options": [
+    "After the long walk home Bonnie fell asleep.",
+    "Bonnie fell asleep after the long walk home.",
+    "Bonnie fell asleep.",
+    "She slept."
+   ],
+   "answer": 0,
+   "why": "The opener \"After the long walk home\" comes first, so a comma separates it from the main clause."
+  },
+  {
+   "type": "text",
+   "q": "Correct this sentence: \"Their going to there friends house later.\"",
+   "need": [
+    [
+     "they're",
+     "they are"
+    ],
+    [
+     "their"
+    ],
+    [
+     "friend's",
+     "friends'"
+    ]
+   ],
+   "model": "They're going to their friend's house later.",
+   "why": "They're = they are. Their = belonging to them. Friend's shows the house belongs to the friend."
+  }
+ ],
+ "challenge": {
+  "title": "Set a trap",
+  "html": "<p>Write three sentences with one mistake hidden in each: an apostrophe, a there/their/they're, and a missing comma. Swap with someone and see if they find them.</p>",
+  "ph": "1. ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["proofread"]);

@@ -491,3 +491,32 @@ function packsQ(need, per, price, what){
   }
 };
 })();
+
+/* 1 Dec 2026: an Extra spicy level, GCSE Higher pitch, for LP only (lvList in /egw/engine.js
+   hides it from everyone else). Steps without an extra version use their Spicy one. */
+(function(P, who){
+if(!P) return;
+function X(name, line, map){
+  if(!P.levels.some(function(l){ return l.id === "extra"; })) P.levels = P.levels.concat([{ id: "extra", name: name, line: line, only: who }]);
+  Object.keys(map).forEach(function(i){
+    var s = P.steps[+i], o = map[i];
+    if(!o.keepFig && !("fig" in o)) o.fig = "";
+    delete o.keepFig;
+    s.lv = s.lv || {}; s.lv.extra = o;
+  });
+}
+X("Head of the family", "Head of the family: a step past Spicy, GCSE Higher pitch. Only if you fancy it: tiny decimals, two step puzzles and best buys.", {
+7: { q: "Find the missing number: <b>0.036 &divide; ? = 0.4</b>", boxes: [{ label: "? =", a: 0.09 }],
+  slips: [[0.9, "Check: 0.036 &divide; 0.9 = 0.04. One place out."], [9, "Check: 0.036 &divide; 9 = 0.004. Much too small an answer."], [0.0144, "That multiplied. The family: 0.036 &divide; 0.4 = ?"]],
+  hint: "Same family: 0.036 &divide; 0.4 = ?", why: "36 &divide; 4 = 9, so 0.036 &divide; 0.4 = <b>0.09</b>. Check: 0.4 &times; 0.09 = 0.036." },
+9: { q: "Jay thinks of a number, multiplies it by 0.4, then takes away 1.5. The answer is 2.7. What was his number?", boxes: [{ label: "Jay's number", a: 10.5 }],
+  slips: [[1.68, "Run it backwards: undo times 0.4 by dividing, not multiplying."], [3, "Undo take away 1.5 by adding 1.5: 2.7 + 1.5 = 4.2."], [4.2, "Nearly: that undoes the take away. Now undo the times 0.4."]],
+  hint: "Backwards: add 1.5, then divide by 0.4.", why: "2.7 + 1.5 = 4.2, and 4.2 &divide; 0.4 = <b>10.5</b>. Check: 10.5 &times; 0.4 = 4.2, take 1.5 is 2.7." },
+12: { q: "You know <b>23 &times; 17 = 391</b>. Use it to work out <b>3.91 &divide; 0.017</b>.", boxes: [{ label: "3.91 &divide; 0.017 =", a: 230 }],
+  slips: [[23, "Check the size: 0.017 is tiny, so the answer is much bigger than 23."], [2.3, "Dividing by a number less than 1 gives a bigger answer."], [2300, "One place too far. Check: 230 &times; 0.017 = 3.91."]],
+  hint: "391 &divide; 17 = 23. Now: how do 3.91 and 0.017 compare to 391 and 17?", why: "3.91 &divide; 0.017 = 3910 &divide; 17 = <b>230</b>. Check: 230 &times; 0.017 = 3.91." },
+19: { q: "Fat balls come in packs of 12 for &pound;3.60, or packs of 30 for &pound;8.40. Jay needs at least 72. What is the cheapest way to buy enough?", boxes: [{ label: "Cheapest cost", a: 20.4, pre: "&pound;" }],
+  slips: [[21.6, "Six packs of 12 works, but mixing sizes is cheaper."], [25.2, "Three packs of 30 is more than he needs, and costs more."], [22.8, "One 30 and four 12s works. Try two 30s and one 12."]],
+  hint: "Try two packs of 30, then top up with 12s.", why: "2 &times; 30 + 1 &times; 12 = 72 exactly: &pound;16.80 + &pound;3.60 = <b>&pound;20.40</b>." }
+});
+})((window.A2PACKS || {})["core-fact-families"], ["LP"]);

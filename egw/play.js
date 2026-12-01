@@ -386,6 +386,8 @@ function step(card, info){
   var sc = ensureScene(card);
   if(!sc) return;
   sc.classList.toggle("is-boss", !!(info && info.boss));
+  if(info && info.fight){ fightCss(); drawFight(info.fight, ""); if(info.body && !info.learn && !info.body.querySelector(".hp-fightline")){ var fl = d.createElement("div"); fl.className = "hp-bossline hp-fightline"; fl.innerHTML = "<b>Showdown</b><span>" + RIVAL.line + "</span>"; info.body.insertBefore(fl, info.body.firstChild); } }
+  else drawFight(null);
   ["do-react", "do-win", "do-miss"].forEach(function(c){ sc.classList.remove(c); });
   if(info && info.learn){
     /* Bonnie peeks in on every other new idea, so she stays a surprise */
@@ -403,6 +405,7 @@ function step(card, info){
 function result(info){
   if(!scene || !info) return;
   var st = info.status;
+  if(info.fight) drawFight(info.fight, st === "right1" || st === "right2" ? "hit" : "laugh");
   if(st === "right1" || st === "right2"){
     if(info.boss) play("do-win", 1600); else play("do-react", 1200);
     if(info.combo) setTimeout(function(){ play("bon-hop", 1500); }, 300);
@@ -462,6 +465,55 @@ function unlockBox(host){
   });
 }
 
+/* ---------- the showdown (1 Dec 2026) ----------
+   The last chunk is a face-off with a rival from the HQ's own world, drawn on the right of the scene with an
+   energy bar. Right answers knock it back; a slip or Show me gets a laugh from it, nothing more. When every
+   question is done the rival goes down, however it went. Originals only: no real teams, brands or characters. */
+var RIVALS = {
+  jt: { name: "The Wall", line: "Get one past The Wall",
+    art: '<rect x="-26" y="-58" width="52" height="58" rx="10" fill="#3a4a5a"/><rect x="-40" y="-52" width="20" height="26" rx="8" fill="#ffd23f"/><rect x="20" y="-52" width="20" height="26" rx="8" fill="#ffd23f"/><circle cx="0" cy="-70" r="15" fill="#e8b48c"/><circle cx="-5" cy="-72" r="2.4" fill="#141a33"/><circle cx="6" cy="-72" r="2.4" fill="#141a33"/><path d="M-10 -84q10 -10 20 0" stroke="#141a33" stroke-width="5" fill="none"/>' },
+  hk: { name: "Old Snapjaw", line: "Land Old Snapjaw",
+    art: '<path d="M-44 -30q30 -30 70 -6q14 -14 22 -18q-2 18 0 36q-8 -4 -22 -18q-40 24 -70 6z" fill="#5d7f4a" stroke="#0a2f38" stroke-width="3"/><circle cx="-28" cy="-30" r="4" fill="#fffdf8"/><circle cx="-27" cy="-30" r="2" fill="#141a33"/><path d="M-44 -26l8 4l-8 4" fill="#fffdf8"/>' },
+  lc: { name: "The Night Porter", line: "Get past the Night Porter",
+    art: '<path d="M-22 0v-60q0 -18 22 -18t22 18v60z" fill="#1d1d2a"/><circle cx="-7" cy="-58" r="3" fill="#ffd23f"/><circle cx="7" cy="-58" r="3" fill="#ffd23f"/><path d="M22 -40l26 -10v20z" fill="#ffd23f" opacity=".8"/><rect x="16" y="-44" width="10" height="8" fill="#6c7a80"/>' },
+  lw: { name: "The Critic", line: "Win over The Critic",
+    art: '<rect x="-20" y="-50" width="40" height="50" rx="8" fill="#5b2a6b"/><circle cx="0" cy="-64" r="15" fill="#f1c7a1"/><rect x="-14" y="-96" width="28" height="22" fill="#141a33"/><rect x="-20" y="-76" width="40" height="5" fill="#141a33"/><circle cx="6" cy="-65" r="5" fill="none" stroke="#ffd23f" stroke-width="2"/><path d="M-6 -56h10" stroke="#141a33" stroke-width="2.5"/>' },
+  lp: { name: "The Glitch", line: "Debug The Glitch",
+    art: '<rect x="-24" y="-60" width="48" height="48" fill="#ff3cac"/><rect x="-10" y="-74" width="22" height="16" fill="#7cf1ff"/><rect x="-14" y="-44" width="8" height="8" fill="#141a33"/><rect x="6" y="-44" width="8" height="8" fill="#141a33"/><rect x="-30" y="-30" width="12" height="12" fill="#7cf1ff"/><rect x="20" y="-24" width="10" height="10" fill="#ffd23f"/>' },
+  egw: { name: "Soggy Biscuit", line: "Out-dunk the Soggy Biscuit",
+    art: '<path d="M-30 -6q-6 -50 30 -56q36 6 30 50q-14 14 -30 2q-16 12 -30 4z" fill="#c8915a" stroke="#141a33" stroke-width="3"/><circle cx="-10" cy="-36" r="3" fill="#141a33"/><circle cx="10" cy="-36" r="3" fill="#141a33"/><path d="M-8 -24q8 -6 16 0" stroke="#141a33" stroke-width="2.5" fill="none"/><path d="M-18 0q2 10 -2 16M18 0q-2 12 2 18" stroke="#c8915a" stroke-width="5" stroke-linecap="round"/>' }
+};
+var RIVAL = RIVALS[W.id] || RIVALS.egw;
+var TAUNTS = ["Ha! Nice try.", "Is that all?", "Missed me!", "Too slow!"];
+var KO = { jt: "Goal! The Wall crumbles.", hk: "Landed! Old Snapjaw is in the net.", lc: "The Night Porter nods off.", lw: "The Critic stands and claps.", lp: "Glitch fixed.", egw: "The Soggy Biscuit falls apart." };
+function drawFight(f, mood){
+  if(!scene) return;
+  var box = scene.querySelector(".hp-fight");
+  if(!f){ if(box) box.remove(); scene.classList.remove("in-fight"); return; }
+  scene.classList.add("in-fight");
+  if(!box){ box = d.createElement("div"); box.className = "hp-fight"; scene.appendChild(box); }
+  var left = f.total ? Math.max(0, 1 - f.hits / f.total) : 1, over = f.tried >= f.total;
+  if(over) left = 0;
+  box.innerHTML = '<div class="hp-fname">' + RIVAL.name + '</div><div class="hp-fbar"><span style="width:' + Math.round(left * 100) + '%"></span></div>' +
+    '<svg class="hp-rival' + (mood ? " " + mood : "") + (over ? " ko" : "") + '" viewBox="-60 -110 120 120">' + RIVAL.art + '</svg>' +
+    (mood === "laugh" ? '<div class="hp-taunt">' + TAUNTS[(f.tried + f.hits) % TAUNTS.length] + '</div>' : "") +
+    (over ? '<div class="hp-ko">' + (KO[W.id] || "KO!") + '</div>' : "");
+}
+var FIGHT_CSS = ".hp-scene.in-fight .hp-tag{display:none}.hp-next-fight{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#141a33;color:#ffd23f;font-size:1rem}.hp-next-fight b{color:#fff}" +
+  ".hp-fight{position:absolute;right:10px;top:6px;bottom:6px;width:180px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none}" +
+  ".hp-fname{font:700 12px/1 Verdana,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px}" +
+  ".hp-fbar{width:120px;height:9px;border-radius:9px;background:rgba(0,0,0,.45);border:2px solid #fff;overflow:hidden}" +
+  ".hp-fbar span{display:block;height:100%;background:#ffd23f;transition:width .6s ease}" +
+  ".hp-rival{width:72px;height:72px;margin-right:22px}" +
+  ".hp-rival.hit{animation:hpHit .55s ease}.hp-rival.laugh{animation:hpLaugh .9s ease}.hp-rival.ko{animation:hpKo .9s ease forwards}" +
+  ".hp-taunt,.hp-ko{position:absolute;right:92px;top:40px;font:700 13px/1.2 Verdana,sans-serif;background:#fff;color:#141a33;padding:5px 9px;border-radius:10px;border:2px solid #141a33;white-space:nowrap}" +
+  ".hp-ko{background:#ffd23f;right:10px;top:auto;bottom:4px}" +
+  "@keyframes hpHit{0%{transform:none}30%{transform:translateX(14px) rotate(8deg)}60%{transform:translateX(-6px)}100%{transform:none}}" +
+  "@keyframes hpLaugh{0%,100%{transform:none}25%{transform:translateY(-6px)}50%{transform:none}75%{transform:translateY(-4px)}}" +
+  "@keyframes hpKo{to{transform:rotate(80deg) translate(10px,18px);opacity:.75}}" +
+  "@media (prefers-reduced-motion:reduce){.hp-rival{animation:none!important}}";
+var fightCssDone = false;
+function fightCss(){ if(fightCssDone) return; fightCssDone = true; var st = d.createElement("style"); st.textContent = FIGHT_CSS; d.head.appendChild(st); }
 function chunkEnd(card, info){
   addCss();
   if(!card) return;
@@ -476,10 +528,16 @@ function chunkEnd(card, info){
   host.className = "hp-endhost";
   trot.parentNode.insertBefore(host, trot.nextSibling);
   unlockBox(host);
+  if(info && info.n >= 3 && info.k === info.n - 2){
+    var t = d.createElement("p"); t.className = "hp-next-fight";
+    t.innerHTML = "<b>Next up: the showdown.</b> " + RIVAL.line + ".";
+    host.parentNode.insertBefore(t, host);
+    fightCss();
+  }
 }
 
 function unit(){ return W.unit; }
 
-window.HQPlay = { unit: unit, step: step, result: result, chunkEnd: chunkEnd, world: W, worlds: WORLDS, v: 1 };
+window.HQPlay = { unit: unit, step: step, result: result, chunkEnd: chunkEnd, world: W, worlds: WORLDS, rival: RIVAL, v: 2 };
 addCss();
 })();

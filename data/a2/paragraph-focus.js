@@ -507,3 +507,64 @@ var BUILD = {
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "A paragraph mentions rain, cold, a broken umbrella and a missed bus, then ends: \"Still, we laughed all the way home.\" What is its focus?",
+   "options": [
+    "Having fun even when things go wrong",
+    "How bad the weather was",
+    "Why umbrellas always break",
+    "Buses being late in the rain"
+   ],
+   "answer": 0,
+   "why": "The details are all bad luck, but the last line turns it: the paragraph is about keeping cheerful."
+  },
+  {
+   "type": "mc",
+   "q": "Which topic sentence best sums up a paragraph about a coach who stays late, gives lifts and buys kit with her own money?",
+   "options": [
+    "The coach would do anything for her team.",
+    "The coach often stays late after training.",
+    "The team has a coach who is very kind.",
+    "Football kit is very expensive to buy."
+   ],
+   "answer": 0,
+   "why": "The focus is the idea that links all the details: her dedication."
+  },
+  {
+   "type": "text",
+   "q": "Write a topic sentence for a paragraph about why dogs make good pets, that gives an idea, not just a word.",
+   "need": [
+    [
+     "dog"
+    ],
+    [
+     "because",
+     "loyal",
+     "friend",
+     "company",
+     "good",
+     "best",
+     "help",
+     "love",
+     "happy",
+     "calm",
+     "make"
+    ]
+   ],
+   "model": "Dogs make good pets because they are loyal friends who get you outside.",
+   "why": "An idea, not just a topic: not \"Dogs.\" but what you are saying about them."
+  }
+ ],
+ "challenge": {
+  "title": "One idea, one paragraph",
+  "html": "<p>Write a paragraph of four or five sentences about something you care about. Start with a topic sentence that states your idea, and make every sentence back it up.</p>",
+  "ph": "My topic sentence: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["paragraph-focus"]);

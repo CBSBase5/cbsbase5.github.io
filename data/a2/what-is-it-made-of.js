@@ -505,3 +505,61 @@ function wrap(t, n, max){ var w = String(t == null ? "" : t).split(/\s+/), out =
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "Why are saucepan handles often made of plastic or wood, while the pan is metal?",
+   "options": [
+    "Metal conducts heat well to cook food; plastic and wood are insulators, so the handle stays cool",
+    "Plastic and wood are stronger than metal, so the handle does not snap",
+    "Plastic and wood are waterproof, so the handle stays dry when washing up",
+    "It is just for looks: metal handles would look too plain and shiny"
+   ],
+   "answer": 0,
+   "why": "Conductors let heat through; insulators slow it down. Each part uses the property it needs."
+  },
+  {
+   "type": "mc",
+   "q": "Which material is made from a resource that will run out?",
+   "options": [
+    "Most plastic, made from oil",
+    "Wood from managed forests",
+    "Wool",
+    "Cotton"
+   ],
+   "answer": 0,
+   "why": "Oil took millions of years to form, so it is not renewable. Trees, sheep and cotton plants can be regrown."
+  },
+  {
+   "type": "text",
+   "q": "Why are electrical wires made of copper covered in plastic? Use the words conductor and insulator.",
+   "need": [
+    [
+     "conduct"
+    ],
+    [
+     "insulat"
+    ]
+   ],
+   "model": "Copper is a good conductor so electricity flows through it, and plastic is an insulator so it stops you getting a shock.",
+   "why": "Copper conducts the electricity; the plastic insulates it to keep people safe."
+  }
+ ],
+ "challenge": {
+  "title": "Design a better lunchbox",
+  "html": "<p>Choose a material for each part of a lunchbox: the box, the lid, the seal, the handle. Give a reason for each, using words like flexible, waterproof, insulator or renewable.</p>",
+  "ph": "Box: ... because..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["what-is-it-made-of"]);
+
+/* 1 Dec 2026: slips (what probably went wrong) for the steps that had none. */
+(function(P){ if(!P) return; var S = P.steps;
+S[15].slips = {"1":"Wool keeps you warm, but it soaks up rain.","2":"Paper goes soggy and tears in the rain.","miss":"There are two waterproof ones. Look for the words waterproof and coated."};
+S[15].lv.mild.slips = {"1":"Wood is strong, but light cannot get through it.","3":"Brick is strong, but you cannot see through it.","miss":"There are two you can see through."};
+S[15].lv.spicy.slips = {"3":"A tent does not need to be see through: you want privacy and shade.","4":"Magnets do nothing for a tent.","miss":"A wild camping tent needs to stay dry, be carried, fold up, and survive wind."};
+})((window.A2PACKS || {})["what-is-it-made-of"]);

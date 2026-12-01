@@ -397,3 +397,56 @@ var GROUPS = '<svg viewBox="0 0 540 200" role="img" aria-label="Three boxes, eac
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "mc",
+   "q": "A leaflet's subheadings are: \"Getting here\", \"What you will see\", \"Tickets\", \"Food\". Which change makes them match in style best?",
+   "options": [
+    "Getting here / Seeing the sights / Buying tickets / Finding food",
+    "Getting here / Sights / Tickets / Where can I eat?",
+    "HOW TO GET HERE / What you will see / tickets / Food!",
+    "Leave them as they are"
+   ],
+   "answer": 0,
+   "why": "Every one starts with an ing word, so the reader can scan them as one set."
+  },
+  {
+   "type": "mc",
+   "q": "A visitor leaflet for a castle. Which order helps the reader most?",
+   "options": [
+    "What is there, getting there, opening times and prices, food, the history in more depth",
+    "The history in depth, food, prices, getting there, what is there",
+    "Food, prices, history, what is there, getting there",
+    "Any order: readers can scan"
+   ],
+   "answer": 0,
+   "why": "Hook them first, then answer the practical questions in the order they will need them. Deep detail goes last for the keen ones."
+  },
+  {
+   "type": "text",
+   "q": "Write a subheading for the section of a leaflet that says what to do if it rains.",
+   "need": [
+    [
+     "rain",
+     "wet",
+     "weather",
+     "indoor",
+     "inside",
+     "shower"
+    ]
+   ],
+   "model": "If it rains: indoor fun",
+   "why": "A good subheading names the situation so a reader can find it fast: If it rains: indoor fun."
+  }
+ ],
+ "challenge": {
+  "title": "Signpost a place you know",
+  "html": "<p>Plan a leaflet for somewhere you like. Write a title and four subheadings in a matching style, in the order a visitor would need them.</p>",
+  "ph": "Title: ... Subheadings: ..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["signposts"]);

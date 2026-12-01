@@ -548,3 +548,39 @@ function fillWidget(el, api){
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "A scale goes from 0 to 1 kg with 20 small gaps. The arrow is on the 13th mark. What does it read, in grams?",
+   "a": 650,
+   "why": "Each gap is 1000 &divide; 20 = 50 g. 13 &times; 50 = <b>650 g</b>."
+  },
+  {
+   "type": "num",
+   "q": "The temperature is &minus;4 &deg;C at night and rises by 11 degrees by midday. What is it at midday?",
+   "a": 7,
+   "why": "&minus;4 + 11 = <b>7 &deg;C</b>."
+  },
+  {
+   "type": "num",
+   "q": "A jug is marked every 25 ml. The water is 3 marks above 500 ml. How much water is there, in litres?",
+   "a": 0.575,
+   "why": "500 + 3 &times; 25 = 575 ml = <b>0.575 litres</b>."
+  }
+ ],
+ "challenge": {
+  "title": "Scale hunt",
+  "html": "<p>Find three scales around you: a ruler, a jug, a thermometer, a speedometer in a picture. For each, say what each small mark is worth and how you worked it out.</p>",
+  "ph": "My ruler: each small mark is..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["read-the-scale"]);
+
+/* 1 Dec 2026: a second way in (a picture first) beside a learn card, read by /egw/engine.js. */
+(function(P){ if(!P) return;
+P.steps[4].see = {"name":"See it","fig":"<svg viewBox=\"0 0 560 170\" role=\"img\" aria-label=\"A scale from 0 to 10 with one mark in the middle. A magnifying glass shows the 10 shared between 2 gaps, so each gap is 5\"><rect width=\"560\" height=\"170\" rx=\"16\" fill=\"#fff7e6\"/><path d=\"M60 110h440\" stroke=\"#141a33\" stroke-width=\"3\"/><path d=\"M60 96v28M280 102v16M500 96v28\" stroke=\"#141a33\" stroke-width=\"3\"/><text x=\"60\" y=\"145\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"16\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">0</text><text x=\"500\" y=\"145\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"16\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">10</text><text x=\"280\" y=\"145\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"18\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#ff5d8f\">?</text><path d=\"M64 88Q170 40 276 88\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\"/><path d=\"M284 88Q390 40 496 88\" fill=\"none\" stroke=\"#19c39a\" stroke-width=\"3\"/><text x=\"170\" y=\"50\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0f7d5e\">gap: 5</text><text x=\"390\" y=\"50\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0f7d5e\">gap: 5</text><text x=\"280\" y=\"26\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"15\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">10 shared by 2 gaps = 5 each</text></svg>","html":"<p>The jump from 0 to 10 is shared between <b>2 gaps</b>, so each gap is worth <b>5</b>. The unlabelled mark in the middle is <b>5</b>.</p>"};
+})((window.A2PACKS || {})["read-the-scale"]);

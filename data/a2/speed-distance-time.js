@@ -490,3 +490,56 @@ var LEGS =
   }
 };
 })();
+
+/* 1 Dec 2026: Go further, on the finish screen, for anyone who wants a harder one (read by /egw/engine.js). */
+(function(P){ if(P) P.further = {
+ "title": "Fancy a harder one?",
+ "qs": [
+  {
+   "type": "num",
+   "q": "A train travels 150 km in 1 hour 15 minutes. What is its average speed in km/h?",
+   "a": 120,
+   "why": "1 hour 15 minutes = 1.25 hours. 150 &divide; 1.25 = <b>120 km/h</b>."
+  },
+  {
+   "type": "num",
+   "q": "Jay drives 60 km at 40 km/h, then 60 km at 60 km/h. What is his average speed for the whole journey?",
+   "a": 48,
+   "why": "Times: 1.5 h and 1 h. 120 km &divide; 2.5 h = <b>48 km/h</b>, not 50."
+  },
+  {
+   "type": "num",
+   "q": "A cheetah runs at 30 m/s. What is that in km/h?",
+   "a": 108,
+   "why": "30 m/s = 30 &times; 3600 = 108,000 m an hour = <b>108 km/h</b>."
+  }
+ ],
+ "challenge": {
+  "title": "Race the planet",
+  "html": "<p>Pick two things to race: a snail, Bonnie, a bus, a plane, light. Find or estimate their speeds and work out how long each takes to go 10 km.</p>",
+  "ph": "Bonnie runs about ... km/h, so 10 km takes..."
+ },
+ "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
+}; })((window.A2PACKS || {})["speed-distance-time"]);
+
+/* 1 Dec 2026: a second way in (a picture first) beside a learn card, read by /egw/engine.js. */
+(function(P){ if(!P) return;
+P.steps[0].see = {"name":"See it","fig":"<svg viewBox=\"0 0 560 170\" role=\"img\" aria-label=\"A road 120 km long split into two halves of 60 km, one for each hour\"><rect width=\"560\" height=\"170\" rx=\"16\" fill=\"#eef6ff\"/><rect x=\"30\" y=\"80\" width=\"500\" height=\"34\" rx=\"6\" fill=\"#5b6180\"/><path d=\"M40 97h480\" stroke=\"#fff\" stroke-width=\"3\" stroke-dasharray=\"16 12\"/><path d=\"M280 70v54\" stroke=\"#ff8a3d\" stroke-width=\"4\"/><text x=\"155\" y=\"62\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"16\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">1st hour: 60 km</text><text x=\"405\" y=\"62\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"16\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\">2nd hour: 60 km</text><text x=\"30\" y=\"145\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"14\" fill=\"#141a33\">0 km</text><text x=\"530\" y=\"145\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"14\" fill=\"#141a33\" text-anchor=\"end\">120 km</text><rect x=\"42\" y=\"86\" width=\"38\" height=\"20\" rx=\"5\" fill=\"#ff5d8f\"/><circle cx=\"52\" cy=\"108\" r=\"5\" fill=\"#141a33\"/><circle cx=\"72\" cy=\"108\" r=\"5\" fill=\"#141a33\"/><text x=\"280\" y=\"30\" font-family=\"Verdana,Arial,sans-serif\" font-size=\"16\" fill=\"#141a33\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#3a8fd6\">120 km in 2 hours = 60 km in each hour</text></svg>","html":"<p>Chop the journey into hours. 120 km over 2 hours is <b>60 km in each hour</b>. That is the speed: <b>60 km/h</b>. Distance shared by time.</p>"};
+})((window.A2PACKS || {})["speed-distance-time"]);
+
+/* 1 Dec 2026: hands-on swaps. These were pick one questions; now the cards get dragged or matched. */
+(function(P){ if(!P) return; var S = P.steps, t3 = S[3].topic, t8 = S[8].topic;
+S[3] = { type: "sort", topic: t3,
+  q: "Sort the cards. Is each one a speed, a distance or a time?",
+  buckets: ["Speed", "Distance", "Time"],
+  cards: [["60 km/h", 0], ["12 m/s", 0], ["80 miles", 1], ["5 km", 1], ["2 hours", 2], ["45 minutes", 2]],
+  hint: "A speed always has two units with a per: km per hour, metres per second.",
+  why: "Speeds say how far in each hour or second (km/h, m/s). Distances are lengths. Times are hours, minutes or seconds.",
+  lv: { spicy: { cards: [["60 km/h", 0], ["12 m/s", 0], ["3 mph", 0], ["400 m", 1], ["80 miles", 1], ["0.5 km", 1], ["1.5 h", 2], ["90 seconds", 2]],
+    why: "Speeds have a per (km/h, m/s, mph). 400 m and 0.5 km are distances. 1.5 h and 90 seconds are times." } } };
+S[8] = { type: "match", topic: t8,
+  q: "Match what you know to the sum that finds the missing one.",
+  pairs: [["Know the distance and the time. Want the speed.", "distance &divide; time"], ["Know the speed and the time. Want the distance.", "speed &times; time"], ["Know the distance and the speed. Want the time.", "distance &divide; speed"]],
+  hint: "Cover the one you want on the triangle. The other two show the sum.",
+  why: "Speed = D &divide; T. Distance = S &times; T. Time = D &divide; S." };
+})((window.A2PACKS || {})["speed-distance-time"]);
