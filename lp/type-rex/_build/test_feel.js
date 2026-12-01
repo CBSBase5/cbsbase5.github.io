@@ -90,6 +90,31 @@ test("Bonnie boss has zoomies and stops for squirrels", function(){
   assert.ok(stopped, "stands still during a squirrel");
 });
 
+test("sitting still loses: a rival ahead of him barely eases off", function(){
+  assert.ok(speedOf(rival({ prog: 0.3 }), 0) >= 5 * 0.88, "rival should keep racing when he does nothing");
+  var op = rival(), t = 0;
+  while(op.prog < 1 && t < 200){ t += 0.05; F.stepRival(op, 0, 0.05, t, seeded(7)); }
+  assert.ok(op.doneAt != null && op.doneAt < 300 / 5 / 0.88 + 1, "rival finishes while he sits still, at " + op.doneAt);
+});
+
+test("who just overtook him, and what it says", function(){
+  var before = F.ahead(0.5, ops([0.1, 0.4, 0.6, 0.45]));
+  var now = ops([0.1, 0.52, 0.6, 0.45]);
+  var by = F.overtook(before, 0.5, now);
+  assert.deepStrictEqual(by.map(function(o){ return o.prog; }), [0.52]);
+  assert.strictEqual(F.overtakeWord({ kind: "pidge" }), "Pidge passed you!");
+});
+
+test("last call: ten seconds after the winner, then the race is over", function(){
+  var o = [{ kind: "bambi", prog: 0.5 }, { kind: "pidge", prog: 0.7 }];
+  assert.deepStrictEqual(F.lastCall(o, 20, 10), { left: null, over: false });
+  o[1].prog = 1; o[1].doneAt = 20;
+  assert.deepStrictEqual(F.lastCall(o, 24, 10), { left: 6, over: false });
+  assert.deepStrictEqual(F.lastCall(o, 30.5, 10), { left: 0, over: true });
+  o[0].prog = 1; o[0].doneAt = 22;
+  assert.strictEqual(F.lastCall(o, 23, 10).over, true, "over when everyone else is home");
+});
+
 test("hold keeps a rival still (for testing)", function(){
   var op = rival({ prog: 0.3, hold: true });
   F.stepRival(op, 0.5, 1, 1, seeded(6));
