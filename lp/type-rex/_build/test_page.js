@@ -295,6 +295,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     await L2.click("#startBtn");
     await race(L2, -1);
     await L2.waitForSelector("#dropBox.on", { timeout: 5000 });
+    await L2.waitForSelector("#dropName", { state: "visible", timeout: 4000 });
     assert.strictEqual(await L2.getAttribute("#dropBox", "data-rarity"), "common");
     await L2.waitForSelector("#dropName", { state: "visible", timeout: 4000 });
     var S = await saved(L2);
@@ -302,17 +303,18 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
   });
 
   await step("a lucky roll can be exotic", async function(){
-    await L2.evaluate("TR.setRng(function(){ return 0.99995; })");
+    await L2.evaluate("TR.setRng(function(){ return 0.9995; })");
     await L2.click("#nextBtn");
     await race(L2, -1);
     await L2.waitForSelector("#dropBox.on", { timeout: 5000 });
+    await L2.waitForSelector("#dropName", { state: "visible", timeout: 4000 });
     assert.strictEqual(await L2.getAttribute("#dropBox", "data-rarity"), "exotic");
     await L2.waitForTimeout(1800);
     assert.ok(/Exotic/i.test(await L2.textContent("#dropBox")), await L2.textContent("#dropBox"));
     await L2.screenshot({ path: path.join(__dirname, "shot-drop.png") });
   });
 
-  await step("no drop under 90% accuracy", async function(){
+  await step("no drop under 92% accuracy", async function(){
     await L2.evaluate("TR.setRng(function(){ return 0.5; })");
     await L2.click("#nextBtn");
     await L2.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
@@ -322,7 +324,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     await L2.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
     if(await L2.isVisible("#pit.on")) return; /* third race lands on the pit stop: no result card to check */
     assert.ok(!(await L2.isVisible("#dropBox.on")), "drop shown");
-    assert.ok(await L2.isVisible("#dropHint"), "hint about 90%");
+    assert.ok(/92%/.test(await L2.textContent("#dropHint")), "hint about 92%");
   });
 
   await step("garage tabs, rarities and equipping", async function(){
@@ -496,6 +498,53 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     await rw.keyboard.type(text);
     await rw.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
     if(await rw.isVisible("#result.on")) assert.strictEqual(await rw.textContent("#resFocus"), want);
+  });
+
+  /* ---------- the top tiers ---------- */
+  var ex = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  ex.on("pageerror", function(e){ errs.push(String(e)); });
+  await ex.goto(URL);
+  await ex.waitForSelector("#home.on");
+
+  await step("an Extinct drop takes over the screen", async function(){
+    await ex.evaluate("TR.setRng(function(){ return 0.999999; })");
+    await ex.click("[data-lv=mild]");
+    await ex.click("#startBtn");
+    await race(ex, -1);
+    assert.strictEqual(await ex.textContent("#resPlace"), "1st", "needs the win for Extinct");
+    await ex.waitForSelector("#takeover.on", { timeout: 6000 });
+    assert.ok(/extinct/i.test(await ex.textContent("#takeover")), await ex.textContent("#takeover"));
+    await ex.screenshot({ path: path.join(__dirname, "shot-extinct.png") });
+    await ex.waitForSelector("#takeover.on", { state: "detached", timeout: 8000 }).catch(function(){});
+    await ex.waitForFunction("!document.querySelector('#takeover.on')", null, { timeout: 8000 });
+    assert.strictEqual(await ex.getAttribute("#dropBox", "data-rarity"), "extinct");
+    await ex.waitForSelector("#dropName", { state: "visible", timeout: 4000 });
+    var S = await saved(ex);
+    assert.ok(Object.keys(S.loot.owned).some(function(id){ return ["amber", "extinction", "fossil"].indexOf(id) >= 0; }), "an Extinct item");
+    await ex.screenshot({ path: path.join(__dirname, "shot-drop-extinct.png") });
+  });
+
+  await step("a near miss says what it nearly was", async function(){
+    await ex.click("#nextBtn");
+    await ex.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    var text = await ex.evaluate("TR.run().text");
+    for(var k = 0; k < Math.ceil(text.length * 0.06); k++) await ex.keyboard.type("#");
+    await ex.keyboard.type(text);
+    await ex.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+    if(await ex.isVisible("#pit.on")) return;
+    await ex.waitForSelector("#dropNearly", { state: "visible", timeout: 5000 });
+    assert.ok(/Extinct/.test(await ex.textContent("#dropNearly")), await ex.textContent("#dropNearly"));
+    assert.ok(/99%/.test(await ex.textContent("#dropNearly")), "says how to keep rolls like that");
+    assert.notStrictEqual(await ex.getAttribute("#dropBox", "data-rarity"), "extinct");
+  });
+
+  await step("garage shows the long odds as 1 in N", async function(){
+    await ex.evaluate("TR.garage()");
+    await ex.click("#gTabs [data-tab=wrap]");
+    var hints = await ex.$$eval(".gitem small", function(r){ return r.map(function(x){ return x.textContent; }); });
+    assert.ok(hints.some(function(h){ return /Meteor drop, 1 in 25,000/.test(h); }), hints.join(" | "));
+    assert.ok(/Cosmic|Meteor|Extinct/.test((await ex.$$eval(".gitem .rar", function(r){ return r.map(function(x){ return x.textContent; }).join(); }))), "new tiers listed");
+    await ex.screenshot({ path: path.join(__dirname, "shot-garage-tiers.png"), fullPage: true });
   });
 
   /* ---------- dynamic lighting ---------- */

@@ -172,6 +172,21 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 .dropbox .btn{font-size:1rem;padding:6px 18px}
 .dropbox[data-rarity=exotic]{--rc:#fff;animation:exo 2.4s linear infinite}
 @keyframes exo{0%{border-color:#ff2e88}33%{border-color:#2de2e6}66%{border-color:#ffd23f}100%{border-color:#ff2e88}}
+.dropbox[data-rarity=cosmic],.gitem[data-rarity=cosmic]{animation:cosmo 3s ease-in-out infinite}
+.dropbox[data-rarity=meteor],.gitem[data-rarity=meteor]{animation:molten 1.1s ease-in-out infinite}
+.dropbox[data-rarity=extinct],.gitem[data-rarity=extinct]{animation:fossil 2.8s ease-in-out infinite}
+@keyframes cosmo{0%,100%{border-color:#8f7bff;box-shadow:0 0 24px rgba(143,123,255,.5)}50%{border-color:#2de2e6;box-shadow:0 0 40px rgba(45,226,230,.55)}}
+@keyframes molten{0%,100%{border-color:#ff4d1a;box-shadow:0 0 22px rgba(255,77,26,.55)}50%{border-color:#ffd23f;box-shadow:0 0 40px rgba(255,176,0,.7)}}
+@keyframes fossil{0%,100%{border-color:#f4e2b8;box-shadow:0 0 18px rgba(244,226,184,.35)}50%{border-color:#ffb000;box-shadow:0 0 44px rgba(255,176,0,.6)}}
+.dropbox [hidden]{display:none!important}
+.dropnearly{margin-top:6px;color:var(--sun);font:400 1.15rem var(--display);letter-spacing:.05em;text-transform:uppercase}
+.takeover{position:fixed;inset:0;z-index:80;display:none;cursor:pointer;background:#05031a}
+.takeover.on{display:block}
+.takeover.rumble{animation:boxshake .26s linear 4}
+.takeover canvas{position:absolute;inset:0;width:100%;height:100%}
+.tostamp{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) skewX(-10deg);text-align:center;font:400 clamp(4rem,16vw,13rem)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 0 30px var(--tc,#fff),6px 6px 0 #0d0618;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+.tostamp small{display:block;font:700 clamp(1rem,2.4vw,1.6rem) var(--body);letter-spacing:.1em;text-shadow:none;color:#ffd6ea;margin-top:10px;transform:skewX(10deg)}
+@keyframes stamp{0%{opacity:0;transform:translateY(-50%) skewX(-10deg) scale(2.6)}100%{opacity:1;transform:translateY(-50%) skewX(-10deg) scale(1)}}
 .drophint{margin-top:12px;color:var(--muted);font-weight:700}
 .feats{margin-top:12px}
 .feats div{display:inline-block;margin:4px 8px 0 0;padding:6px 12px;border:2px solid var(--gold);color:var(--gold);font:400 1.1rem var(--display);letter-spacing:.05em;text-transform:uppercase;transform:skewX(-10deg)}
@@ -225,7 +240,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
 .egg canvas{animation:eggzoom 1.6s ease forwards}
 @keyframes eggzoom{0%{transform:scale(.2) rotate(-10deg);opacity:0}25%{transform:scale(1.1) rotate(3deg);opacity:1}80%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.2);opacity:0}}
 @media (max-width:760px){.tiles,.prompts{grid-template-columns:1fr}.resgrid,.dropbox.on{grid-template-columns:1fr}.lights i{width:40px;height:40px}.hero .over{left:12px;top:10px}.title{font-size:2.6rem}.bigstart{margin-top:10px}}
-@media (prefers-reduced-motion:reduce){.racebox.shake,.place.slam,.count.go,.count.goo,.rpop,.screen.on,.egg canvas,.passage .just,.passage .shake,.pop,.confetti i,.combo.bump b,.caret,.dropbox,.gitem{animation:none}.caret{transition:none}}
+@media (prefers-reduced-motion:reduce){.racebox.shake,.place.slam,.count.go,.count.goo,.rpop,.screen.on,.egg canvas,.passage .just,.passage .shake,.pop,.confetti i,.combo.bump b,.caret,.dropbox,.gitem,.takeover.rumble,.tostamp{animation:none}.caret{transition:none}}
 </style>
 </head>
 <body>
@@ -292,7 +307,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
       </div>
       <ul id="resSlips"></ul>
       <div class="dropbox" id="dropBox" data-rarity=""><canvas id="dropCv" width="600" height="340"></canvas>
-        <div><div class="dropr" id="dropRar"></div><div class="dropn" id="dropName" hidden></div><div class="dropkind" id="dropKind"></div>
+        <div><div class="dropr" id="dropRar"></div><div class="dropn" id="dropName" hidden></div><div class="dropkind" id="dropKind"></div><div class="dropnearly" id="dropNearly" hidden></div>
           <div class="btns"><button class="btn teal" id="dropEquip" type="button" hidden>Use it</button></div></div></div>
       <div class="drophint" id="dropHint" hidden>Drops roll on races at 92% accuracy or more.</div>
       <div class="feats" id="featBox"></div>
@@ -302,6 +317,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
       </div>
     </div>
   </section>
+  <div class="takeover" id="takeover" aria-live="polite"><canvas id="toCv"></canvas><div class="tostamp" id="toStamp"></div></div>
 
   <!-- pit stop -->
   <section class="screen" id="pit">
@@ -1086,49 +1102,94 @@ function confetti(){
 /* ---------------- drops: the reveal ---------------- */
 var KIND = { car: "Car", wrap: "Wrap", trail: "Trail", drip: "Drip" };
 function rarityCss(r){ var R = LOOT.rarity(r) || {}; return R.color === "spectrum" ? "#fff" : R.color; }
-function preview(c, w, h, it){
+function preview(c, w, h, it, fx){
   c.clearRect(0, 0, w, h);
   var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#1b0b3a"); g.addColorStop(1, "#0d0618"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  if(fx && it.rarity && RANKS.indexOf(it.rarity) >= RANKS.indexOf("legendary")) ART.rarityFx(c, w, h, it.rarity);
   var cx = w / 2, cy = h * 0.62, s = Math.min(w / 260, h / 150);
   if(it.kind === "car") ART.car(c, cx, cy, s, it.id, it.id === "flamingo" ? 0 : S.paint, "dino");
   else if(it.kind === "wrap") ART.car(c, cx, cy, s, "vice", Math.max(0, ART.paintIndex(it.id)), null);
   else if(it.kind === "trail"){ ART.trail(c, cx - 30 * s, cy - 4 * s, s, it.id, 3, "rawr"); ART.car(c, cx + 50 * s, cy, s * 0.9, S.car, S.paint, "dino"); }
-  else ART.dino(c, cx, cy - 6 * s, s * 0.9, "wave", it.id);
+  else ART.dino(c, cx - 10 * s, h * 0.78, s * 0.62, "wave", it.id);
 }
-var revealTimer = null;
+var revealTimer = null, takeTimer = null;
+function nearlyLine(d, acc){
+  var n = LOOT.rarity(d.nearly).name, need = RANKS.indexOf(d.nearly) <= RANKS.indexOf("exotic") ? "96% accuracy" : d.nearly === "extinct" && acc >= 99 ? "a win" : d.nearly === "extinct" ? "99% and a win" : "99% accuracy";
+  return "Nearly " + n + "! " + need.charAt(0).toUpperCase() + need.slice(1) + " keeps rolls like that.";
+}
+/* Cosmic and up: the whole screen goes over to the drop for a moment */
+function takeover(r){
+  var el = $("takeover"), cv = $("toCv"), t0 = now(), dur = TEST ? 1200 : 3200;
+  cv.width = Math.min(1600, window.innerWidth); cv.height = Math.min(1000, window.innerHeight);
+  var c = cv.getContext("2d");
+  el.style.setProperty("--tc", rarityCss(r));
+  $("toStamp").innerHTML = esc(LOOT.rarity(r).name) + "<small>" + esc(LOOT.oddsText(r)) + "</small>";
+  el.classList.remove("rumble"); void el.offsetWidth;
+  el.classList.add("on"); if(r === "meteor" || r === "extinct") el.classList.add("rumble");
+  function end(){ clearInterval(takeTimer); el.classList.remove("on", "rumble"); }
+  el.onclick = end;
+  clearInterval(takeTimer);
+  takeTimer = setInterval(function(){
+    var e = now() - t0; ART.t = e / 1000;
+    c.fillStyle = "#05031a"; c.fillRect(0, 0, cv.width, cv.height);
+    ART.rarityFx(c, cv.width, cv.height, r);
+    if(e < 260){ c.fillStyle = "rgba(255,255,255," + (0.8 * (1 - e / 260)) + ")"; c.fillRect(0, 0, cv.width, cv.height); }
+    if(e > dur) end();
+  }, 40);
+  sfx.rev(3); sfx.chime(4); setTimeout(function(){ sfx.chime(3); }, 260);
+}
 function reveal(st, where){
   var box = $("dropBox"), hint = $("dropHint"), fb = $("featBox");
   clearInterval(revealTimer);
   fb.innerHTML = (st.feats || []).map(function(it){ return "<div>Unlocked: " + esc(it.name) + " (" + esc(LOOT.rarity(it.rarity).name) + ")</div>"; }).join("");
   if(where === "pit"){ $("pitLine").textContent += st.drop && st.drop.item ? " Drop: " + st.drop.item.name + " (" + LOOT.rarity(st.drop.item.rarity).name + ")." : ""; if(st.feats && st.feats.length) $("pitLine").textContent += " Unlocked: " + st.feats.map(function(i){ return i.name; }).join(", ") + "."; return; }
   hint.hidden = !!st.drop || st.acc >= LOOT.MIN_ACC;
+  $("dropNearly").hidden = true;
   if(!st.drop){ box.classList.remove("on"); return; }
-  var rr = st.drop.rarity, it = st.drop.item, col = rarityCss(rr);
-  box.setAttribute("data-rarity", rr);
-  box.style.setProperty("--rc", col); box.style.setProperty("--rg", col + "55");
-  $("dropRar").textContent = LOOT.rarity(rr).name + " drop";
+  var rr = st.drop.rarity, it = st.drop.item, rank = RANKS.indexOf(rr);
+  box.setAttribute("data-rarity", "");
+  box.style.setProperty("--rc", "#b9c4d0"); box.style.setProperty("--rg", "transparent");
+  $("dropRar").textContent = "";
   $("dropName").hidden = true; $("dropKind").textContent = ""; $("dropEquip").hidden = true;
   box.classList.add("on");
-  var c = $("dropCv").getContext("2d"), t0 = now(), shake = TR.TEST ? 120 : 1100;
+  /* the crate climbs tier by tier up to what he rolled, then bursts */
+  var c = $("dropCv").getContext("2d"), t0 = now(), stepMs = TEST ? 15 : 280, shake = (rank + 1) * stepMs + (TEST ? 60 : 650), lastTier = -1, parts = [], flashAt = 0;
   revealTimer = setInterval(function(){
     var el = now() - t0; ART.t = el / 1000;
     if(el < shake){
+      var tier = Math.min(rank, Math.floor(el / stepMs)), shown = RANKS[tier];
+      if(tier !== lastTier){ lastTier = tier; if(tier > 0) sfx.pip(); var col0 = rarityCss(shown); box.style.setProperty("--rc", col0); $("dropRar").textContent = LOOT.rarity(shown).name + "..."; }
       c.clearRect(0, 0, 600, 340); c.fillStyle = "#0d0618"; c.fillRect(0, 0, 600, 340);
-      c.save(); c.translate(Math.sin(el / 30) * (el / shake) * 6, 0); ART.crate(c, 300, 210, 1.6, rr); c.restore();
+      if(tier >= 3) ART.rarityFx(c, 600, 340, shown);
+      var amp = (2 + tier * 1.6) * Math.min(1, el / shake + 0.2);
+      c.save(); c.translate(Math.sin(el / 26) * amp, Math.cos(el / 37) * amp * 0.4); ART.crate(c, 300, 210, 1.6 + tier * 0.03, shown); c.restore();
       return;
     }
     if(!box.getAttribute("data-open")){
       box.setAttribute("data-open", "1");
+      var col = rarityCss(rr);
+      box.setAttribute("data-rarity", rr);
+      box.style.setProperty("--rc", col); box.style.setProperty("--rg", col + "55");
+      $("dropRar").textContent = LOOT.rarity(rr).name + " drop";
       if(it){
         $("dropName").textContent = it.name; $("dropName").hidden = false;
         $("dropKind").textContent = KIND[it.kind] + (it.rarity !== rr ? " (all your " + LOOT.rarity(rr).name + " ones are collected, so here is the best one left)" : "");
-        $("dropEquip").hidden = false;
+        $("dropEquip").hidden = false; $("dropEquip").textContent = "Use it";
         $("dropEquip").onclick = function(){ equip(it); $("dropEquip").textContent = "On!"; };
       }else{ $("dropName").textContent = "Already yours"; $("dropName").hidden = false; $("dropKind").textContent = "Every " + LOOT.rarity(rr).name + " one is in your garage."; }
-      if(["legendary", "mythic", "exotic"].indexOf(rr) >= 0){ confetti(); sfx.chime(4); } else sfx.chime(2);
+      if(st.drop.nearly){ $("dropNearly").textContent = nearlyLine(st.drop, st.acc); $("dropNearly").hidden = false; }
+      flashAt = now();
+      for(var k = 0; k < 18 + rank * 14; k++){ var a = Math.random() * Math.PI * 2, v = 2 + Math.random() * (4 + rank); parts.push({ x: 300, y: 190, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, life: 1, r: 2 + Math.random() * 3 }); }
+      if(rank >= RANKS.indexOf("cosmic")) takeover(rr);
+      else if(rank >= RANKS.indexOf("legendary")){ confetti(); sfx.chime(4); } else sfx.chime(2);
     }
-    if(it) preview(c, 600, 340, it);
-    if(el > 9000 || !$("result").classList.contains("on")){ clearInterval(revealTimer); }
+    if(it) preview(c, 600, 340, it, true);
+    else{ c.fillStyle = "#0d0618"; c.fillRect(0, 0, 600, 340); if(rank >= 3) ART.rarityFx(c, 600, 340, rr); }
+    var pc = ART.rarityColor(rr);
+    parts = parts.filter(function(q){ q.x += q.vx; q.y += q.vy; q.vy += 0.08; q.life -= 0.025; return q.life > 0; });
+    c.save(); c.globalCompositeOperation = "lighter"; parts.forEach(function(q){ c.globalAlpha = q.life; c.fillStyle = pc; c.beginPath(); c.arc(q.x, q.y, q.r, 0, Math.PI * 2); c.fill(); }); c.restore();
+    var fe = now() - flashAt; if(fe < 300){ c.fillStyle = "rgba(255,255,255," + (0.7 * (1 - fe / 300)) + ")"; c.fillRect(0, 0, 600, 340); }
+    if(now() - t0 > 30000 || !$("result").classList.contains("on")){ clearInterval(revealTimer); }
   }, 40);
   box.removeAttribute("data-open");
 }
@@ -1221,12 +1282,21 @@ function garage(){
       (x.own ? (isOn(x) ? "<small>On</small>" : "") : (x.pct != null ? '<div class="bar"><i style="width:' + x.pct + '%"></i></div>' : "") + "<small>" + esc(x.hint) + "</small>") + "</div>";
   });
   $("gGrid").innerHTML = h;
+  var live = [];
   Array.prototype.forEach.call(document.querySelectorAll("#gGrid .gitem"), function(el, i){
     var x = list[i], c = el.querySelector("canvas").getContext("2d");
-    ART.t = 0.6; preview(c, 300, 170, x);
+    ART.t = 0.6; preview(c, 300, 170, x, x.own);
+    if(x.own && RANKS.indexOf(x.rarity) >= RANKS.indexOf("legendary")) live.push([c, x]);
     if(x.own) el.onclick = function(){ equip(x); garage(); };
   });
+  /* the rare ones move */
+  clearInterval(gAnim);
+  if(live.length) gAnim = setInterval(function(){
+    if(!$("garage").classList.contains("on")){ clearInterval(gAnim); return; }
+    ART.t = now() / 1000; live.forEach(function(p){ preview(p[0], 300, 170, p[1], true); });
+  }, 60);
 }
+var gAnim = null;
 $("garageBtn").onclick = garage;
 $("modeGarage").onclick = garage;
 TR.garage = garage;
