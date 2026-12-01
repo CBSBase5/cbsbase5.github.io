@@ -20,6 +20,11 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     assert.strictEqual(moods[1], 12, "dino, Jay and Bonnie in every mood");
     assert.ok(info.silly, "a silly car");
     assert.deepStrictEqual(info.poses, ["drive", "rawr", "wave", "lean"]);
+    /* Jay's haircut (Dec 2026): skin fade on the sides, messy on top */
+    var hair = await p.evaluate("(function(){ var cv = document.createElement('canvas'); cv.width = 200; cv.height = 200; var c = cv.getContext('2d'); c.fillStyle = '#2a1446'; c.fillRect(0, 0, 200, 200); TypeRexArt.jay(c, 100, 110, 2, 'focus');" +
+      " function px(x, y){ var d = c.getImageData(100 + x * 2, 110 + y * 2, 1, 1).data; return d[0] + d[1] + d[2]; } return { temple: px(-21, -12), top: px(0, -34) }; })()");
+    assert.ok(hair.temple > 380, "sides should be faded to skin, got " + hair.temple);
+    assert.ok(hair.top < 330, "top should be hair, got " + hair.top);
     var card = await p.evaluate("(function(){ var c = TypeRexArt.card({ mode: 'track', wpm: 34, acc: 97, car: 'comet', paint: 0, line: 'Rush hour' }); return [c.width, c.height]; })()");
     assert.deepStrictEqual(card, [1200, 675]);
     await p.screenshot({ path: path.join(__dirname, "art.png"), fullPage: true });

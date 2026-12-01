@@ -9,7 +9,7 @@
      beanie with a bobble, two dark dot eyes. x, y = middle of body.
    TypeRexArt.car(ctx, x, y, s, carId, paint, driver)
      driver: "dino" | "jay" | "bonnie" | "ghost" | null. x, y = car middle.
-   TypeRexArt.jay(ctx, x, y, s, mood)      head and shoulders, messy hair, big brows
+   TypeRexArt.jay(ctx, x, y, s, mood)      head and shoulders, skin fade with a messy top, big brows
    TypeRexArt.bonnie(ctx, x, y, s, mood)   brown toy poodle, no tail
    TypeRexArt.moods  focus | happy | wince | rawr; TypeRexArt.mood is the driver's mood
    TypeRexArt.train(ctx, x, y, s, t) x = left end, y = rail, t = seconds
@@ -255,11 +255,25 @@ A.jay = function(c, x, y, s, mood){
   var headP = [function(k){ k.moveTo(24, -4); k.bezierCurveTo(26, -30, 14, -36, 0, -36); k.bezierCurveTo(-14, -36, -26, -30, -24, -4); k.bezierCurveTo(-22, 14, -10, 24, 0, 24); k.bezierCurveTo(10, 24, 22, 14, 24, -4); k.closePath(); }];
   ell(c, -25, 0, 6, 8, SK, BLACK, 3); ell(c, 25, 0, 6, 8, SK, BLACK, 3);
   inked(c, headP, SK, SKD, { sx: -26, sy: 14, sr: 22, rimCol: RIM2, rx0: -10, ry0: 20, rx1: 30, ry1: -20 });
-  /* messy hair: a back mass, then tufts, then highlights */
-  var tufts = [[-22, -22, 10], [-14, -32, 11], [-2, -36, 12], [11, -34, 11], [21, -25, 10], [-24, -10, 7], [24, -12, 7], [-6, -44, 8], [8, -45, 7], [17, -40, 7], [-17, -40, 7]];
-  tufts.forEach(function(t){ ell(c, t[0], t[1], t[2] + 2.5, t[2] * 0.9 + 2.5, BLACK); });
-  tufts.forEach(function(t, i){ ell(c, t[0], t[1], t[2], t[2] * 0.9, i % 3 ? HR : HRD); });
-  [[-12, -36, -4, -42], [4, -40, 12, -44], [-20, -26, -14, -32], [14, -30, 20, -34]].forEach(function(h){ line(c, h, HRL, 2.6); });
+  /* haircut (Dec 2026): skin fade on the sides, messy on top */
+  c.save(); shape(c, headP); c.clip();
+  [-1, 1].forEach(function(side){
+    var g = c.createLinearGradient(0, -30, 0, 4);
+    g.addColorStop(0, "rgba(74,44,23,.75)"); g.addColorStop(0.45, "rgba(74,44,23,.32)"); g.addColorStop(1, "rgba(74,44,23,0)");
+    c.fillStyle = g; c.beginPath(); c.ellipse(side * 22, -14, 9, 20, side * 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "rgba(60,34,16,.35)";
+    for(var d = 0; d < 14; d++){ var dx = side * (16 + (d * 7) % 9), dy = -26 + (d * 11) % 22; c.fillRect(dx, dy, 1.2, 1.2); }
+  });
+  c.restore();
+  /* the messy top: a mass, then curly tufts flicking every way, then highlights */
+  var tufts = [[-15, -30, 10], [-4, -35, 12], [9, -34, 11], [18, -28, 8], [-20, -24, 6], [-8, -43, 8], [5, -45, 8], [15, -40, 7], [-16, -38, 7]];
+  tufts.forEach(function(t){ ell(c, t[0], t[1], t[2] + 2.5, t[2] * 0.85 + 2.5, BLACK); });
+  tufts.forEach(function(t, i){ ell(c, t[0], t[1], t[2], t[2] * 0.85, i % 3 ? HR : HRD); });
+  [[-10, -46, -16, -54, -8, -52], [2, -50, 4, -58, 9, -51], [12, -45, 20, -50, 17, -43], [-19, -36, -27, -38, -22, -32], [19, -34, 26, -33, 21, -29]].forEach(function(f){
+    c.beginPath(); c.moveTo(f[0], f[1]); c.quadraticCurveTo(f[2], f[3], f[4], f[5]); c.closePath();
+    c.fillStyle = HR; c.fill(); c.strokeStyle = BLACK; c.lineWidth = 2; c.stroke();
+  });
+  [[-12, -38, -5, -44], [3, -42, 10, -46], [-18, -30, -13, -35], [13, -33, 18, -37]].forEach(function(h){ line(c, h, HRL, 2.6); });
   /* face by mood */
   var brows = { happy: [[-17, -10, -5, -13], [5, -13, 17, -10]], focus: [[-17, -12, -5, -9], [5, -9, 17, -12]],
     wince: [[-17, -9, -11, -13, -5, -10], [5, -10, 11, -13, 17, -9]], rawr: [[-18, -14, -4, -8], [4, -8, 18, -14]] }[mood] || [[-17, -11, -5, -11], [5, -11, 17, -11]];
