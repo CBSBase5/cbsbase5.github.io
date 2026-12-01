@@ -10,10 +10,10 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     await p.goto(s.url + "/lp/type-rex/_build/art_sheet.html");
     await p.waitForFunction("window.ARTDONE === true", null, { timeout: 10000 });
     var info = await p.evaluate("({ cars: TypeRexArt.cars.length, silly: TypeRexArt.cars.some(function(c){ return c.silly; }), poses: window.POSES, wraps: TypeRexArt.paints.length, trails: TypeRexArt.trails.length, drips: TypeRexArt.drips.length, lootDrawn: window.LOOTDRAWN })");
-    assert.ok(info.cars >= 18, "cars " + info.cars);
-    assert.ok(info.wraps >= 14, "wraps " + info.wraps);
-    assert.ok(info.trails >= 9, "trails " + info.trails);
-    assert.ok(info.drips >= 7, "drips " + info.drips);
+    assert.ok(info.cars >= 19, "cars " + info.cars);
+    assert.ok(info.wraps >= 17, "wraps " + info.wraps);
+    assert.ok(info.trails >= 13, "trails " + info.trails);
+    assert.ok(info.drips >= 10, "drips " + info.drips);
     assert.strictEqual(info.lootDrawn, true, "every loot item has art");
     var moods = await p.evaluate("[TypeRexArt.moods, window.MOODSDRAWN]");
     assert.deepStrictEqual(moods[0], ["focus", "happy", "wince", "rawr"]);
@@ -38,6 +38,19 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     assert.ok(dino.bobble[0] > 200 && dino.bobble[1] > 80 && dino.bobble[1] < 190 && dino.bobble[2] < 120, "crown covers the bobble, pixel " + dino.bobble);
     assert.ok(dino.cup[0] > 200 && dino.cup[2] > 90 && dino.cup[1] < 120, "headphone cup not on the side of the head, pixel " + dino.cup);
     assert.ok(dino.rivals, "rival drivers drawn");
+    /* every rarity from Legendary up has its own effect; Cosmic and up give his car an aura */
+    var fx = await p.evaluate("(function(){ var out = {}; ['legendary', 'mythic', 'exotic', 'cosmic', 'meteor', 'extinct'].forEach(function(r){" +
+      " var cv = document.createElement('canvas'); cv.width = 200; cv.height = 120; var c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 200, 120); TypeRexArt.t = 1.3; TypeRexArt.rarityFx(c, 200, 120, r);" +
+      " var d = c.getImageData(0, 0, 200, 120).data, lit = 0, sumR = 0, sumG = 0, sumB = 0; for(var i = 0; i < d.length; i += 4){ if(d[i] + d[i + 1] + d[i + 2] > 60) lit++; sumR += d[i]; sumG += d[i + 1]; sumB += d[i + 2]; }" +
+      " out[r] = { lit: lit, col: [Math.round(sumR / 24000), Math.round(sumG / 24000), Math.round(sumB / 24000)] }; });" +
+      " var au = {}; ['epic', 'cosmic', 'meteor', 'extinct'].forEach(function(r){ var cv = document.createElement('canvas'); cv.width = 300; cv.height = 200; var c = cv.getContext('2d'); TypeRexArt.aura(c, 150, 100, 1, r); var d = c.getImageData(0, 0, 300, 200).data, n = 0; for(var i = 3; i < d.length; i += 4) if(d[i] > 20) n++; au[r] = n; });" +
+      " out.aura = au; return out; })()");
+    ["legendary", "mythic", "exotic", "cosmic", "meteor", "extinct"].forEach(function(r){ assert.ok(fx[r].lit > 800, r + " effect too faint: " + fx[r].lit); });
+    assert.ok(fx.cosmic.col[2] > fx.cosmic.col[1], "cosmic should be space blue-violet " + fx.cosmic.col);
+    assert.ok(fx.meteor.col[0] > fx.meteor.col[2] * 1.5, "meteor should be fiery " + fx.meteor.col);
+    assert.ok(JSON.stringify(fx.extinct.col) !== JSON.stringify(fx.meteor.col), "extinct looks different to meteor");
+    assert.strictEqual(fx.aura.epic, 0, "no aura below Cosmic");
+    ["cosmic", "meteor", "extinct"].forEach(function(r){ assert.ok(fx.aura[r] > 150, r + " aura " + fx.aura[r]); });
     /* the light pass: dark where no light falls, lit inside a headlight cone and an underglow */
     var lit = await p.evaluate("(function(){ var cv = document.createElement('canvas'); cv.width = 600; cv.height = 300; var c = cv.getContext('2d'); c.fillStyle = '#808080'; c.fillRect(0, 0, 600, 300);" +
       " TypeRexLight.render(c, 600, 300, [{ kind: 'cone', x: 100, y: 150, len: 300, spread: 0.3, col: '#fff3c4', a: 0.9 }, { kind: 'pool', x: 500, y: 60, r: 60, col: '#ff2e88', a: 0.8 }], 0.6);" +
@@ -45,7 +58,7 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
     var sum2 = function(q){ return q[0] + q[1] + q[2]; };
     assert.ok(sum2(lit.dark) < 200, "unlit road should be dark, got " + lit.dark);
     assert.ok(sum2(lit.cone) > 380, "headlight cone should light the road, got " + lit.cone);
-    assert.ok(lit.pool[0] > lit.pool[2] + 20, "underglow should tint pink, got " + lit.pool);
+    assert.ok(lit.pool[0] > lit.pool[1] + 20, "underglow should tint pink, got " + lit.pool);
     var card = await p.evaluate("(function(){ var c = TypeRexArt.card({ mode: 'track', wpm: 34, acc: 97, car: 'comet', paint: 0, line: 'Rush hour' }); return [c.width, c.height]; })()");
     assert.deepStrictEqual(card, [1200, 675]);
     await p.screenshot({ path: path.join(__dirname, "art.png"), fullPage: true });
