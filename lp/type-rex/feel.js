@@ -8,6 +8,7 @@
    TypeRexFeel.overtakeWord(op)        "Bambi passed you!"
    TypeRexFeel.lastCall(ops, t, secs)  { left, over }: once a rival finishes the
                                        rest get secs to get home, then it is over
+   TypeRexFeel.photoFinish(shown, ops, gap) a rival crossed within gap secs of him
    TypeRexFeel.enginePitch(wpm, heat)  hum frequency in Hz, capped
    TypeRexFeel.stepRival(op, lpProg, dt, t, rng)  rival pacing and boss tricks (see below)
    ops: [{ kind, prog }] with prog 0..1. ASCII only.
@@ -26,6 +27,9 @@ function overtook(before, mine, ops){
   return (ops || []).filter(function(o, i){ return !was[i] && (o.prog || 0) > mine; });
 }
 function overtakeWord(o){ return (o && NAMES[o.kind] ? NAMES[o.kind] : "Someone") + " passed you!"; }
+function photoFinish(shown, ops, gap){
+  return (ops || []).some(function(o){ return o.doneAt != null && Math.abs(o.doneAt - shown) <= gap; });
+}
 function lastCall(ops, t, secs){
   var first = null, all = (ops || []).length > 0;
   (ops || []).forEach(function(o){ if(o.doneAt != null){ if(first === null || o.doneAt < first) first = o.doneAt; } else all = false; });
@@ -69,7 +73,7 @@ function stepRival(op, lpProg, dt, t, rng){
   return ev;
 }
 function enginePitch(wpm, heat){ return Math.min(260, 55 + Math.max(0, wpm || 0) * 1.6 + (heat || 0) * 12); }
-var TypeRexFeel = { place: place, ahead: ahead, passed: passed, passWord: passWord, overtook: overtook, overtakeWord: overtakeWord, lastCall: lastCall, enginePitch: enginePitch, stepRival: stepRival, NAMES: NAMES, FINAL: FINAL };
+var TypeRexFeel = { place: place, ahead: ahead, passed: passed, passWord: passWord, overtook: overtook, overtakeWord: overtakeWord, lastCall: lastCall, photoFinish: photoFinish, enginePitch: enginePitch, stepRival: stepRival, NAMES: NAMES, FINAL: FINAL };
 if(typeof module !== "undefined" && module.exports) module.exports = TypeRexFeel;
 else root.TypeRexFeel = TypeRexFeel;
 })(this);

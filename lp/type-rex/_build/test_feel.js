@@ -115,6 +115,12 @@ test("last call: ten seconds after the winner, then the race is over", function(
   assert.strictEqual(F.lastCall(o, 23, 10).over, true, "over when everyone else is home");
 });
 
+test("photo finish when a rival crosses within half a second of him", function(){
+  assert.strictEqual(F.photoFinish(30, [{ doneAt: 30.4 }, { doneAt: null }], 0.5), true);
+  assert.strictEqual(F.photoFinish(30, [{ doneAt: 29.7 }], 0.5), true);
+  assert.strictEqual(F.photoFinish(30, [{ doneAt: 28 }, { doneAt: null, prog: 0.99 }], 0.5), false);
+});
+
 test("hold keeps a rival still (for testing)", function(){
   var op = rival({ prog: 0.3, hold: true });
   F.stepRival(op, 0.5, 1, 1, seeded(6));

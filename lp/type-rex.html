@@ -78,6 +78,16 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 .bossintro canvas{width:300px;height:220px;border:3px solid var(--gold);box-shadow:0 0 30px rgba(255,197,61,.5);transform:skewX(-6deg)}
 .bossintro .bn{font:400 3.2rem/1 var(--display);text-transform:uppercase;color:var(--gold);transform:skewX(-10deg);text-shadow:4px 4px 0 var(--deep),0 0 20px rgba(255,197,61,.6)}
 .bossintro .bl{font:700 1.3rem var(--body);color:#fff;margin-top:10px;max-width:420px}
+.lastcall{position:absolute;left:50%;top:10px;transform:translateX(-50%) skewX(-8deg);display:none;padding:4px 18px;background:#d11a4a;border:3px solid #fff;color:#fff;font:400 2.2rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 28px rgba(255,46,136,.8);pointer-events:none;z-index:5}
+.lastcall.on{display:block;animation:lcpulse 1s ease-in-out infinite}
+@keyframes lcpulse{0%,100%{box-shadow:0 0 18px rgba(255,46,136,.6)}50%{box-shadow:0 0 44px rgba(255,46,136,1)}}
+.rpop.hurt{color:#ff5a8a;text-shadow:3px 3px 0 #0d0618}
+.resout{display:none;margin-top:8px;font:400 1.5rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:#ff5a8a;transform:skewX(-8deg)}
+.resout.on{display:inline-block}
+.photo{display:none;margin:8px 0 0 10px;padding:2px 12px;background:#fff;color:#0d0618;font:400 1.4rem var(--display);letter-spacing:.08em;text-transform:uppercase;transform:skewX(-10deg)}
+.photo.on{display:inline-block}
+.flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:75;animation:flashout .6s ease-out forwards}
+@keyframes flashout{from{opacity:.9}to{opacity:0}}
 .bossres{display:none;margin-top:10px;font:400 1.6rem var(--display);letter-spacing:.03em;color:var(--gold);transform:skewX(-8deg)}
 .bossres.on{display:block}
 .rpop{position:absolute;font:400 2rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;white-space:nowrap;
@@ -240,7 +250,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
 .egg canvas{animation:eggzoom 1.6s ease forwards}
 @keyframes eggzoom{0%{transform:scale(.2) rotate(-10deg);opacity:0}25%{transform:scale(1.1) rotate(3deg);opacity:1}80%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.2);opacity:0}}
 @media (max-width:760px){.tiles,.prompts{grid-template-columns:1fr}.resgrid,.dropbox.on{grid-template-columns:1fr}.lights i{width:40px;height:40px}.hero .over{left:12px;top:10px}.title{font-size:2.6rem}.bigstart{margin-top:10px}}
-@media (prefers-reduced-motion:reduce){.racebox.shake,.place.slam,.count.go,.count.goo,.rpop,.screen.on,.egg canvas,.passage .just,.passage .shake,.pop,.confetti i,.combo.bump b,.caret,.dropbox,.gitem,.takeover.rumble,.tostamp{animation:none}.caret{transition:none}}
+@media (prefers-reduced-motion:reduce){.racebox.shake,.place.slam,.count.go,.count.goo,.rpop,.screen.on,.egg canvas,.passage .just,.passage .shake,.pop,.confetti i,.combo.bump b,.caret,.dropbox,.gitem,.takeover.rumble,.tostamp,.lastcall.on,.flash{animation:none}.caret{transition:none}}
 </style>
 </head>
 <body>
@@ -273,6 +283,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
     <div class="racebox">
       <canvas id="raceCv" width="1180" height="470"></canvas>
       <div class="lights" id="lights"><i></i><i></i><i></i></div>
+      <div class="lastcall" id="lastCall" aria-live="polite"></div>
       <div class="count" id="count" aria-live="polite"></div>
       <div class="bossintro" id="bossIntro"><canvas id="bossCv" width="300" height="220"></canvas><div><div class="bn" id="bossName"></div><div class="bl" id="bossLineIn"></div></div></div>
       <div class="rpops" id="racePops"></div>
@@ -293,13 +304,14 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
       <div class="resgrid">
         <div>
           <div class="focus" id="resFocus"></div>
-          <div class="place" id="resPlace"></div>
+          <div class="place" id="resPlace"></div><div class="photo" id="resPhoto">Photo finish!</div>
           <div class="stats">
             <div class="stat" id="resWpm"></div>
             <div class="stat" id="resAcc"></div>
             <div class="stat" id="resStreak"></div>
           </div>
           <div class="bossres" id="bossRes"></div>
+          <div class="resout" id="resOut"></div>
           <div class="pb" id="resPb">New personal best!</div>
           <div class="newcar" id="resNew"></div>
         </div>
@@ -457,7 +469,7 @@ mark.slip{background:var(--amber-bg);box-shadow:inset 0 -3px 0 var(--amber);bord
 <script src="/lp/type-rex/art.js?v=8"></script>
 <script src="/lp/type-rex/loot.js?v=3"></script>
 <script src="/lp/type-rex/light.js?v=1"></script>
-<script src="/lp/type-rex/feel.js?v=2"></script>
+<script src="/lp/type-rex/feel.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -636,6 +648,7 @@ function pickRace(lv){
 /* Rivals pace off his own average, never his live speed, so typing faster than
    usual wins; a rubber band keeps the pack close until the last 10% (feel.js).
    Every third race is a boss race: Jay or Bonnie, tougher each time they lose. */
+var LASTCALL = TEST ? 1.5 : 10;
 var RIVALS = [
   { kind: "bambi", car: "steam", wrap: "plum", mult: 1.06, bias: 0.02, wobble: 0 },
   { kind: "pidge", car: "bubble", wrap: "glacier", mult: 1.0, bias: -0.01, wobble: 0.02 },
@@ -650,7 +663,9 @@ var BOSSES = {
 };
 function baseWpm(lv){
   var rec = (S.recent[lv] || []).filter(function(w){ return w > 0; }).slice(-3);
-  if(rec.length) return rec.reduce(function(a, b){ return a + b; }, 0) / rec.length;
+  /* never slower than the level's pace or 85% of his best, so easing off does not make the next race easier */
+  var floor = Math.max(LV[lv].pace, S.best[lv] ? S.best[lv].wpm * 0.85 : 0);
+  if(rec.length) return Math.max(floor, rec.reduce(function(a, b){ return a + b; }, 0) / rec.length);
   return Math.max(LV[lv].pace, S.best[lv] ? S.best[lv].wpm * 0.9 : 0);
 }
 function bossMult(kind){ return BOSSES[kind].mult + 0.04 * ((S.boss && S.boss[kind]) || 0); }
@@ -681,7 +696,8 @@ function startRace(){
   $("focusTag").textContent = p.r.focus ? p.r.focus.label : "";
   pips();
   $("liveWpm").innerHTML = "0 <small>wpm</small>";
-  var go = function(){ countdown(function(){ TR.state = "racing"; race.go = now(); race.lastT = 0; engineOn(); focusIn(); }); };
+  /* the clock and the rivals start at GO, whether he types or not */
+  var go = function(){ countdown(function(){ TR.state = "racing"; race.go = now(); race.run.start = race.go; lastKey = race.go; race.lastT = 0; engineOn(); focusIn(); }); };
   requestAnimationFrame(drawRace);
   if(boss) bossIntro(boss, go); else go();
 }
@@ -788,9 +804,9 @@ function milestone(n){
   if(race) race.burst = now();
   if(n >= 50) shake();
 }
-function racePop(word, fx, fy){
+function racePop(word, fx, fy, cls){
   var box = $("racePops"); if(!box) return;
-  var el = document.createElement("span"); el.className = "rpop"; el.textContent = word;
+  var el = document.createElement("span"); el.className = "rpop" + (cls ? " " + cls : ""); el.textContent = word;
   el.style.left = Math.min(80, Math.max(2, fx * 100 + 4)) + "%"; el.style.top = Math.max(4, fy * 100 - 16) + "%";
   box.appendChild(el); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1200);
 }
@@ -803,6 +819,7 @@ function shake(){
 function moodNow(){
   if(!race) return "focus";
   if(race.lastMiss && now() - race.lastMiss < 600) return "wince";
+  if(race.hurtAt && now() - race.hurtAt < 900) return "wince";
   if((race.heat || 0) >= 2 || race.run.streak >= 25) return "happy";
   return "focus";
 }
@@ -846,6 +863,7 @@ var sfx = (function(){
   }
   return {
     tick: function(tier){ env(620 + tier * 70 + Math.random() * 30, "triangle", 0.035, 0.035); },
+    thump: function(){ env(62, "sine", 0.16, 0.22); env(54, "sine", 0.18, 0.16, 0.16); },
     miss: function(){ env(150, "sine", 0.09, 0.05); },
     chime: function(tier){ var base = [523, 587, 659, 784, 880][tier] || 523; [0, 4, 7].forEach(function(st, i){ env(base * Math.pow(2, st / 12), "sine", 0.22, 0.06, i * 0.06); }); },
     nitro: function(){ if(S.mute || !AC) return; try{ var o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime; o.type = "sawtooth"; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(900, t0 + 0.35); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.035, t0 + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 0.45); }catch(e){} },
@@ -894,6 +912,7 @@ function drawRace(){
   var x0 = 90, x1 = W - 120, sc = Math.min(0.6, lh / 96), carY = function(i){ return i * lh + lh * 0.72; };
   var mineNow = race.run.pos / race.text.length;
   if(going && !race.done && race.run.pausedAt === null) stepOps(secsF, mineNow);
+  else if(!going) TR.neck = TR.stalled = false;
   ART.rivalMood = {};
   race.ops.forEach(function(o, i){
     var y = carY(i + 1), x = x0 + o.prog * (x1 - x0);
@@ -918,7 +937,23 @@ function drawRace(){
   if(going && !race.done){
     var aheadNow = F.ahead(mine, race.ops);
     if(race.prevAhead) F.passed(race.prevAhead, mine, race.ops).forEach(function(o){ var w = F.passWord(o); TR.lastPass = w; o.passedAt = now(); racePop(w, myx / W, (SKY + myy) / 470); sfx.whoosh(); });
+    /* someone goes past him: it stings */
+    if(race.prevAhead && mine > 0.02) F.overtook(race.prevAhead, mine, race.ops).forEach(function(o){ var w = F.overtakeWord(o); TR.lastOvertaken = w; race.hurtAt = now(); racePop(w, myx / W, (SKY + myy) / 470 + 0.12, "hurt"); sfx.whoosh(); shake(); });
     race.prevAhead = aheadNow;
+    /* neck and neck: a red pulse and a heartbeat */
+    var neck = mine > 0.03 && race.ops.some(function(o){ return Math.abs(o.prog - mine) < 0.02; });
+    TR.neck = neck;
+    if(neck && (!race.beatAt || tn - race.beatAt > 650)){ race.beatAt = tn; sfx.thump(); }
+    /* stopped typing: the car sputters */
+    TR.stalled = race.run.pos < race.text.length && tn - lastKey > 1200;
+    if(TR.stalled && (!race.smokeAt || tn - race.smokeAt > 140)){ race.smokeAt = tn; race.parts = race.parts || []; race.parts.push({ x: myx - 70 * sc, y: myy, vx: -1.5 - Math.random(), vy: -0.6 - Math.random() * 0.8, life: 1, col: "rgba(150,140,160,.7)", r: 6 + Math.random() * 6, soft: true }); }
+    /* last call: once someone is home, the rest have a few seconds */
+    var lc = F.lastCall(race.ops, secsF, LASTCALL), lcEl = $("lastCall");
+    if(lc.left !== null){
+      var sec = Math.ceil(lc.left);
+      if(sec !== race.lcSec){ race.lcSec = sec; lcEl.textContent = "Last call " + sec; lcEl.classList.add("on"); if(sec > 0) sfx.tick(5); }
+      if(lc.over && !race.done){ lcEl.classList.remove("on"); setTimeout(function(){ if(race && !race.done) finish({ dnf: true }); }, 0); }
+    }else if(lcEl.classList.contains("on")) lcEl.classList.remove("on");
   }
   /* a pink glow under his own car, so it stands out from the ghosts */
   var auraR = topRarity(), auraCol = auraR && ["common", "rare", "epic"].indexOf(auraR) < 0 ? ART.rarityColor(auraR) : "#ff2e88";
@@ -963,6 +998,11 @@ function drawRace(){
   race.parts.forEach(function(q){ c.globalAlpha = Math.max(0, q.life); c.fillStyle = q.col; c.beginPath(); c.arc(q.x, q.y, q.soft ? q.r * (1.6 - q.life) : q.r * q.life + 0.5, 0, Math.PI * 2); c.fill(); });
   c.globalAlpha = 1;
   if(ART.aura && auraR) ART.aura(c, myx, myy, sc, auraR);
+  if(going && !race.done && (TR.neck || $("lastCall").classList.contains("on"))){
+    var pul = 0.5 + 0.5 * Math.sin(tn / 1000 * Math.PI * 2 * 1.4), vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62);
+    vg.addColorStop(0, "rgba(209,26,74,0)"); vg.addColorStop(1, "rgba(209,26,74," + (0.22 + 0.25 * pul) + ")");
+    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  }
   /* position badge */
   c.save(); c.translate(22, -SKY + 24); c.transform(1, 0, -0.18, 1, 0, 0);
   c.fillStyle = "rgba(13,6,24,.85)"; c.fillRect(0, 0, 112, 46); c.strokeStyle = placeNow === 1 ? "#ffd23f" : "#ff2e88"; c.lineWidth = 3; c.strokeRect(0, 0, 112, 46);
@@ -978,10 +1018,10 @@ function drawRace(){
   requestAnimationFrame(drawRace);
 }
 
-/* idle and hidden: the clock stops */
+/* hidden: the clock stops. Idle only stops it on Long haul: on the track the others keep racing */
 var lastKey = 0;
 setInterval(function(){
-  if(race && TR.state === "racing" && race.run.start !== null && race.run.pausedAt === null && now() - lastKey > 60000) race.run.pause(now());
+  if(race && race.mode === "long" && TR.state === "racing" && race.run.start !== null && race.run.pausedAt === null && now() - lastKey > 60000) race.run.pause(now());
 }, 2000);
 document.addEventListener("visibilitychange", function(){
   if(document.hidden && race && TR.state === "racing") race.run.pause(now());
@@ -1038,17 +1078,21 @@ $("pauseBtn").onclick = pause;
 $("resumeBtn").onclick = function(){ $("pauseOv").classList.remove("on"); TR.state = "racing"; lastKey = now(); if(race && race.mode !== "long") engineOn(); focusIn(); };
 $("pauseDone").onclick = function(){ $("pauseOv").classList.remove("on"); if(race && race.onLeave) race.onLeave(); race = null; doneForNow(); };
 
-function finish(){
-  race.done = true; TR.state = "finished"; engineOff();
+function finish(opts){
+  var dnf = !!(opts && opts.dnf);
+  race.done = true; TR.state = "finished"; engineOff(); $("lastCall").classList.remove("on"); TR.neck = TR.stalled = false;
   var t = now(), st = race.run.stats(t);
   var secs = Math.max(0.1, (t - race.run.start - race.run.paused) / 1000);
   var shown = Math.max(0.1, secs - race.boosts * 0.5);
   race.finishSecs = shown;
-  stepOps(secs, 1);
-  var place = 1 + race.ops.filter(function(o){ return o.doneAt != null && o.doneAt < shown; }).length;
+  var mineEnd = race.run.pos / race.text.length;
+  if(!dnf) stepOps(secs, 1);
+  var place = dnf ? 1 + race.ops.filter(function(o){ return o.prog > mineEnd; }).length : 1 + race.ops.filter(function(o){ return o.doneAt != null && o.doneAt < shown; }).length;
+  st.dnf = dnf;
+  st.photo = !dnf && TypeRexFeel.photoFinish(shown, race.ops, 0.5);
   if(race.boss){
     var bo = race.ops.filter(function(o){ return o.boss; })[0];
-    st.bossKind = race.boss; st.bossWin = !(bo && bo.doneAt != null && bo.doneAt < shown);
+    st.bossKind = race.boss; st.bossWin = !dnf && !(bo && bo.doneAt != null && bo.doneAt < shown);
     if(st.bossWin) S.boss[race.boss] = (S.boss[race.boss] || 0) + 1;
     S.bossNext = race.boss === "jay" ? "bonnie" : "jay";
   }
@@ -1056,10 +1100,10 @@ function finish(){
   var streakPb = bs > (S.bestStreak || 0) && bs >= 10;
   if(bs > (S.bestStreak || 0)) S.bestStreak = bs;
   st.streak = bs; st.streakPb = streakPb;
-  var prevBest = S.best[lv] ? S.best[lv].wpm : 0, isPb = st.wpm > prevBest && st.wpm > 0;
+  var prevBest = S.best[lv] ? S.best[lv].wpm : 0, isPb = !dnf && st.wpm > prevBest && st.wpm > 0;
   var beforeOwned = ART.cars.filter(owned).map(function(c){ return c.id; });
   if(isPb) S.best[lv] = { wpm: st.wpm, acc: st.acc };
-  S.recent[lv] = (S.recent[lv] || []).concat([st.wpm]).slice(-3);
+  if(!dnf) S.recent[lv] = (S.recent[lv] || []).concat([st.wpm]).slice(-3);
   S.totals.clean += race.run.right; S.totals.races++;
   /* slip words come back later; a clean bonus word leaves the queue */
   if(race.bonus && race.run.slips().filter(function(s){ return race.bonus.indexOf(s.word) >= 0; }).length === 0) S.slipQueue.shift();
@@ -1072,14 +1116,14 @@ function finish(){
   slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
   if(lv === "spicy" && st.acc === 100 && race.text.length >= 200) S.feats.perfectSpicy = true;
   if(lv === "spicy" && st.wpm >= 80 && st.acc >= 98) S.feats.fast80 = true;
-  st.drop = LOOT.roll(S, st.acc, RNG, { won: place === 1 });
+  st.drop = dnf ? null : LOOT.roll(S, st.acc, RNG, { won: place === 1 });
   st.feats = LOOT.checkFeats(S);
   var newCars = ART.cars.filter(function(c){ return owned(c) && beforeOwned.indexOf(c.id) < 0 && !(c.unlock && c.unlock.loot); });
   S.race.inStop = (S.race.inStop || 0) + 1;
   var pit = S.race.inStop >= 3;
   if(pit){ S.race.inStop = 0; addSparks(5); }
   save();
-  if(place === 1) setTimeout(rawr, 200);
+  if(place === 1 && !dnf) setTimeout(rawr, 200);
   setTimeout(function(){
     if(pit){ showPit(st); reveal(st, "pit"); if(st.bossKind) $("pitLine").textContent = (st.bossWin ? BOSSES[st.bossKind].win : BOSSES[st.bossKind].lose) + " " + $("pitLine").textContent; return; }
     showResult(st, place, slips, isPb, newCars);
@@ -1211,6 +1255,10 @@ function ordinal(n){ return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd
 function showResult(st, place, slips, isPb, newCars){
   show("result");
   $("resPlace").textContent = ordinal(place);
+  $("resOut").classList.toggle("on", !!st.dnf);
+  $("resOut").textContent = st.dnf ? "Out of time. The others got home first." : "";
+  $("resPhoto").classList.toggle("on", !!st.photo);
+  if(st.photo){ var fl = document.createElement("div"); fl.className = "flash"; document.body.appendChild(fl); setTimeout(function(){ if(fl.parentNode) fl.parentNode.removeChild(fl); }, 700); sfx.pip(); }
   $("resFocus").textContent = race && race.src && race.src.focus ? race.src.focus.label : "";
   $("bossRes").classList.toggle("on", !!st.bossKind);
   $("bossRes").textContent = st.bossKind ? (st.bossWin ? BOSSES[st.bossKind].win : BOSSES[st.bossKind].lose) : "";

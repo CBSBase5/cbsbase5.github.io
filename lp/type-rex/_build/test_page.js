@@ -500,6 +500,61 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     if(await rw.isVisible("#result.on")) assert.strictEqual(await rw.textContent("#resFocus"), want);
   });
 
+  /* ---------- real racing: sitting still loses ---------- */
+  var dr = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  dr.on("pageerror", function(e){ errs.push(String(e)); });
+  await dr.goto(URL);
+  await dr.waitForSelector("#home.on");
+
+  await step("rivals race from GO, and sitting still loses", async function(){
+    await dr.click("[data-lv=mild]");
+    await dr.click("#startBtn");
+    await dr.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await dr.waitForTimeout(1200);
+    var moved = await dr.evaluate("TR.getRace().ops.every(function(o){ return o.prog > 0; })");
+    assert.ok(moved, "rivals wait for his first key");
+    await dr.evaluate("TR.getRace().ops.forEach(function(o, i){ o.prog = i ? 0.5 : 0.995; })");
+    await dr.waitForSelector("#lastCall.on", { timeout: 4000 });
+    assert.ok(/\d/.test(await dr.textContent("#lastCall")), "last call counts down");
+    await dr.screenshot({ path: path.join(__dirname, "shot-lastcall.png") });
+    await dr.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+    assert.ok(/out of time/i.test(await dr.textContent("#resOut")), await dr.textContent("#resOut"));
+    var lanes = await dr.evaluate("TR.getRace().ops.length + 1");
+    assert.strictEqual(await dr.textContent("#resPlace"), lanes + "th", "last place");
+    assert.ok(!(await dr.isVisible("#dropBox.on")), "no drop for not finishing");
+    assert.strictEqual(await dr.evaluate("TR.rawrCount || 0"), 0, "no rawr");
+  });
+
+  await step("a rival passing him pops up, and close racing pulses", async function(){
+    await dr.click("#nextBtn");
+    await dr.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await dr.evaluate("TR.getRace().ops.forEach(function(o){ o.hold = true; o.prog = 0; })");
+    var text = await dr.evaluate("TR.run().text");
+    await dr.keyboard.type(text.slice(0, 40));
+    await dr.waitForTimeout(150);
+    await dr.evaluate("(function(){ var r = TR.getRace(), m = r.run.pos / r.text.length; r.ops[0].prog = m + 0.01; })()");
+    await dr.waitForTimeout(200);
+    assert.ok(/passed you!/i.test(await dr.evaluate("TR.lastOvertaken || ''")), "overtaken pop");
+    assert.strictEqual(await dr.evaluate("!!TR.neck"), true, "neck and neck");
+    await dr.screenshot({ path: path.join(__dirname, "shot-neck.png") });
+    await dr.evaluate("TR.getRace().ops[0].prog = 0");
+    await dr.waitForTimeout(150);
+    assert.strictEqual(await dr.evaluate("!!TR.neck"), false, "pulse stops when clear");
+    await dr.keyboard.type(text.slice(40));
+    await dr.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+  });
+
+  await step("stopping makes his car sputter", async function(){
+    if(!(await dr.isVisible("#result.on"))) return;
+    await dr.click("#nextBtn");
+    await dr.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await dr.waitForTimeout(1600);
+    assert.strictEqual(await dr.evaluate("!!TR.stalled"), true, "sputter when idle");
+    await dr.keyboard.type("x");
+    await dr.waitForTimeout(100);
+    assert.strictEqual(await dr.evaluate("!!TR.stalled"), false);
+  });
+
   /* ---------- the top tiers ---------- */
   var ex = await b.newPage({ viewport: { width: 1366, height: 768 } });
   ex.on("pageerror", function(e){ errs.push(String(e)); });
