@@ -164,6 +164,43 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
 
   await step("no console errors in sprint and long haul", async function(){ assert.deepStrictEqual(errs, []); });
 
+  /* ---------- end screen, evidence, surprises (fresh page) ---------- */
+  var e2 = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  e2.on("pageerror", function(e){ errs.push(String(e)); });
+  e2.on("console", function(m){ if(m.type() === "error" && !NOISE.test(m.text())) errs.push(m.text()); });
+  await e2.goto(URL);
+  await e2.waitForSelector("#home.on");
+
+  await step("rawr egg", async function(){
+    await e2.keyboard.type("rawr");
+    await e2.waitForSelector("#egg.on", { timeout: 3000 });
+    var S = await saved(e2);
+    assert.ok(!S || !S.summary || !S.summary.sparks, "egg gave sparks");
+  });
+
+  await step("end screen makes a card", async function(){
+    await e2.click("#startBtn");
+    await race(e2, -1);
+    await e2.click("#resDone");
+    await e2.waitForSelector("#end.on", { timeout: 5000 });
+    var w = await e2.evaluate("document.getElementById('endCv').width");
+    assert.ok(w > 0);
+    assert.ok(await e2.isVisible("#endSave"));
+    assert.ok(/wpm/.test(await e2.textContent("#endLine")), "real world line");
+    assert.ok(/100% accuracy/.test(await e2.textContent("#endLine")), "clean race shows 100% accuracy");
+    await e2.click(".teach summary");
+    assert.ok(await e2.isVisible("#teachIn"), "teach it back box");
+    await e2.screenshot({ path: path.join(__dirname, "shot-end.png") });
+  });
+
+  await step("evidence line mentions races", async function(){
+    var line = await e2.evaluate("window.typeRexLine()");
+    assert.ok(/1 race/.test(line), line);
+    assert.ok(/wpm/.test(line), line);
+  });
+
+  await step("no console errors at the end", async function(){ assert.deepStrictEqual(errs, []); });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;

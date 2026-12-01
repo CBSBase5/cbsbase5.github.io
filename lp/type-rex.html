@@ -142,6 +142,12 @@ mark.slip.gap{display:inline-block;min-width:12px}
 .gone p{font:800 1.15rem var(--display);margin:0 0 8px}
 .gone .btn{padding:8px 16px;font-size:1rem}
 .gone .btn.sel{background:var(--teal);color:#fff}
+.endline{font:700 1.25rem/1.45 var(--body)}
+.teach{margin-top:16px;border-top:2px dashed #c0ccd0;padding-top:12px}
+.teach summary{font:800 1.1rem var(--display);cursor:pointer}
+.teach details[open] summary,.teach[open] summary{margin-bottom:6px}
+#teachIn{width:100%;min-height:70px;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font:400 1.15rem var(--body);display:block}
+.teach[open] #teachIn{display:block}
 @media (max-width:760px){.prompts{grid-template-columns:1fr}}
 @media (max-width:760px){.tiles{grid-template-columns:1fr}.resgrid{grid-template-columns:1fr}.lights i{width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.screen.on,.egg canvas{animation:none}}
@@ -301,7 +307,28 @@ mark.slip.gap{display:inline-block;min-width:12px}
       </div>
     </div>
   </section>
-  <section class="screen" id="end"></section>
+  <section class="screen" id="end">
+    <div class="card">
+      <div class="resgrid">
+        <div>
+          <div class="h2">Nice driving</div>
+          <p class="endline" id="endLine"></p>
+          <div class="btns">
+            <button class="btn go" id="endSave" type="button">Save picture</button>
+            <button class="btn" id="endHome" type="button">Back to Type Rex</button>
+          </div>
+          <div id="endSend" style="margin-top:12px"></div>
+        </div>
+        <div><canvas id="endCv" width="1200" height="675" style="width:100%;height:auto;border-radius:14px;border:3px solid #0a2f38"></canvas></div>
+      </div>
+      <details class="teach">
+        <summary>Make one for Jay</summary>
+        <p>A tricky word or sentence for Jay to type, if you fancy it.</p>
+        <textarea id="teachIn" spellcheck="false" maxlength="300" aria-label="A tricky word or sentence for Jay"></textarea>
+        <div id="teachSend"></div>
+      </details>
+    </div>
+  </section>
 </div>
 
 <div class="pause" id="pauseOv"><div class="card" style="text-align:center">
@@ -473,6 +500,7 @@ function opponents(lv){
 }
 function startRace(){
   var lv = S.level, p = pickRace(lv), text = p.r.text + (p.bonus ? " " + p.bonus : "");
+  TR.lastMode = "track";
   race = {
     lv: lv, src: p.r, bonus: p.bonus, text: text, mainLen: p.r.text.length,
     run: TypeRex.Run(text, { nitroEvery: 20, bank: TX.bank }),
@@ -545,7 +573,12 @@ function drawRace(){
     o.prog = pr;
     ART.car(c, x0 + pr * (x1 - x0), (i + 1) * lh + lh * 0.7, sc, o.car, o.paint, o.kind === "ghost" ? "ghost" : o.kind);
   });
-  if(race.parked){ c.save(); c.globalAlpha = 0.9; ART.car(c, W * 0.45, lh * 0.25, sc * 0.7, "sofa", 1, null); c.restore(); }
+  if(race.parked){
+    c.save(); c.fillStyle = "#fffdf8"; c.strokeStyle = "#0a2f38"; c.lineWidth = 3;
+    c.fillRect(W * 0.5 - 4, 8, 8, 24); c.beginPath(); c.rect(W * 0.5 - 230, 4, 460, 28); c.fill(); c.stroke();
+    c.fillStyle = "#0a2f38"; c.font = "700 15px 'Atkinson Hyperlegible', Arial, sans-serif"; c.textAlign = "center";
+    c.fillText("In the wise words of my late, great grandfather, stop.", W * 0.5, 24); c.restore();
+  }
   var mine = race.run.pos / race.text.length;
   var boost = now() < race.boostUntil;
   if(boost){
@@ -635,7 +668,7 @@ function finish(){
     if(s.kind === "spell" && /^[a-z']{3,}$/.test(w) && S.slipQueue.indexOf(w) < 0) S.slipQueue.push(w);
   });
   S.slipQueue = S.slipQueue.slice(-8);
-  var ss = sessionStat(); ss.races++; if(st.wpm > ss.best){ ss.best = st.wpm; ss.acc = st.acc; }
+  var ss = sessionStat(); ss.races++; if(st.wpm > ss.best || ss.races === 1){ ss.best = st.wpm; ss.acc = st.acc; }
   slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
   var newCars = ART.cars.filter(function(c){ return owned(c) && beforeOwned.indexOf(c.id) < 0; });
   S.race.inStop = (S.race.inStop || 0) + 1;
@@ -813,6 +846,7 @@ function sprintCheck(){
     $("spStats").innerHTML = '<div class="stat">' + r.words + '<small>words</small></div><div class="stat">' + (SP.wpm || 0) + '<small>words a minute</small></div>' +
       '<div class="stat">' + r.paragraphs + '<small>paragraphs</small></div><div class="stat">' + r.links.length + '<small>link words</small></div>';
     var rec = { date: new Date().toISOString().slice(0, 10), id: p.id, mins: SP.mins, words: r.words, wpm: SP.wpm || 0, text: text.slice(0, 6000) };
+    TR.lastMode = "sprint";
     if(!SP.checked){
       SP.checked = true; addSparks(5); S.totals.sprints++;
       S.sprints = S.sprints.concat([rec]).slice(-5);
@@ -930,7 +964,7 @@ function legDone(){
   S.novel.pos = 0; S.novel.leg++;
   var chapterEnd = S.novel.leg >= C.legs.length;
   if(chapterEnd){ S.novel.ch++; S.novel.leg = 0; }
-  var ss = sessionStat(); ss.legs = (ss.legs || 0) + 1; ss.chapter = C.title;
+  var ss = sessionStat(); ss.legs = (ss.legs || 0) + 1; ss.chapter = C.title; TR.lastMode = "longhaul";
   slips.forEach(function(s){ if(ss.words.indexOf(s.word) < 0) ss.words.push(s.word); }); ss.words = ss.words.slice(-12);
   save();
   rawr();
@@ -959,6 +993,63 @@ $("nextLeg").onclick = function(){
   startLeg();
 };
 $("stDone").onclick = function(){ doneForNow(); };
+
+/* ---------------- the end screen ---------------- */
+function realLine(ss){
+  if(TR.lastMode === "sprint" && ss.sprint) return "Section B of each English paper is 45 minutes of writing. Today you wrote " + ss.sprint.words + " words in " + ss.sprint.mins + " minutes, at " + ss.sprint.wpm + " wpm.";
+  if(TR.lastMode === "longhaul") return "You rode " + (ss.legs || 0) + (ss.legs === 1 ? " stop" : " stops") + " through a book from 1895, the kind of writing Paper 1 uses. If we could time travel, should we?";
+  if(ss.races) return "Section B of each English paper is 45 minutes of writing. Today you kept " + ss.best + " wpm at " + ss.acc + "% accuracy.";
+  return "Every clean letter counts. See you on the track.";
+}
+function endScreen(){
+  var ss = sessionStat();
+  show("end"); TR.state = "end";
+  $("endLine").textContent = realLine(ss);
+  var o = TR.lastMode === "sprint" && ss.sprint ? { mode: "sprint", wpm: ss.sprint.wpm, line: "Sprint, " + ss.sprint.mins + " minutes", extra: ss.sprint.words + " words of my own" } :
+    TR.lastMode === "longhaul" ? { mode: "longhaul", big: "TICKET", line: "Long haul: The Time Machine, 1895", wpm: null, extra: (ss.chapter || "Chapter I") + ", " + (ss.legs || 0) + " stops today" } :
+    { mode: "track", wpm: ss.best || 0, acc: ss.acc || 0, car: S.car, paint: S.paint, line: LV[S.level].name };
+  var card = ART.card(o), c = $("endCv").getContext("2d");
+  c.clearRect(0, 0, 1200, 675); c.drawImage(card, 0, 0);
+  TR.cardUrl = function(){ return $("endCv").toDataURL("image/png"); };
+  if(window.Base5Send && !TR.endMounted){
+    TR.endMounted = true;
+    try{ Base5Send.mount($("endSend"), { tool: "Type Rex", filename: "type-rex", getText: function(){ return "Type Rex\n" + typeRexLine() + "\n\n" + $("endLine").textContent + "\n(The picture is saved with Save picture and can be attached.)"; } }); }catch(e){}
+    try{ Base5Send.mount($("teachSend"), { tool: "Type Rex: one for Jay", filename: "type-rex-for-jay", getText: function(){ return "A tricky one for Jay to type:\n\n" + $("teachIn").value; } }); }catch(e){}
+  }
+}
+$("endSave").onclick = function(){
+  var a = document.createElement("a"); a.href = TR.cardUrl(); a.download = "type-rex.png";
+  document.body.appendChild(a); a.click(); a.remove();
+};
+$("endHome").onclick = goHome;
+TR.endScreen = endScreen;
+
+/* ---------------- evidence for Jay ---------------- */
+function typeRexLine(){
+  var ss = sessionStat(), bits = [];
+  if(ss.races) bits.push(ss.races + (ss.races === 1 ? " race" : " races") + ", best " + ss.best + " wpm at " + ss.acc + "% accuracy");
+  if(ss.words && ss.words.length) bits.push("practised " + ss.words.slice(0, 5).join(", "));
+  if(ss.sprint) bits.push("a " + ss.sprint.mins + " minute Sprint (" + ss.sprint.words + " words, " + ss.sprint.wpm + " wpm)");
+  if(ss.legs) bits.push("Long haul " + ss.legs + (ss.legs === 1 ? " stop" : " stops") + " (" + (ss.chapter || "Chapter I") + ")");
+  return bits.length ? bits.join("; ") + "." : "Had a look at Type Rex.";
+}
+window.typeRexLine = typeRexLine;
+try{ if(window.B5Evidence) B5Evidence.start({ slug: "game-type-rex", title: "Type Rex", subject: "English", kind: "practice", line: typeRexLine }); }catch(e){}
+
+/* ---------------- surprises (never scored) ---------------- */
+var eggBuf = "";
+document.addEventListener("keydown", function(e){
+  if(TR.state !== "home" || !e.key || e.key.length !== 1) return;
+  eggBuf = (eggBuf + e.key.toLowerCase()).slice(-4);
+  if(eggBuf === "rawr"){
+    eggBuf = "";
+    var eg = $("egg"), cv = eg.querySelector("canvas"), c = cv.getContext("2d");
+    c.clearRect(0, 0, 600, 420); ART.t = 0; ART.dino(c, 290, 250, 3.2, "rawr");
+    eg.classList.remove("on"); void eg.offsetWidth; eg.classList.add("on");
+    audio(); setTimeout(rawr, 60);
+    setTimeout(function(){ eg.classList.remove("on"); }, 1700);
+  }
+});
 TR.openSprint = openSprint; TR.openLong = openLong;
 
 TR.startRace = startRace; TR.goHome = goHome; TR.feed = feed; TR.renderPassage = renderPassage; TR.rawr = rawr;
