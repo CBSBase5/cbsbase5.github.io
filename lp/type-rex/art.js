@@ -122,12 +122,14 @@ function glasses(c, mood){
   }
   /* glint across the lenses */
   line(c, [31, -51, 35, -55], "rgba(255,255,255,.85)", 2.2); line(c, [52, -49, 55, -52], "rgba(255,255,255,.85)", 2);
-  /* big expressive brows above the frames */
-  var B = { focus: [[27, -60, 44, -56], [50, -56, 64, -59]], happy: [[27, -61, 44, -63], [50, -62, 64, -60]],
-    wince: [[27, -58, 35, -61, 44, -58], [50, -58, 57, -61, 64, -58]], rawr: [[26, -63, 45, -55], [49, -55, 66, -62]] }[mood] || [[27, -60, 44, -60], [50, -60, 64, -59]];
-  B.forEach(function(b){ line(c, b, BLACK, 4.2); });
 }
-function head(c, pose, mood){
+/* big expressive brows: drawn after the beanie so they peek out under the brim and always show */
+function brows(c, mood, big){
+  var B = { focus: [[27, -59, 44, -55], [50, -55, 64, -58]], happy: [[27, -57, 44, -61], [50, -60, 64, -57]],
+    wince: [[27, -56, 35, -60, 44, -56], [50, -56, 57, -60, 64, -56]], rawr: [[26, -61, 45, -54], [49, -54, 66, -60]] }[mood] || [[27, -58, 44, -58], [50, -58, 64, -57]];
+  B.forEach(function(b){ line(c, b, BLACK, big ? 9 : 5.5); if(big) line(c, b, "#4a2c17", 6); });
+}
+function head(c, pose, mood, drip){
   var parts = [
     function(x){ x.ellipse(30, -40, 33, 26, -0.08, 0, Math.PI * 2); },
     function(x){ x.moveTo(76, -33); x.ellipse(55, -33, 21, 15, 0.05, 0, Math.PI * 2); }
@@ -141,7 +143,7 @@ function head(c, pose, mood){
     ell(c, 61, -19, 7, 3, "#ff8fa3");
   }else if(mood === "wince"){
     line(c, [50, -26, 54, -23, 58, -26, 62, -23, 66, -26, 70, -24], BLACK, 2.6);
-    c.save(); c.translate(14, -58); poly(c, [0, -7, 4, 1, -4, 1], NEONC); ell(c, 0, 2, 4, 4, NEONC); c.restore();
+
   }else if(mood === "happy"){
     c.beginPath(); c.moveTo(48, -28); c.quadraticCurveTo(60, -16, 72, -28); c.closePath(); c.fillStyle = BLACK; c.fill();
     poly(c, [52, -27, 55, -22, 58, -26], "#fff");
@@ -150,8 +152,12 @@ function head(c, pose, mood){
     c.beginPath(); c.moveTo(50, -26); c.quadraticCurveTo(60, -21, 71, -27); c.strokeStyle = BLACK; c.lineWidth = 2.8; c.lineCap = "round"; c.stroke();
     poly(c, [66, -27, 68, -22, 70, -27.5], "#fff", BLACK, 1);
   }
-  glasses(c, mood === "rawr" || pose === "rawr" ? "rawr" : mood);
+  var m = mood === "rawr" || pose === "rawr" ? "rawr" : mood;
+  glasses(c, m);
   beanie(c);
+  brows(c, m, drip === "bigbrows");
+  /* a sweat drop for a slip, on top of everything so it always shows */
+  if(m === "wince"){ c.save(); c.translate(5, -50); poly(c, [0, -8, 4.5, 1, -4.5, 1], NEONC, BLACK, 1.5); ell(c, 0, 2, 4.6, 4.6, NEONC); ell(c, -1.5, 1, 1.4, 1.4, "#fff"); c.restore(); }
 }
 A.dino = function(c, x, y, s, pose, drip, mood){
   pose = pose || "drive";
@@ -180,7 +186,7 @@ A.dino = function(c, x, y, s, pose, drip, mood){
   c.save();
   if(pose === "rawr"){ c.translate(18, -18); c.rotate(-0.28); c.translate(-18, 18); }
   if(pose === "lean"){ c.translate(18, -18); c.rotate(0.12); c.translate(-18, 18); }
-  head(c, pose, mood);
+  head(c, pose, mood, drip);
   dripHead(c, drip);
   c.restore();
   dripBody(c, drip);
@@ -195,24 +201,25 @@ A.dino = function(c, x, y, s, pose, drip, mood){
 /* ---------------- drip ---------------- */
 A.drips = [
   { id: "shades", name: "Clip-on Shades" }, { id: "headphones", name: "Headphones" }, { id: "chain", name: "Gold Chain" },
-  { id: "crown", name: "Crown" }, { id: "halo", name: "Halo" }, { id: "lasers", name: "Laser Eyes" }, { id: "examready", name: "Pencil Behind the Ear" }
+  { id: "crown", name: "Crown" }, { id: "halo", name: "Halo" }, { id: "lasers", name: "Laser Eyes" }, { id: "examready", name: "Pencil Behind the Ear" },
+  { id: "bigbrows", name: "Big Brows" }
 ];
 function dripHead(c, d){
   if(!d) return;
   if(d === "shades"){
     var g = c.createLinearGradient(28, -55, 66, -36); g.addColorStop(0, "#1b0f2e"); g.addColorStop(0.6, "#3a1260"); g.addColorStop(1, PINK);
-    ell(c, 37, -46, 9.5, 8, g, BLACK, 2); ell(c, 57, -44, 8, 7.5, g, BLACK, 2);
-    line(c, [33, -50, 37, -48], "rgba(255,255,255,.7)", 2); line(c, [53, -48, 57, -46], "rgba(255,255,255,.7)", 2);
+    ell(c, 37, -46, 10, 10, g, BLACK, 3.6); ell(c, 57, -44, 8.5, 9, g, BLACK, 3.6);
+    line(c, [32, -51, 36, -54], "rgba(255,255,255,.8)", 2.2); line(c, [53, -49, 56, -52], "rgba(255,255,255,.8)", 2);
   }else if(d === "headphones"){
-    c.beginPath(); c.arc(32, -58, 33, Math.PI * 1.05, Math.PI * 1.95); c.strokeStyle = BLACK; c.lineWidth = 6; c.stroke();
-    c.strokeStyle = PINK; c.lineWidth = 3; c.stroke();
-    rr(c, 2, -58, 12, 22, 6, BLACK); rr(c, 4, -55, 8, 16, 4, PINK);
+    c.beginPath(); c.moveTo(-1, -50); c.bezierCurveTo(-4, -96, 44, -106, 58, -70); c.strokeStyle = BLACK; c.lineWidth = 7; c.lineCap = "round"; c.stroke();
+    c.strokeStyle = PINK; c.lineWidth = 3.5; c.stroke();
+    rr(c, -8, -54, 14, 24, 7, BLACK); rr(c, -6, -52, 10, 20, 5, PINK); line(c, [-3, -48, -3, -36], "rgba(255,255,255,.6)", 1.6);
   }else if(d === "crown"){
-    poly(c, [14, -92, 18, -112, 25, -100, 31, -116, 37, -100, 44, -112, 46, -92], GOLD, BLACK, 2);
-    ell(c, 31, -108, 2.6, 2.6, PINK); ell(c, 19, -104, 2, 2, NEONC); ell(c, 43, -104, 2, 2, NEONC);
+    poly(c, [13, -104, 16, -124, 23, -112, 29, -128, 35, -112, 42, -124, 45, -104], GOLD, BLACK, 2.4);
+    ell(c, 29, -119, 2.6, 2.6, PINK); ell(c, 18, -114, 2, 2, NEONC); ell(c, 40, -114, 2, 2, NEONC);
   }else if(d === "halo"){
     c.save(); c.shadowColor = GOLD; c.shadowBlur = 14;
-    ell(c, 27, -112, 22, 6, null, GOLD, 4); c.restore();
+    ell(c, 27, -114, 22, 6, null, GOLD, 4); c.restore();
   }else if(d === "lasers"){
     c.save(); c.globalCompositeOperation = "lighter";
     var f = 0.6 + Math.sin(A.t * 20) * 0.2;
@@ -333,6 +340,96 @@ A.bonnie = function(c, x, y, s, mood){
   c.restore();
 };
 
+
+/* ---------------- rival drivers (so the dino is LP's alone) ---------------- */
+function eyes2(c, mood, pts, r, iris){
+  pts.forEach(function(e){
+    if(mood === "happy"){ c.beginPath(); c.arc(e[0], e[1] + 1, r * 0.9, Math.PI * 1.1, Math.PI * 1.9); c.strokeStyle = INK; c.lineWidth = 2.4; c.lineCap = "round"; c.stroke(); }
+    else if(mood === "wince"){ line(c, [e[0] - r, e[1] - 2, e[0], e[1], e[0] - r, e[1] + 2], INK, 2.2); }
+    else{ ell(c, e[0], e[1], r, r * 1.05, "#fff", BLACK, 1.6); ell(c, e[0] + 1, e[1], r * 0.55, r * 0.6, iris || INK); ell(c, e[0] + 1.6, e[1] - 1.2, r * 0.2, r * 0.2, "#fff"); }
+  });
+}
+/* Bambi: Jay's other dog. Same brown as Bonnie, longer legs and neck, regal */
+A.bambi = function(c, x, y, s, mood){
+  mood = mood || "focus";
+  c.save(); c.translate(x, y); c.scale(s, s);
+  var B = "#a8714a", BD = "#7e4f2f", MZ = "#c9925f";
+  var neck = [function(k){ k.moveTo(-14, 60); k.quadraticCurveTo(-16, 18, -6, 0); k.lineTo(10, 0); k.quadraticCurveTo(18, 22, 16, 60); k.closePath(); }];
+  inked(c, neck, B, BD, { sx: -18, sy: 40, sr: 22, rx0: 0, ry0: 40, rx1: 20, ry1: 0 });
+  rr(c, -12, 18, 26, 7, 3, PINK, BLACK, 2); ell(c, 1, 29, 4, 4, GOLD, BLACK, 1.5);
+  var headP = [function(k){ k.ellipse(0, -14, 17, 16, 0, 0, Math.PI * 2); }, function(k){ k.moveTo(32, -6); k.ellipse(16, -6, 16, 9, 0.15, 0, Math.PI * 2); }];
+  ell(c, -14, -6, 7, 18, BD, BLACK, 3, 0.2);
+  inked(c, headP, B, BD, { sx: -12, sy: 0, sr: 14 });
+  ell(c, 18, -3, 12, 6.5, MZ); ell(c, 31, -7, 3.6, 3, BLACK); ell(c, 30, -8, 1.1, 0.8, "rgba(255,255,255,.8)");
+  c.beginPath(); c.moveTo(14, 1); c.quadraticCurveTo(22, 5, 30, 0); c.strokeStyle = INK; c.lineWidth = 1.8; c.stroke();
+  eyes2(c, mood, [[2, -18], [12, -17]], 3.4, "#4a2c17");
+  line(c, mood === "focus" ? [-3, -25, 6, -23] : [-3, -24, 6, -26], BLACK, 2.6); line(c, [9, -23, 16, -24], BLACK, 2.6);
+  ell(c, 6, -30, 8, 4, BL_SHINE);
+  c.restore();
+};
+var BL_SHINE = "rgba(255,255,255,.18)";
+/* Pidge: a pigeon (Jay likes birds) in a backwards cap */
+A.pidge = function(c, x, y, s, mood){
+  mood = mood || "focus";
+  c.save(); c.translate(x, y); c.scale(s, s);
+  var G = "#8f97a8", GD = "#6c7385";
+  var body = [function(k){ k.ellipse(0, 36, 30, 26, 0, 0, Math.PI * 2); }];
+  inked(c, body, G, GD, { sx: -20, sy: 50, sr: 26 });
+  var neckG = c.createLinearGradient(-14, 0, 14, 20); neckG.addColorStop(0, "#3fbf8f"); neckG.addColorStop(1, "#9b5cc9");
+  var neck = [function(k){ k.ellipse(0, 10, 15, 14, 0, 0, Math.PI * 2); }];
+  inked(c, neck, neckG, null, { rim: false });
+  var headP = [function(k){ k.ellipse(0, -12, 16, 15, 0, 0, Math.PI * 2); }];
+  inked(c, headP, G, GD, { sx: -12, sy: 0, sr: 12 });
+  poly(c, [14, -10, 28, -7, 14, -4], "#2b2b33", BLACK, 1.6); ell(c, 15, -11, 3, 2.2, "#f2f2f2");
+  if(mood === "focus" || mood === "rawr"){ ell(c, 5, -15, 4.4, 4.6, "#ff8a3d", BLACK, 1.5); ell(c, 6, -15, 2, 2.2, INK); }
+  else eyes2(c, mood, [[5, -15]], 4.2);
+  if(mood === "rawr") poly(c, [14, -6, 26, -1, 14, -2], "#ff8fa3");
+  /* backwards cap */
+  c.beginPath(); c.ellipse(-1, -24, 16, 9, 0, Math.PI, 0); c.closePath(); c.fillStyle = NEONC; c.fill(); c.strokeStyle = BLACK; c.lineWidth = 2.6; c.stroke();
+  rr(c, -24, -26, 12, 5, 2, NEONC, BLACK, 2); ell(c, -1, -32, 2.6, 2.2, PINK);
+  c.restore();
+};
+/* Gob: a cheerful goblin in racing goggles */
+A.gob = function(c, x, y, s, mood){
+  mood = mood || "happy";
+  c.save(); c.translate(x, y); c.scale(s, s);
+  var GR = "#6fbf4a", GRD = "#4f9433";
+  var body = [function(k){ k.moveTo(-26, 60); k.quadraticCurveTo(-24, 22, 0, 20); k.quadraticCurveTo(24, 22, 26, 60); k.closePath(); }];
+  inked(c, body, "#5a3a20", "#3d2614", { sx: -20, sy: 54, sr: 22 });
+  poly(c, [-36, -16, -14, -14, -16, -4], GR, BLACK, 3); poly(c, [36, -16, 14, -14, 16, -4], GR, BLACK, 3);
+  var headP = [function(k){ k.ellipse(0, -6, 20, 20, 0, 0, Math.PI * 2); }];
+  inked(c, headP, GR, GRD, { sx: -16, sy: 8, sr: 16 });
+  [[-8, -26, 5], [0, -29, 6], [9, -26, 5]].forEach(function(h){ poly(c, [h[0] - h[2], h[1] + 4, h[0], h[1] - 8, h[0] + h[2], h[1] + 4], "#2b1a3a", BLACK, 1.6); });
+  rr(c, -19, -20, 38, 8, 4, "#3a1260", BLACK, 2); ell(c, -8, -16, 6, 5, "rgba(45,226,230,.8)", BLACK, 2); ell(c, 8, -16, 6, 5, "rgba(45,226,230,.8)", BLACK, 2);
+  eyes2(c, mood, [[-7, -4], [7, -4]], 4, "#ffc53d");
+  ell(c, 0, 3, 4, 3, GRD);
+  if(mood === "rawr"){ ell(c, 0, 12, 7, 5, BLACK); }
+  else if(mood === "wince"){ line(c, [-7, 12, -3, 10, 1, 12, 5, 10, 8, 12], INK, 2.2); }
+  else{ c.beginPath(); c.moveTo(-10, 9); c.quadraticCurveTo(0, 18, 10, 9); c.closePath(); c.fillStyle = BLACK; c.fill(); poly(c, [-3, 9, -1, 13, 1, 9], "#fff8e0"); }
+  c.restore();
+};
+/* Clank: a chrome robot with LED eyes */
+A.clank = function(c, x, y, s, mood){
+  mood = mood || "focus";
+  c.save(); c.translate(x, y); c.scale(s, s);
+  var body = [function(k){ k.moveTo(-28, 60); k.lineTo(-24, 22); k.lineTo(24, 22); k.lineTo(28, 60); k.closePath(); }];
+  inked(c, body, "#9aa6b2", "#6c7682", { sx: -24, sy: 56, sr: 22, rimCol: NEONC });
+  rr(c, -6, 12, 12, 12, 2, "#6c7682", BLACK, 2);
+  line(c, [0, -30, 0, -42], BLACK, 3); ell(c, 0, -44, 4.5, 4.5, PINK, BLACK, 2);
+  var headP = [function(k){ k.rect(-20, -30, 40, 42); }];
+  inked(c, headP, lg(c, ["#e8edf2", "#9aa6b2", "#ffffff", "#7d8896"]), "rgba(60,70,82,.35)", { sx: -20, sy: 10, sr: 18, rimCol: NEONC });
+  rr(c, -16, -20, 32, 14, 4, "#0d0618", BLACK, 2);
+  c.save(); c.shadowColor = NEONC; c.shadowBlur = 8; c.strokeStyle = NEONC; c.fillStyle = NEONC; c.lineWidth = 2.6; c.lineCap = "round";
+  if(mood === "happy"){ [[-8, -12], [8, -12]].forEach(function(e){ c.beginPath(); c.arc(e[0], e[1] + 1, 3.5, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }); }
+  else if(mood === "wince"){ line(c, [-11, -15, -5, -12, -11, -9], NEONC, 2.4); line(c, [11, -15, 5, -12, 11, -9], NEONC, 2.4); }
+  else{ c.fillRect(-11, -15, 6, 6); c.fillRect(5, -15, 6, 6); }
+  c.restore();
+  for(var g2 = -10; g2 <= 10; g2 += 5) line(c, [g2, 2, g2, 7], BLACK, 2);
+  [[-17, -27], [17, -27], [-17, 9], [17, 9]].forEach(function(b){ ell(c, b[0], b[1], 1.6, 1.6, "#5b6672"); });
+  c.restore();
+};
+A.rivals = ["bambi", "pidge", "gob", "clank"];
+
 /* ---------------- cars ---------------- */
 function lg(c, stops){ var g = c.createLinearGradient(-90, -40, 90, 20); stops.forEach(function(s, i){ g.addColorStop(i / (stops.length - 1), s); }); return g; }
 var PATS = {};
@@ -384,8 +481,9 @@ function wheel(c, x, y, r){
 function driverAt(c, who, dx, dy){
   if(who === "dino") A.dino(c, dx, dy, 0.5, "drive", A.drip);
   else if(who === "ghost"){ c.save(); c.globalAlpha = 0.45; A.dino(c, dx, dy, 0.5, "drive"); c.restore(); }
-  else if(who === "jay") A.jay(c, dx + 4, dy - 10, 0.62);
-  else if(who === "bonnie") A.bonnie(c, dx + 4, dy - 4, 0.62);
+  else if(who === "jay") A.jay(c, dx + 4, dy - 10, 0.62, A.rivalMood && A.rivalMood.jay);
+  else if(who === "bonnie") A.bonnie(c, dx + 4, dy - 4, 0.62, A.rivalMood && A.rivalMood.bonnie);
+  else if(who === "bambi" || who === "pidge" || who === "gob" || who === "clank") A[who](c, dx + 4, dy - 10, 0.6, A.rivalMood && A.rivalMood[who]);
 }
 A.car = function(c, x, y, s, id, paint, driver){
   var P = A.paints[paint || 0] || A.paints[0];
@@ -567,8 +665,9 @@ A.car = function(c, x, y, s, id, paint, driver){
 A.trails = [
   { id: "pinkline", name: "Pink Line" }, { id: "iceline", name: "Ice Line" }, { id: "flame", name: "Flame" }, { id: "lightning", name: "Lightning" },
   { id: "letters", name: "Letter Storm" }, { id: "spectrum", name: "Spectrum" }, { id: "stardust", name: "Stardust" }, { id: "afterburn", name: "Afterburn" },
-  { id: "speed", name: "Speed Lines" }
+  { id: "zoomies", name: "Zoomies" }, { id: "speed", name: "Speed Lines" }
 ];
+function paw(c, x, y, s, col){ ell(c, x, y + 2 * s, 4.2 * s, 3.6 * s, col); [[-4.2, -2.6], [-1.4, -4.6], [1.6, -4.6], [4.2, -2.6]].forEach(function(o){ ell(c, x + o[0] * s, y + o[1] * s, 1.6 * s, 1.9 * s, col); }); }
 A.trail = function(c, x, y, s, id, heat, letters){
   var t = A.t, L = (60 + (heat || 1) * 45) * s, i;
   c.save(); c.lineCap = "round";
@@ -597,6 +696,9 @@ A.trail = function(c, x, y, s, id, heat, letters){
     for(i = 0; i < 14; i++){ var sp2 = (t * 0.9 + i / 14) % 1, sx = x - sp2 * L * 1.5, sy2 = y + Math.sin(i * 3.7) * 16 * s, z = (1 - sp2) * 5 * s;
       c.globalAlpha = 1 - sp2 * 0.8; c.fillStyle = i % 3 ? "#ffffff" : i % 2 ? GOLD : NEONC;
       poly(c, [sx, sy2 - z * 2, sx + z * 0.5, sy2 - z * 0.5, sx + z * 2, sy2, sx + z * 0.5, sy2 + z * 0.5, sx, sy2 + z * 2, sx - z * 0.5, sy2 + z * 0.5, sx - z * 2, sy2, sx - z * 0.5, sy2 - z * 0.5], c.fillStyle); }
+  }else if(id === "zoomies"){
+    for(i = 0; i < 9; i++){ var zp = (t * 1.4 + i / 9) % 1, zx = x - zp * L * 1.6, zy = y + (i % 2 ? -7 : 7) * s;
+      c.globalAlpha = 1 - zp; paw(c, zx, zy, s * 1.3, i % 3 ? "#ffb6d5" : "#ffffff"); }
   }else if(id === "afterburn"){
     var g = c.createLinearGradient(x, y, x - L, y); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.3, "rgba(45,226,230,.85)"); g.addColorStop(1, "rgba(193,60,255,0)");
     poly(c, [x, y - 9 * s, x - L, y, x, y + 9 * s], g);

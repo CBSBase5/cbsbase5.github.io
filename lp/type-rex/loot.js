@@ -70,7 +70,9 @@ var ITEMS = [
   F("phantom", "car", "Phantom", "legendary", "fast80", "80 wpm at 98% on Full throttle"),
   F("examready", "drip", "Pencil Behind the Ear", "legendary", "sprint45", "a 45 minute Sprint with 300 words"),
   F("timemachine", "car", "The Time Machine", "mythic", "book", "ride the whole book on Long haul"),
-  F("goldrex", "car", "Golden Rex", "exotic", "streak500", "500 clean in a row")
+  F("goldrex", "car", "Golden Rex", "exotic", "streak500", "500 clean in a row"),
+  F("bigbrows", "drip", "Big Brows", "legendary", "beatJay", "beat Jay in a boss race"),
+  F("zoomies", "trail", "Zoomies", "legendary", "beatBonnie", "beat Bonnie in a boss race")
 ];
 var BY = {}; ITEMS.forEach(function(it){ BY[it.id] = it; });
 var RANK = {}; RARITY.forEach(function(r, i){ RANK[r.id] = i; });
@@ -81,7 +83,9 @@ var FEATS = {
   book: function(S){ return !!(S.novel && S.novel.ch >= 13) || !!(S.feats && S.feats.book); },
   perfectSpicy: function(S){ return !!(S.feats && S.feats.perfectSpicy); },
   fast80: function(S){ return !!(S.feats && S.feats.fast80); },
-  sprint45: function(S){ return !!(S.feats && S.feats.sprint45); }
+  sprint45: function(S){ return !!(S.feats && S.feats.sprint45); },
+  beatJay: function(S){ return !!(S.boss && S.boss.jay >= 1); },
+  beatBonnie: function(S){ return !!(S.boss && S.boss.bonnie >= 1); }
 };
 
 function state(S){

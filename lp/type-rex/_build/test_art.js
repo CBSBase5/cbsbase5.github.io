@@ -25,6 +25,18 @@ var serve = require("./serve.js"), path = require("path"), assert = require("ass
       " function px(x, y){ var d = c.getImageData(100 + x * 2, 110 + y * 2, 1, 1).data; return d[0] + d[1] + d[2]; } return { temple: px(-21, -12), top: px(0, -34) }; })()");
     assert.ok(hair.temple > 380, "sides should be faded to skin, got " + hair.temple);
     assert.ok(hair.top < 330, "top should be hair, got " + hair.top);
+    /* the dino's visual bits work: brows show, sweat shows, shades cover the lenses, the crown leaves the bobble, headphones sit on the head */
+    var dino = await p.evaluate("(function(){ function draw(pose, mood, drip){ var cv = document.createElement('canvas'); cv.width = 400; cv.height = 400; var c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 400, 400); TypeRexArt.dino(c, 180, 300, 2, pose, drip, mood);" +
+      " return function(x, y){ var d = c.getImageData(Math.round(180 + x * 2), Math.round(300 + y * 2), 1, 1).data; return [d[0], d[1], d[2]]; }; }" +
+      " var f = draw('drive', 'focus', null), w = draw('drive', 'wince', null), sh = draw('drive', 'focus', 'shades'), cr = draw('drive', 'happy', 'crown'), hp = draw('drive', 'happy', 'headphones');" +
+      " return { brow: f(36, -57), sweat: w(5, -49), lens: sh(37, -54.5), bobble: cr(27, -98), cup: hp(-1, -42), rivals: ['bambi', 'pidge', 'gob', 'clank'].every(function(k){ return typeof TypeRexArt[k] === 'function'; }) }; })()");
+    var sum = function(p){ return p[0] + p[1] + p[2]; };
+    assert.ok(sum(dino.brow) < 160, "brows hidden, pixel " + dino.brow);
+    assert.ok(dino.sweat[2] > 170 && dino.sweat[0] < 140, "sweat drop hidden, pixel " + dino.sweat);
+    assert.ok(sum(dino.lens) < 260, "shades miss the lenses, pixel " + dino.lens);
+    assert.ok(dino.bobble[0] > 200 && dino.bobble[1] > 80 && dino.bobble[1] < 190 && dino.bobble[2] < 120, "crown covers the bobble, pixel " + dino.bobble);
+    assert.ok(dino.cup[0] > 200 && dino.cup[2] > 90 && dino.cup[1] < 120, "headphone cup not on the side of the head, pixel " + dino.cup);
+    assert.ok(dino.rivals, "rival drivers drawn");
     var card = await p.evaluate("(function(){ var c = TypeRexArt.card({ mode: 'track', wpm: 34, acc: 97, car: 'comet', paint: 0, line: 'Rush hour' }); return [c.width, c.height]; })()");
     assert.deepStrictEqual(card, [1200, 675]);
     await p.screenshot({ path: path.join(__dirname, "art.png"), fullPage: true });

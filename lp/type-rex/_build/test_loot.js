@@ -87,6 +87,15 @@ test("feat items never drop", function(){
   L.ITEMS.forEach(function(it){ if(it.feat) assert.ok(!it.drop, it.id); });
 });
 
+test("beating the bosses unlocks their prizes", function(){
+  var S = fresh(); S.boss = { jay: 0, bonnie: 0 };
+  assert.deepStrictEqual(L.checkFeats(S), []);
+  S.boss.jay = 1;
+  assert.deepStrictEqual(L.checkFeats(S).map(function(i){ return i.id; }), ["bigbrows"]);
+  S.boss.bonnie = 2;
+  assert.deepStrictEqual(L.checkFeats(S).map(function(i){ return i.id; }), ["zoomies"]);
+});
+
 tests.forEach(function(t){
   try{ t[1](); n++; }catch(e){ console.error("FAIL " + t[0] + ": " + e.message); process.exitCode = 1; }
 });
