@@ -134,6 +134,27 @@ test("pause stops the clock", function(){
   assert.strictEqual(run.stats(62000).secs, 2);
 });
 
+test("nitro is capped", function(){
+  var s = new Array(81).join("a");
+  var run = TypeRex.Run(s, { nitroEvery: 20, maxNitro: 3 });
+  typeAll(run, s);
+  assert.strictEqual(run.nitros, 3);
+});
+
+test("a race can start with a banked nitro", function(){
+  var run = TypeRex.Run("abc", { startNitro: 1 });
+  assert.strictEqual(run.nitros, 1);
+});
+
+test("best streak is remembered", function(){
+  var run = TypeRex.Run("abcdefgh");
+  typeAll(run, "abcde");
+  run.key("z", 1000);
+  typeAll(run, "fg", 2000);
+  assert.strictEqual(run.bestStreak, 5);
+  assert.strictEqual(run.streak, 2);
+});
+
 tests.forEach(function(t){
   try{ t[1](); n++; }catch(e){ console.error("FAIL " + t[0] + ": " + e.message); process.exitCode = 1; }
 });

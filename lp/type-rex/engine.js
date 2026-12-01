@@ -1,12 +1,13 @@
 /* ==========================================================
    Type Rex - the typing engine (no DOM, also runs in Node)
-   TypeRex.Run(text, { nitroEvery, nlAsSpace, bank })
+   TypeRex.Run(text, { nitroEvery, maxNitro, startNitro, nlAsSpace, bank })
      key(ch, now, { capsLock })  -> { ok, done, nitro, ignored }
        A wrong key does not move on: the right one is needed.
        Keys that are not one printable character are ignored.
        With Caps Lock on, a key that is only the wrong case is
        neither counted nor a slip.
      useNitro()   spends one banked nitro, true if there was one
+     streak / bestStreak   clean keys in a row, now and best this run
      stats(now)   -> { wpm, acc, secs }  (wpm is 0 before 3 s)
      slips()      -> [{ word, kind: spell|punct|caps, note }]
      pause(now) / resume(now)
@@ -43,9 +44,10 @@ function spans(text){
 function Run(text, opts){
   opts = opts || {};
   var nitroEvery = opts.nitroEvery || 20, bank = opts.bank || {}, nl = !!opts.nlAsSpace;
+  var maxNitro = opts.maxNitro == null ? Infinity : opts.maxNitro;
   var sp = spans(text);
   var self = {
-    text: text, pos: 0, streak: 0, nitros: 0, wrong: 0, right: 0,
+    text: text, pos: 0, streak: 0, bestStreak: 0, nitros: Math.min(maxNitro, opts.startNitro || 0), wrong: 0, right: 0,
     start: null, paused: 0, pausedAt: null
   };
   var slipAt = {}; /* word index -> { kind, at } (first slip only) */
@@ -72,7 +74,8 @@ function Run(text, opts){
     var want = expected();
     if(matches(ch, want)){
       self.pos++; self.right++; self.streak++;
-      if(self.streak % nitroEvery === 0){ self.nitros++; res.nitro = true; }
+      if(self.streak > self.bestStreak) self.bestStreak = self.streak;
+      if(self.streak % nitroEvery === 0 && self.nitros < maxNitro){ self.nitros++; res.nitro = true; }
       res.ok = true; res.done = self.pos >= text.length;
       return res;
     }

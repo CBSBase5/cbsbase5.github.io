@@ -234,6 +234,55 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.ok(t.indexOf("\\n") < 0, "literal backslash n");
   });
 
+
+  /* ---------- typing feel: caret, streaks, misses ---------- */
+  var g = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  g.on("pageerror", function(e){ errs.push(String(e)); });
+  await g.goto(URL);
+  await g.waitForSelector("#home.on");
+
+  await step("caret glides to the current letter", async function(){
+    await g.click("[data-lv=spicy]");
+    await g.click("#startBtn");
+    await g.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    var text = await g.evaluate("TR.run().text");
+    await g.keyboard.type(text.slice(0, 6));
+    await g.waitForTimeout(250);
+    var pos = await g.evaluate("(function(){ var c = document.getElementById('caret').getBoundingClientRect(), k = document.querySelector('#passage .cur').getBoundingClientRect(); return [Math.round(c.left - k.left), Math.round(c.top - k.top), c.height > 10]; })()");
+    assert.ok(Math.abs(pos[0]) <= 3 && Math.abs(pos[1]) <= 8 && pos[2], "caret at " + pos);
+  });
+
+  await step("streak meter counts up and heats up", async function(){
+    var text = await g.evaluate("TR.run().text"), at = await g.evaluate("TR.run().pos");
+    await g.keyboard.type(text.slice(at, 27));
+    await g.waitForTimeout(150);
+    var c = await g.evaluate("(function(){ var e = document.getElementById('combo'); return { n: +e.getAttribute('data-n'), tier: +e.getAttribute('data-tier'), on: e.classList.contains('on'), col: getComputedStyle(e).color, bg: getComputedStyle(e).backgroundColor }; })()");
+    assert.strictEqual(c.n, 27);
+    assert.ok(c.on, "meter showing");
+    assert.ok(c.tier >= 2, "tier " + c.tier);
+    [c.col, c.bg].forEach(function(col){ var m = col.match(/\d+/g) || [0, 0, 0]; assert.ok(!(+m[0] > 200 && +m[1] < 100 && +m[2] < 100), "red " + col); });
+    assert.ok(await g.evaluate("document.querySelectorAll('.pop').length >= 1"), "milestone pop shown");
+  });
+
+  await step("a miss drops the streak gently", async function(){
+    await g.keyboard.type("#");
+    await g.waitForTimeout(60);
+    var c = await g.evaluate("[+document.getElementById('combo').getAttribute('data-n'), document.querySelector('#passage .cur').className]");
+    assert.strictEqual(c[0], 0);
+    assert.ok(/miss/.test(c[1]) && /shake/.test(c[1]), c[1]);
+  });
+
+  await step("result shows the best streak", async function(){
+    var text = await g.evaluate("TR.run().text"), at = await g.evaluate("TR.run().pos");
+    await g.keyboard.type(text.slice(at));
+    await g.waitForSelector("#result.on", { timeout: 8000 });
+    var best = await g.evaluate("TR.run().bestStreak");
+    assert.ok(best >= 27, "best " + best);
+    assert.ok((await g.textContent("#resStreak")).indexOf(String(best)) === 0, await g.textContent("#resStreak"));
+    var S = await saved(g);
+    assert.ok(S.bestStreak >= 27, "best streak saved");
+  });
+
   await b.close(); s.close();
   results.forEach(function(r){ if(r[0] !== "ok") console.error(r[0] + " " + r[1]); });
   var n = results.filter(function(r){ return r[0] === "ok"; }).length;
