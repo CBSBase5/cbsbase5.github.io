@@ -80,7 +80,7 @@ var SERIES = [
     { id: "pfa-transport-1", step: 1, title: "Ways to get about", line: "Bus, train, tram, taxi, bike, feet.", ready: true, drop: "getting-around" },
     { id: "pfa-transport-2", step: 2, title: "Tickets and timetables", line: "Reading times, routes and what it costs.", ready: true, drop: "read-the-signs" },
     { id: "pfa-transport-3", step: 2, title: "When it goes wrong", line: "Delays, missed stops and staying sorted.", ready: true, drop: "read-the-signs" },
-    { id: "pfa-tog-1", together: true, step: 1, title: "Getting around", line: "The HQ activity, together: pick the best way to get there.", ready: false, drop: "getting-around" },
+    { id: "pfa-tog-1", together: true, step: 1, title: "Getting around", line: "The HQ activity, together: pick the best way to get there.", ready: true, drop: "getting-around" },
     { id: "pfa-tog-2", together: true, step: 2, title: "Read the signs", line: "The HQ activity, together: boards, maps and timetables.", ready: false, drop: "read-the-signs", slot: "cc", from: "2026-12-18", to: "2026-12-18" }
   ]},
   { target: "pfa-careers", pillar: "pfa", title: "Careers for the future", lessons: [
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 19;
+window.B5LESSONS_V = 20;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
