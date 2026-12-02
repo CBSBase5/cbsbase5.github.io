@@ -154,13 +154,13 @@ var SERIES = [
     { id: "ma-number-4", step: 4, title: "Estimate first", line: "Rough answers that catch mistakes.", ready: true, for: ["LP", "EGW"] }
   ]},
   { target: "maths-shape", pillar: "ma", title: "Shape, space and measure", bank: true, lessons: [
-    { id: "ma-shape-1", step: 1, title: "Measure it", line: "Rulers, tape measures and room plans.", ready: false },
-    { id: "ma-shape-2", step: 2, title: "Hot or not", line: "Reading thermometers and comparing temperatures.", ready: false, for: ["HK", "JT", "LC", "LW"] },
-    { id: "ma-shape-3", step: 2, title: "Floors and kit", line: "Areas of L shaped rooms, and what the kit costs.", ready: false, for: ["LP", "EGW"] },
-    { id: "ma-shape-4", step: 3, title: "Read the scale", line: "Rulers, jugs, scales and map scales.", ready: false },
-    { id: "ma-shape-5", step: 4, title: "Draw it to scale", line: "Scale drawings and real distances.", ready: false, for: ["LP", "EGW"] },
-    { id: "ma-shape-6", step: 5, title: "Convert it", line: "Units, speed, distance and time.", ready: false, for: ["LP", "EGW"] },
-    { id: "ma-shape-7", step: 6, title: "Plan the trip", line: "Routes, times, waits and changes.", ready: false, for: ["LP", "EGW"] }
+    { id: "ma-shape-1", step: 1, title: "Measure it", line: "Rulers, tape measures and room plans.", ready: true },
+    { id: "ma-shape-2", step: 2, title: "Hot or not", line: "Reading thermometers and comparing temperatures.", ready: true, for: ["HK", "JT", "LC", "LW"] },
+    { id: "ma-shape-3", step: 2, title: "Floors and kit", line: "Areas of L shaped rooms, and what the kit costs.", ready: true, for: ["LP", "EGW"] },
+    { id: "ma-shape-4", step: 3, title: "Read the scale", line: "Rulers, jugs, scales and map scales.", ready: true },
+    { id: "ma-shape-5", step: 4, title: "Draw it to scale", line: "Scale drawings and real distances.", ready: true, for: ["LP", "EGW"] },
+    { id: "ma-shape-6", step: 5, title: "Convert it", line: "Units, speed, distance and time.", ready: true, for: ["LP", "EGW"] },
+    { id: "ma-shape-7", step: 6, title: "Plan the trip", line: "Routes, times, waits and changes.", ready: true, for: ["LP", "EGW"] }
   ]},
   /* Cultural Calendar: one lesson a week, the week's theme from /data/cc.js, in five
      30 minute parts (10:00 each day). Whole school: any base can open it from /cc/
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 38;
+window.B5LESSONS_V = 39;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
