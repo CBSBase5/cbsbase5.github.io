@@ -159,6 +159,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity "Career explorer", done together (its make: a career fact file) */
+  make: {
+    title: "Career fact file",
+    intro: "Pick a job that exists now, or one you think will exist by 3026. Give it one real fact: what people do, or how they get in.",
+    fields: [
+      { id: "job", label: "The career", ph: "Drone pilot", opts: ["Drone pilot", "Game designer", "Electrician", "Vet nurse", "Chef", "Wind turbine engineer", "Content creator", "Mechanic"] },
+      { id: "f1", label: "One fact", ph: "You can get in through an apprenticeship", opts: ["You can start with an apprenticeship", "It needs a licence or qualification", "It did not exist 30 years ago", "It is outdoors a lot", "Robots cannot do it yet", "It needs good people skills"] },
+      { id: "f2", label: "Still here in 3026?", ph: "Yes, but changed", opts: ["Yes", "Yes, but changed a lot", "Probably not", "No idea, and that's fine"] }
+    ],
+    say: "Go round, passing is fine. If two pick the same job, great: compare facts. Ask the 3026 question last: it links to the driving question."
+  },
   realworld: {
     title: "Your skills travel with you",
     text: "Being reliable, kind, good with your hands, good at sorting problems: those move with you from job to job, whatever the job is called in 20 years.",

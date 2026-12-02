@@ -173,6 +173,8 @@ function build(){
     if(L.objective) F.push({ k: "objective", sec: "start", d: L.objective, path: "objective" });
   }
   if(!part || part === NP){
+    /* 2 Dec 2026: the HQ activity's make, done together (see R.make) */
+    if(L.make) F.push({ k: "make", sec: "finish", d: L.make, path: "make" });
     if(L.realworld) F.push({ k: "realworld", sec: "finish", d: L.realworld, path: "realworld" });
     (L.exit || []).forEach(function(x, i){ F.push({ k: "predict", sec: "finish", d: x, path: "exit." + i, exit: i + 1, of: L.exit.length }); });
     F.push({ k: "confidence", sec: "finish" });
@@ -465,6 +467,101 @@ R.media = function(f){
     '<div class="media">' + inner + (s.caption ? E(f.path + ".caption", "p", "lead", "") : "") + (s.credit ? '<p class="credit">' + esc(s.credit) + '</p>' : "") + '</div>';
 };
 
+/* ---------- Make it together (2 Dec 2026) ----------
+   The HQ activity's make, done on the board as a group. { title, intro, fields:
+   [{ id, label, opts?, ph? }], art?, say } as lesson.make (added before the real
+   world moment on the last part) or as a slide with type "make". One row per
+   student here (initials only). Tap a box: pick a quick answer or type their own.
+   Pass is always fine and shows as a calm dash. What is made goes in the board
+   picture and in each student's own Buddy note. Kept on this board for today. */
+function mkFields(s){ return (s.fields || []).filter(function(x){ return x.id !== "name"; }).slice(0, 3); }
+function mkKey(f){ return "b5.lessons.make." + (meta ? meta.id : "none") + "." + part + "." + f.path; }
+function makeState(f){
+  if(!S.make) S.make = {};
+  if(!S.make[fi]){
+    var o = null;
+    try{ o = JSON.parse(localStorage.getItem(mkKey(f)) || "null"); }catch(e){}
+    S.make[fi] = o && o.date === PLAN.iso() && o.rows ? { rows: o.rows, open: null } : { rows: {}, open: null };
+  }
+  return S.make[fi];
+}
+function makeSave(f){
+  var st = makeState(f);
+  try{ localStorage.setItem(mkKey(f), JSON.stringify({ date: PLAN.iso(), rows: st.rows })); }catch(e){}
+}
+function makeHas(i){
+  var st = S.make && S.make[i]; if(!st) return false;
+  return Object.keys(st.rows).some(function(w){ var r = st.rows[w]; return Object.keys(r).some(function(k){ return r[k] && r[k] !== "-"; }); });
+}
+/* one student's made thing as plain words, or "" */
+function makeRow(f, i, who){
+  var st = S.make && S.make[i], r = st && st.rows[who]; if(!r) return "";
+  var fs = mkFields(f.d), vals = fs.map(function(x){ return r[x.id] && r[x.id] !== "-" ? plainText(x.label) + ": " + r[x.id] : ""; }).filter(Boolean);
+  if(vals.length) return vals.join("; ");
+  return fs.some(function(x){ return r[x.id] === "-"; }) ? "passed" : "";
+}
+R.make = function(f){
+  var s = f.d, st = makeState(f), here = PREVIEW || SCHOOL ? PLAN.hqs.map(function(h){ return h[0]; }) : hereList(), fs = mkFields(s);
+  if(SCHOOL) here = ["Group"];
+  var grid = "grid-template-columns:150px repeat(" + Math.max(1, fs.length) + ",1fr) 120px";
+  var head = '<div class="mkhead" style="' + grid + '"><span></span>' + fs.map(function(x){ return '<span>' + esc(x.label) + '</span>'; }).join("") + '<span></span></div>';
+  var rows = here.map(function(w, ri){
+    var r = st.rows[w] || {}, passed = fs.length && fs.every(function(x){ return r[x.id] === "-"; });
+    return '<div class="mkrow' + (passed ? " passed" : "") + '" style="' + grid + ';--rot:' + ((ri % 3) - 1) * 0.5 + 'deg"><span class="mkwho">' + esc(w) + '</span>' +
+      fs.map(function(x){
+        var v = r[x.id], open = st.open && st.open.who === w && st.open.fid === x.id;
+        return '<button type="button" class="mkcell' + (v && v !== "-" ? " full" : "") + (open ? " open" : "") + '" data-mw="' + esc(w) + '" data-mf="' + esc(x.id) + '">' +
+          (v === "-" ? '<span class="mkdash">-</span>' : v ? esc(v) : '<span class="mkph">+</span>') + '</button>';
+      }).join("") +
+      '<button type="button" class="mkpass" data-mp="' + esc(w) + '">' + (passed ? "Undo" : "Pass") + '</button></div>';
+  }).join("");
+  var pick = "";
+  if(st.open){
+    var fx = fs.filter(function(x){ return x.id === st.open.fid; })[0] || {};
+    var low = here.indexOf(st.open.who) >= 3;
+    pick = '<div class="mkpick' + (low ? " top" : "") + '"><p><b>' + esc(st.open.who) + '</b>, ' + esc(String(fx.label || "").toLowerCase()) + '</p>' +
+      (fx.opts || []).map(function(o, i){ return '<button type="button" data-mo="' + i + '">' + esc(o) + '</button>'; }).join("") +
+      '<input class="mkin" type="text" maxlength="60" placeholder="' + (fx.opts && fx.opts.length ? "Or type their own" : "Type it here") + '" value=""><span class="small">Enter to keep it, Esc to close</span></div>';
+  }
+  return '<p class="kicker mkk">Make it together</p>' + E(f.path + ".title", "h1", "ft small", "") +
+    (s.intro ? E(f.path + ".intro", "p", "lead mkintro", "") : "") +
+    '<div class="mkwrap">' + (s.art ? '<div class="mkart">' + s.art + '</div>' : "") +
+    '<div class="mk">' + head + rows + (here.length ? "" : '<p class="small">Nobody is ticked as here yet: the last slide has the list.</p>') + '</div></div>' + pick;
+};
+function bindMake(el, f){
+  var st = makeState(f);
+  function set(w, fid, v){ st.rows[w] = st.rows[w] || {}; if(v) st.rows[w][fid] = v; else delete st.rows[w][fid]; st.open = null; makeSave(f); redraw(); }
+  $$(".mkcell", el).forEach(function(c){
+    c.addEventListener("click", function(e){
+      e.stopPropagation();
+      var w = c.getAttribute("data-mw"), fid = c.getAttribute("data-mf");
+      st.open = st.open && st.open.who === w && st.open.fid === fid ? null : { who: w, fid: fid };
+      redraw();
+      var inp = $(".mkin", frameEl()); if(inp) try{ inp.focus({ preventScroll: true }); }catch(x){}
+    });
+  });
+  $$(".mkpass", el).forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var w = b.getAttribute("data-mp"), r = st.rows[w] || {}, fs = mkFields(f.d), passed = fs.every(function(x){ return r[x.id] === "-"; });
+      st.rows[w] = {}; if(!passed) fs.forEach(function(x){ st.rows[w][x.id] = "-"; });
+      st.open = null; makeSave(f); redraw();
+    });
+  });
+  var fx = st.open ? mkFields(f.d).filter(function(x){ return x.id === st.open.fid; })[0] : null;
+  $$(".mkpick [data-mo]", el).forEach(function(b){
+    b.addEventListener("click", function(e){ e.stopPropagation(); set(st.open.who, st.open.fid, (fx.opts || [])[+b.getAttribute("data-mo")]); });
+  });
+  var inp = $(".mkin", el);
+  if(inp){
+    inp.addEventListener("click", function(e){ e.stopPropagation(); });
+    inp.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); var v = inp.value.replace(/\s+/g, " ").trim(); if(v) set(st.open.who, st.open.fid, v); }
+      else if(e.key === "Escape"){ e.preventDefault(); st.open = null; redraw(); }
+    });
+  }
+}
+
 R.realworld = function(f){
   var s = f.d, tr = trim(f, s, "text");
   return '<div class="rw"><div><span class="tag">Where you\'d meet this</span>' + E(f.path + ".title", "h1", "ft small", "") + leadHtml(f, "text", "lead", tr.cut) +
@@ -731,6 +828,7 @@ function worthSnapping(i){
   if(S.tally[i] && S.tally[i].some(function(v){ return v > 0; })) return true;
   if(S.sort[i] && S.sort[i].place.some(function(p){ return p >= 0; })) return true;
   if(S.word[i] && S.word[i].rows.length) return true;
+  if(f.k === "make" && makeHas(i)) return true;
   return false;
 }
 
@@ -813,6 +911,7 @@ function bindFrame(el, f){
   $$("[data-act]", el).forEach(function(b){ b.addEventListener("click", function(){ act(b.dataset.act); }); });
   $$("[data-here]", el).forEach(function(b){ b.addEventListener("click", function(){ toggleHere(b.dataset.here); redraw(); }); });
   if(f.k === "sort") bindSort(el);
+  if(f.k === "make") bindMake(el, f);
   $$(".polaroid", el).forEach(function(p){ p.addEventListener("click", function(e){ if(editing) return; e.stopPropagation(); p.classList.toggle("big"); }); });
 }
 
@@ -840,6 +939,7 @@ function resetLesson(){
     if(st.here2) delete st.here2[k];
     PLAN.save(st);
   }
+  try{ var pre = "b5.lessons.make." + meta.id + "." + part + "."; Object.keys(localStorage).forEach(function(k){ if(k.indexOf(pre) === 0) localStorage.removeItem(k); }); }catch(e){}
   S = { step: {}, rev: {}, tally: {}, sort: {}, word: {}, recap: {}, strokes: {}, snaps: {}, surprise: {} };
   window.B5Present.state = S;
   TM.left = {}; TM.sec = "";
@@ -1012,6 +1112,7 @@ function frameName(f){
   if(f.exit) return "Exit vote " + f.exit;
   if(f.k === "hot") return "Hot take: " + String((f.d || {}).take || "").replace(/<[^>]+>/g, "");
   if(f.check) return "Quick check";
+  if(f.k === "make") return "Make it together: " + String((f.d || {}).title || "").replace(/<[^>]+>/g, "");
   if(f.k === "deeper") return "Deeper: " + String((f.d || {}).q || "").replace(/<[^>]+>/g, "");
   var s = f.d || {};
   return String(s.title || s.q || f.k).replace(/<[^>]+>/g, "");
@@ -1183,6 +1284,11 @@ function summaryItems(){
     else if((f.k === "vote" || f.k === "driving") && has) out.push({ kind: f.k === "driving" ? "The big question" : "Group vote", q: plain(f.k === "driving" ? (d0.angle || "") : (d0.q || d0.title)), opts: (d0.opts || ["Yes", "No", "It depends"]).map(function(o){ return plain(typeof o === "string" ? o : o.t); }), t: t });
     else if(f.k === "wyr" && has) out.push({ kind: "Would you rather", q: "", opts: [plain(d0.a), plain(d0.b)], t: t });
     else if(f.k === "sort" && S.sort[i] && S.sort[i].checked) out.push({ kind: "Sort it", q: plain(d0.title || d0.q), line: sortLine(S.sort[i], d0) });
+    else if(f.k === "make" && S.make && S.make[i] && Object.keys(S.make[i].rows).length){
+      var who = PREVIEW || SCHOOL ? PLAN.hqs.map(function(h){ return h[0]; }) : hereList();
+      var list = who.map(function(w){ var t2 = makeRow(f, i, w); return t2 ? w + ": " + t2 : ""; }).filter(Boolean);
+      if(list.length) out.push({ kind: "Made together", q: plain(d0.title), list: list });
+    }
     else if(f.k === "wordle" && S.word[i] && S.word[i].rows.length){ var ww = S.word[i]; out.push({ kind: "Wordle", q: "", line: ww.won ? "Got it in " + ww.rows.length + (ww.rows.length === 1 ? " go." : " goes.") : "Had " + ww.rows.length + " goes." }); }
     else if(f.k === "confidence" && has){
       var n = 0, sum = 0; t.forEach(function(v, j){ n += v; sum += v * j; });
@@ -1200,7 +1306,8 @@ function composeSummary(){
   cx.font = F(700, 23);
   items.forEach(function(it){
     it.ql = it.q ? clip(cx, wrapC(cx, it.q, colW - 50), 3, colW - 50) : [];
-    it.h = 62 + it.ql.length * 28 + (it.opts ? (it.conf ? 112 : it.opts.length * 36) : 0) + (it.line ? 70 : 0) + 14;
+    if(it.list){ cx.font = F(400, 20); it.ll = []; it.list.forEach(function(l){ clip(cx, wrapC(cx, l, colW - 56), 2, colW - 56).forEach(function(x){ it.ll.push(x); }); }); cx.font = F(700, 23); }
+    it.h = 62 + it.ql.length * 28 + (it.opts ? (it.conf ? 112 : it.opts.length * 36) : 0) + (it.line ? 70 : 0) + (it.ll ? it.ll.length * 26 + 10 : 0) + 14;
   });
   var colY = [0, 0, 0], placed = items.map(function(it){ var c = colY.indexOf(Math.min.apply(null, colY)), y = colY[c]; colY[c] += it.h + 18; return { c: c, y: y }; });
   var snapKeys = Object.keys(S.snaps).map(Number).sort(function(a, b){
@@ -1284,6 +1391,7 @@ function composeSummary(){
         cx.fillStyle = INKC; cx.font = F(700, 19); cx.fillText(String(v), bx + bw + 10, ry + 23);
       });
     }
+    if(it.ll){ cx.fillStyle = INKC; cx.font = F(400, 20); it.ll.forEach(function(l, k){ cx.fillText(l, x + 28, oy + 22 + k * 26); }); }
     if(it.line){ cx.fillStyle = INKC; cx.font = F(400, 21); clip(cx, wrapC(cx, it.line, colW - 56), 2, colW - 56).forEach(function(l, k){ cx.fillText(l, x + 28, oy + 22 + k * 27); }); }
   });
   /* one or two board snaps */
@@ -1362,7 +1470,7 @@ function results(){
    folder drop for anyone who missed it. Needs the lesson action in the sheet
    script (teacher/sync/base5-sheet.gs.txt). Sending again updates, never doubles. */
 function plainText(h){ return String(h || "").replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim(); }
-function summaryLine(){
+function summaryLine(who){
   /* the written part of the Buddy note: what the group actually did, question by question
      (the sheet keeps up to 1,600 characters of it) */
   var bits = [], ex = 0, exRight = 0, voted = false;
@@ -1375,6 +1483,14 @@ function summaryLine(){
   });
   bits.push("Joined in with the whole group lesson on the board" + (part ? " (part " + part + " of " + NP + ": " + pname(part).toLowerCase() + ")" : "") + ".");
   if(lesson.objective && lesson.objective.formal) bits.push("We were learning to " + plainText(lesson.objective.formal).replace(/\.?\s*$/, "."));
+  /* what was made together: a student's own note leads with their own answers */
+  frames.forEach(function(f, i){
+    if(f.k !== "make" || !S.make || !S.make[i]) return;
+    var t0 = plainText(f.d.title || "Made together");
+    if(who){ var mine = makeRow(f, i, who); if(mine) bits.push(t0 + " (made together): " + (mine === "passed" ? "passed on this one." : mine.replace(/\.?\s*$/, "."))); return; }
+    var list = (PREVIEW || SCHOOL ? PLAN.hqs.map(function(h){ return h[0]; }) : hereList()).map(function(w){ var r2 = makeRow(f, i, w); return r2 ? w + " " + r2 : ""; }).filter(Boolean);
+    if(list.length) bits.push(t0 + " (made together): " + list.join(". ") + ".");
+  });
   if(voted) bits.push("Group exit vote: most picked the right answer on " + exRight + " of " + ex + " questions.");
   frames.forEach(function(f, i){
     var t = S.tally[i], has = t && t.some(function(v){ return v > 0; }), d0 = f.d || {};
@@ -1430,7 +1546,7 @@ function sendBuddy(){
       return Site.call("lesson", {
         key: pass, day: S.day, id: meta.id + (part ? "-p" + part : ""), title: (meta.pillar === "cc" ? "Cultural Calendar: " : meta.theme ? "PHSE, " + meta.theme + ": " : "") + meta.title + (part ? " (" + pname(part).toLowerCase() + ")" : ""),
         subject: pillar.name, target: meta.target, targetName: series.title, step: meta.step || 0,
-        mins: part ? 15 : (lesson.mins || 45), line: summaryLine(), here: here, png: png,
+        mins: part ? 15 : (lesson.mins || 45), line: summaryLine(), lines: (function(){ var o = {}; here.forEach(function(w){ o[w] = summaryLine(w); }); return o; })(), here: here, png: png,
         dropTitle: dropTitle, drops: drops, missed: Object.keys(drops), dropNote: "This goes with the lesson on " + meta.title.replace(/\?$/, "") + ", whenever you fancy it. No rush."
       });
     });
@@ -1527,5 +1643,5 @@ if(!PREVIEW && !SCHOOL && PLAN.sync){
     }
   });
 }
-window.B5Present = { go: go, next: next, prev: prev, pending: function(){ return !!pending(); }, doPending: function(){ doPending(); }, frames: function(){ return frames; }, state: S, snap: snap, evidence: evidence, results: results };
+window.B5Present = { summary: function(w){ return summaryLine(w); }, picture: function(){ return composeSummary(); }, go: go, next: next, prev: prev, pending: function(){ return !!pending(); }, doPending: function(){ doPending(); }, frames: function(){ return frames; }, state: S, snap: snap, evidence: evidence, results: results };
 })();

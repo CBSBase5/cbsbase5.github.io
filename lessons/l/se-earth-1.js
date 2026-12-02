@@ -199,6 +199,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity "What is it made of?", done together (its last chunk, "Every material starts with the Earth") */
+  make: {
+    title: "Dug out of the planet",
+    intro: "Everything in this room started inside the Earth. Pick one thing you can see. What is it made of, and where in the ground did that come from?",
+    fields: [
+      { id: "thing", label: "The thing", ph: "My chair", opts: ["A window", "A chair", "A phone", "A mug", "A pencil", "A coin", "The wall"] },
+      { id: "mat", label: "Made of", ph: "Metal", opts: ["Glass", "Metal", "Plastic", "Wood", "Clay (pottery)", "Brick or stone", "Graphite"] },
+      { id: "from", label: "Came from", ph: "Ore dug out of rock", opts: ["Sand from the crust", "Ore dug out of rock", "Oil from deep underground", "Trees growing in soil", "Clay dug from the ground", "A quarry in the crust"] }
+    ],
+    say: "Go round, anyone can pass. Push for the chain: plastic comes from oil, oil comes from deep underground. Metal comes from ore in the crust. Nothing comes from the mantle: we cannot dig that deep."
+  },
   realworld: {
     title: "The Earth under your feet",
     text: "Iceland heats homes with hot water from underground. Compasses point north because of the liquid core. Every metal you've ever touched came out of the crust.",
