@@ -124,8 +124,8 @@ var SERIES = [
      to the students whose step it teaches (anyone else here gets an unlinked note). */
   { target: "eng-infer", pillar: "en", title: "Reading detective", bank: true, lessons: [
     { id: "en-infer-1", step: 1, title: "The big idea", line: "Main ideas, and the details that hold them up.", ready: true },
-    { id: "en-infer-2", step: 2, title: "Between the lines", line: "Clue plus what you know equals an idea.", ready: false },
-    { id: "en-infer-3", step: 3, title: "Prove it", line: "Say it, quote it, explain how it proves it.", ready: false }
+    { id: "en-infer-2", step: 2, title: "Between the lines", line: "Clue plus what you know equals an idea.", ready: true },
+    { id: "en-infer-3", step: 3, title: "Prove it", line: "Say it, quote it, explain how it proves it.", ready: true }
   ]},
   { target: "eng-factop", pillar: "en", title: "Fact or opinion?", bank: true, lessons: [
     { id: "en-factop-1", step: 1, title: "Can you check it?", line: "Count it, measure it, look it up, see it.", ready: false },
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 32;
+window.B5LESSONS_V = 33;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
