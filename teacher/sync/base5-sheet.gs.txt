@@ -1139,7 +1139,7 @@ function blink_(r){
     var w = bcol_(l, ["student", "who"]).toUpperCase(), id = bcol_(l, ["target id"]);
     if(w && id) levels[w + "|" + id] = bcol_(l, ["level"]);
   });
-  var per = {}, keys = [];
+  var per = {}, keys = [], ev = blinkEvidence_(table);
   table("Milestones").forEach(function(m){
     var mt = bcol_(m, ["term"]); if(mt && mt.toLowerCase() !== tl) return;
     var w = bcol_(m, ["student", "who"]).toUpperCase(); if(WHO.indexOf(w) < 0) return;
@@ -1147,7 +1147,11 @@ function blink_(r){
     var text = oneLine_(bcol_(m, ["milestone", "step text", "wording", "text"])); if(!text) return;
     var k = w + "|" + id;
     if(!per[k]){ per[k] = []; keys.push(k); }
-    per[k].push({ step: parseInt(bcol_(m, ["step"]), 10) || per[k].length + 1, text: text, status: bcol_(m, ["status"]) });
+    var msId = bcol_(m, ["id", "milestone id"]), got = ev.notes[w + "|" + msId] || [];
+    per[k].push({ step: parseInt(bcol_(m, ["step"]), 10) || per[k].length + 1, text: text, status: bcol_(m, ["status"]),
+      ms: msId, achieved: dayOf_(m, ["achieved", "achieved on", "date achieved", "achieved date"]), link: blinkSlide_(m, ["evidence link", "evlink", "ev link", "slide link"]),
+      notes: got.slice(0, 12), more: Math.max(0, got.length - 12),
+      onBl: bcol_(m, ["evidence on bridgelink"]), onBlOn: dayOf_(m, ["evidence uploaded on"]) });
   });
   var students = {};
   WHO.forEach(function(w){ students[w] = []; });
@@ -1160,7 +1164,59 @@ function blink_(r){
     students[w].sort(function(a, b){ return a.n - b.n; });
     students[w].forEach(function(x){ delete x.n; });
   });
-  return { ok: true, term: term, students: students, done: blinkDoneMap_(), names: blinkNames_() };
+  return { ok: true, term: term, students: students, done: blinkDoneMap_(), names: blinkNames_(), evidence: ev.ok };
+}
+/* ---------- evidence for the copy list (2 Dec 2026) ----------
+   For each step: the notes in Buddy linked to it (newest first) and each one's slide, so the BridgeLink
+   evidence link is one tap away. Read only: nothing in Buddy changes. Only the kinds of note Buddy
+   itself puts on slides (Learning, Positive, Off site, Conversation); never confidential, safeguarding
+   or deleted ones. */
+var BLINK_NOTE_TYPES = ["learning", "positive", "off site", "conversation"];
+function blinkYes_(v){ if(v instanceof Date) return true; v = String(v == null ? "" : v).trim(); return !!v && !/^(no|n|false|none|0|-)$/i.test(v); }
+function dayOf_(o, names){
+  for(var i = 0; i < names.length; i++){
+    var v = o[names[i]]; if(v == null || v === "") continue;
+    if(v instanceof Date) return day_(v);
+    var m = String(v).match(/(\d{4}-\d{2}-\d{2})/); if(m) return m[1];
+  }
+  return "";
+}
+/* Buddy's own way of writing a BridgeLink evidence link: the deck in presentation mode at that slide */
+function slidesLink_(u){
+  u = String(u || "").trim();
+  var id = u.match(/\/presentation\/d\/([-\w]{20,})/); if(!id) return "";
+  var sl = u.match(/[#?&]slide=(id\.[-\w]+|\d+)/);
+  return "https://docs.google.com/presentation/d/" + id[1] + "/preview?rm=minimal" + (sl ? "&slide=" + sl[1] : "");
+}
+/* a row's slide link: from the named columns first, else any cell that is a Google Slides link */
+function blinkSlide_(o, names){
+  for(var i = 0; i < names.length; i++){ var l = slidesLink_(o[names[i]]); if(l) return l; }
+  for(var k in o) if(/presentation\/d\//.test(String(o[k])) && !/^(entry|note|text)$/.test(k)){ var l2 = slidesLink_(o[k]); if(l2) return l2; }
+  return "";
+}
+function blinkEvidence_(table){
+  var out = {}, rows;
+  try{ rows = table("Logs"); }catch(e){ return { ok: false, notes: out }; }
+  if(!rows.length) return { ok: true, notes: out };
+  rows.forEach(function(r){
+    var ms = bcol_(r, ["milestones", "milestone", "steps"]); if(!ms) return;
+    var type = bcol_(r, ["type", "kind"]);
+    if(BLINK_NOTE_TYPES.indexOf(type.toLowerCase()) < 0) return;
+    if(blinkYes_(r["confidential"]) || blinkYes_(r["conf"]) || blinkYes_(r["safeguarding concern"]) || blinkYes_(r["safeguarding"]) || blinkYes_(r["safeguard"])) return;
+    var inc = bcol_(r, ["accident or near miss", "incident"]); if(inc && !/^none$/i.test(inc)) return;
+    for(var k in r) if(/^(deleted|removed|archived)/.test(k) && blinkYes_(r[k])) return;
+    var text = oneLine_(bcol_(r, ["entry", "note", "text"])); if(!text) return;
+    var photos = bcol_(r, ["photos", "photo"]), n = photos ? photos.split(",").filter(function(x){ return /\S/.test(x); }).length : 0;
+    var note = { date: dayOf_(r, ["date", "day"]), type: type || "Note", text: text.slice(0, 700), photos: n,
+      link: blinkSlide_(r, ["slide link", "slide"]), by: bcol_(r, ["logged by", "by"]).slice(0, 40), id: bcol_(r, ["id"]) };
+    var who = bcol_(r, ["student", "who", "initials"]).toUpperCase().split(/[\s,]+/).filter(function(w){ return WHO.indexOf(w) >= 0; });
+    ms.split(/\s*,\s*/).forEach(function(id){
+      if(!id) return;
+      who.forEach(function(w){ (out[w + "|" + id] = out[w + "|" + id] || []).push(note); });
+    });
+  });
+  for(var key in out) out[key].sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  return { ok: true, notes: out };
 }
 /* BridgeLink's own name for each target (the bold line above its wording,
    like "Writing - SPaG"), learned from a paste of a BridgeLink page.

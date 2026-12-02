@@ -84,6 +84,29 @@
 .steps li.off .t{color:var(--body-tint);text-decoration:line-through;text-decoration-color:rgba(10,47,56,.35)}
 .steps .st{font-size:.78rem;color:var(--body-tint);white-space:nowrap}
 .steps .mv{font:inherit;font-size:.78rem;border:0;background:none;color:var(--teal);text-decoration:underline;cursor:pointer;white-space:nowrap;padding:0}
+.steps li{flex-wrap:wrap}
+/* evidence under each step (2 Dec 2026): the notes linked to it in Buddy, and their slides */
+.ev{flex-basis:100%;margin:4px 0 2px 46px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.86rem}
+.ev .evk{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--body-tint)}
+.ev a.eb,.ev button.eb{font:inherit;font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:9px;border:2px solid var(--teal);background:#e3f3f6;color:var(--ink);cursor:pointer;text-decoration:none;line-height:1.2}
+.ev button.eb.ok{background:var(--teal);color:#fff}
+.ev .evt{font:inherit;font-size:.84rem;padding:4px 10px;border-radius:999px;border:2px solid var(--ink);background:var(--white);color:var(--ink);cursor:pointer}
+.ev .evt[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.ev .evn{color:var(--body-tint)}
+.ev .evbl{background:#e6f5ec;border:1px solid var(--teal);border-radius:999px;padding:2px 9px;font-size:.78rem}
+.evl{flex-basis:100%;list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:8px}
+.evl[hidden]{display:none}
+.evl>li{display:block;border:2px solid rgba(10,47,56,.18);border-left:6px solid var(--teal);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.evl .evh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.8rem;color:var(--body-tint)}
+.evl .evh b{color:var(--ink);font-size:.88rem}
+.evl .ty{background:#e3f3f6;border-radius:999px;padding:1px 8px;color:var(--ink)}
+.evl .evx{margin:4px 0 6px;font-size:.88rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.evl .evx.full{display:block}
+.evl .eva{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.evl .eva span{font-size:.8rem;color:var(--body-tint)}
+.evall{display:inline-flex;gap:8px;align-items:center;font-size:.93rem;cursor:pointer}
+.evall input{width:18px;height:18px;accent-color:var(--teal)}
+.evupd{background:#fff8e0;border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;font-size:.9rem;margin:0 0 14px}
 .c .none{font-size:.9rem;color:var(--body-tint);margin:0}
 .c .wh{font-size:.84rem;color:var(--body-tint);margin:8px 0 0}
 .empty{color:var(--body-tint)}
@@ -136,6 +159,8 @@
       <li><b>Copy steps</b>Press + MS, paste once and Submit. Every step goes in together.</li>
       <li><b>Tick Done</b>The card moves out of the way and the count goes up.</li>
     </ol>
+    <p class="help">Under each step: <b>the notes linked to it in Buddy</b> and their evidence slides. For an achieved step, <b>Copy link</b> gives the BridgeLink evidence link straight away (the step's own slide if it has one, otherwise the newest note on the slides).</p>
+    <p class="evupd" id="evUpd" hidden>To see the evidence under each step, the Base 5 shared memory script needs its newest version: paste it over Code.gs, Save, then Deploy, Manage deployments, the pencil, New version, Deploy.</p>
     <details class="learn" id="learn">
       <summary>Learn BridgeLink's names <small id="learnCount"></small></summary>
       <p class="help" style="margin:8px 0 0">On any BridgeLink pillar page (Hide Future unticked, so every target shows), press Ctrl+A, then Ctrl+C, then paste here. The copy list picks out the bold name above each target that matches one of Buddy's, and keeps it for every student on that level. Nothing else from the page is kept.</p>
@@ -146,6 +171,7 @@
     <div class="bar">
       <div class="whos" id="whos" role="group" aria-label="Student"></div>
       <label class="hidedone"><input type="checkbox" id="hideDone"> Hide done</label>
+      <label class="evall"><input type="checkbox" id="evAll"> Show all evidence</label>
     </div>
     <div class="prog" aria-hidden="true"><i id="progBar" style="width:0"></i></div>
     <div id="list"></div>
@@ -168,11 +194,13 @@ function msg(t, bad){ $("msg").textContent = t; $("msg").className = "msg" + (ba
 function oneLine(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
 
 /* what this device remembers: who was open, hide done, steps moved between halves, and done ticks before the update */
-var L = { who: "EGW", hide: false, moved: {}, done: {}, names: {} };
+var L = { who: "EGW", hide: false, moved: {}, done: {}, names: {}, evAll: false };
 try{ var saved = JSON.parse(localStorage.getItem(LKEY) || "null"); if(saved) for(var k in L) if(saved[k] != null) L[k] = saved[k]; }catch(e){}
 function keep(){ try{ localStorage.setItem(LKEY, JSON.stringify(L)); }catch(e){} }
 try{ $("key").value = localStorage.getItem(KEY) || ""; }catch(e){}
 $("hideDone").checked = !!L.hide;
+$("evAll").checked = !!L.evAll;
+var EVOPEN = {};
 
 var D = null, FULL = true, CARDS = {};
 
@@ -267,7 +295,8 @@ function build(o){
       t.steps.forEach(function(st){
         var mk = w + "|" + t.id + "|" + st.step, at = parts.length > 1 ? bestPart(st.text, parts) : 0;
         if(L.moved[mk] != null && L.moved[mk] < parts.length) at = L.moved[mk];
-        cards[at].steps.push({ step: st.step, text: oneLine(st.text), status: st.status || "", on: true });
+        cards[at].steps.push({ step: st.step, text: oneLine(st.text), status: st.status || "", on: true,
+          ms: st.ms || "", achieved: st.achieved || "", link: st.link || "", notes: st.notes || null, more: st.more || 0, onBl: st.onBl || "", onBlOn: st.onBlOn || "" });
       });
       cards.forEach(function(c){ S[w].push(c); });
     });
@@ -324,11 +353,34 @@ function card(c, i){
     '</div>' +
     (c.steps.length ? '<ul class="steps">' + c.steps.map(function(s, j){
       return '<li' + (s.on ? '' : ' class="off"') + '><label><input type="checkbox" data-on="' + i + '|' + j + '"' + (s.on ? ' checked' : '') + '><span class="n">' + s.step + '</span><span class="t">' + esc(s.text) + '</span></label>' +
-        (s.status ? '<span class="st">' + esc(s.status) + '</span>' : '') +
-        (c.of > 1 ? '<button type="button" class="mv" data-mv="' + i + '|' + j + '">Move to target ' + ((c.part + 1) % c.of + 1) + '</button>' : '') + '</li>';
+        (s.status ? '<span class="st">' + esc(s.status) + (s.achieved && /achieved/i.test(s.status) ? ' ' + esc(dshort(s.achieved)) : '') + '</span>' : '') +
+        (c.of > 1 ? '<button type="button" class="mv" data-mv="' + i + '|' + j + '">Move to target ' + ((c.part + 1) % c.of + 1) + '</button>' : '') + evHtml(c, s, i, j) + '</li>';
     }).join("") + '</ul>' : '<p class="none">No steps on this one yet. Its steps went with the other BridgeLink target; move any that belong here.</p>') +
     (c.of > 1 ? '<p class="wh">Buddy joins two BridgeLink targets here. Steps are sorted by the words they share; move any that sit better with the other one.</p>' : '') +
   '</div>';
+}
+/* ---------- evidence under each step ---------- */
+function dlong(d){ var x = new Date(String(d) + "T12:00:00"); return isNaN(x) ? String(d || "") : x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); }
+function dshort(d){ var x = new Date(String(d) + "T12:00:00"); return isNaN(x) ? String(d || "") : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+function evKey(c, s){ return c.who + "|" + c.id + "|" + s.step; }
+function linkBtns(url, what){
+  return '<a class="eb" href="' + esc(url) + '" target="_blank" rel="noopener">Open</a><button type="button" class="eb" data-cl="' + esc(url) + '" data-what="' + esc(what) + '">Copy link</button>';
+}
+function evHtml(c, s, i, j){
+  if(!s.notes) return "";
+  var notes = s.notes, onSl = notes.filter(function(n){ return n.link; }), open = L.evAll || !!EVOPEN[evKey(c, s)], h = '<div class="ev">';
+  /* the one link for BridgeLink: the step's own slide, else the newest note that is on the slides */
+  if(s.link) h += '<span class="evk">Step slide</span>' + linkBtns(s.link, "Step slide link");
+  else if(onSl.length) h += '<span class="evk">Newest slide, ' + esc(dshort(onSl[0].date)) + '</span>' + linkBtns(onSl[0].link, "Slide link");
+  if(notes.length) h += '<button type="button" class="evt" data-evt="' + i + '|' + j + '" aria-expanded="' + open + '">' + notes.length + (s.more ? "+" : "") + (notes.length === 1 ? ' note' : ' notes') + (onSl.length ? ', ' + onSl.length + ' on slides' : '') + '</button>';
+  else h += '<span class="evn">No notes linked in Buddy yet</span>';
+  if(/^done$/i.test(s.onBl)) h += '<span class="evbl">Buddy says on BridgeLink' + (s.onBlOn ? ' ' + esc(dshort(s.onBlOn)) : '') + '</span>';
+  if(notes.length) h += '<ol class="evl"' + (open ? '' : ' hidden') + '>' + notes.map(function(n){
+    return '<li><div class="evh"><b>' + esc(dlong(n.date)) + '</b><span class="ty">' + esc(n.type) + '</span>' + (n.photos ? '<span>' + n.photos + (n.photos === 1 ? ' photo' : ' photos') + '</span>' : '') + (n.by ? '<span>' + esc(n.by) + '</span>' : '') + '</div>' +
+      '<p class="evx" title="Show it all">' + esc(n.text) + '</p>' +
+      '<div class="eva">' + (n.link ? linkBtns(n.link, "Slide link") : '<span>Not on the slides yet. In Buddy, the slides button on this note puts it there.</span>') + '</div></li>';
+  }).join("") + (s.more ? '<li><span class="evn">' + s.more + ' older notes are in Buddy.</span></li>' : '') + '</ol>';
+  return h + '</div>';
 }
 var SHOWN = [];
 function drawList(){
@@ -365,8 +417,18 @@ function copy(text, btn, said){
 }
 
 $("list").addEventListener("click", function(e){
+  var tx = e.target.closest(".evx"); if(tx){ tx.classList.toggle("full"); return; }
   var b = e.target.closest("button"); if(!b) return;
   var c;
+  if(b.hasAttribute("data-cl")){ copy(b.getAttribute("data-cl"), b, (b.getAttribute("data-what") || "Link") + " copied. Paste it into the evidence box in BridgeLink."); return; }
+  if(b.hasAttribute("data-evt")){
+    var ev = b.getAttribute("data-evt").split("|"), cc = SHOWN[+ev[0]], st = cc.steps[+ev[1]], k = evKey(cc, st);
+    var now = b.getAttribute("aria-expanded") !== "true";
+    if(now) EVOPEN[k] = 1; else { delete EVOPEN[k]; if(L.evAll){ L.evAll = false; $("evAll").checked = false; keep(); } }
+    b.setAttribute("aria-expanded", now);
+    var ol = b.parentNode.querySelector(".evl"); if(ol) ol.hidden = !now;
+    return;
+  }
   if(b.hasAttribute("data-cn")){ c = SHOWN[+b.getAttribute("data-cn")]; copy(nameOf(c.goal), b, "Name copied. Ctrl+F in BridgeLink and paste. More than one? The wording on the card shows which."); return; }
   if(b.hasAttribute("data-cs")){ c = SHOWN[+b.getAttribute("data-cs")]; copy(phraseOf(c.goal), b, "Search copied. Ctrl+F in BridgeLink, then paste."); return; }
   if(b.hasAttribute("data-cp")){
@@ -423,11 +485,13 @@ function learn(){
 $("learnGo").addEventListener("click", learn);
 $("learnBox").addEventListener("paste", function(){ setTimeout(learn, 50); });
 $("hideDone").addEventListener("change", function(){ L.hide = this.checked; keep(); drawList(); });
+$("evAll").addEventListener("change", function(){ L.evAll = this.checked; if(!this.checked) EVOPEN = {}; keep(); drawList(); });
 
 /* ---------- opening ---------- */
 function show(o){
   D = o; CARDS = build(o);
   $("openBox").hidden = true; $("view").hidden = false; $("update").hidden = FULL;
+  $("evUpd").hidden = !FULL || o.evidence !== undefined;
   if(WHO.indexOf(L.who) < 0) L.who = "EGW";
   draw();
 }
