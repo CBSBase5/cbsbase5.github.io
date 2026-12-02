@@ -149,7 +149,7 @@ window.B5LESSON = {
       check: { q: "Your core is...", opts: ["The muscles round your middle", "Just your six pack", "Your back muscles only"], a: 0, why: "Tummy, back and sides: all of it." }
     },
     {
-      kind: "explain", title: "Break it down.", mins: 10,
+      kind: "explain", title: "Break it down.", mins: 6,
       slides: [
         { title: "Break it down", text: "Any tricky move can be split into small steps. A balance on one leg:", stack: true, artWidth: 1300,
           art: S("0 0 1300 500", '<rect width="1300" height="500" fill="#fbf3e2"/>' + stepCard(1, 170, { pose: "stand", top: TEAL }, "Stand tall") + stepCard(2, 490, { pose: "stand", top: TEAL, mood: "happy" }, "Soft knees") + stepCard(3, 810, { pose: "balance", top: TEAL }, "Lift one foot") + stepCard(4, 1130, { pose: "balance", top: TEAL, mood: "happy" }, "Arms out, eyes on a spot")),
@@ -172,6 +172,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Move kit card",
+    intro: "Everyone picks a skill, a helper and a warm up.",
+    fields: [
+      {"id": "skill", "label": "A skill I am working on", "ph": "Tying laces", "opts": ["Tying laces", "Doing up zips", "Neat writing", "Catching", "Balance"]},
+      {"id": "helper", "label": "Something that helps", "ph": "Little and often", "opts": ["Little and often", "A pen grip", "Watching it slowly", "One step at a time"]},
+      {"id": "warm", "label": "My warm up", "ph": "Finger wiggles", "opts": ["Finger wiggles", "Shoulder rolls", "Arm circles", "Marching"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Control is everywhere",
     text: "Carrying a tray of drinks. Skateboarding. Getting off a moving bus. Footballers, dancers, surgeons and builders all practise slowly first.",

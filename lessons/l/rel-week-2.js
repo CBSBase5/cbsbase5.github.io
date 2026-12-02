@@ -196,7 +196,7 @@ window.B5LESSON = {
       check: { q: "Jo wants music on. Alex wants it quiet. Both want to hang out. Fair plan?", opts: ["Quiet game now, music later", "Whoever shouts loudest wins", "Alex just puts up with it"], a: 0, why: "Both people get heard and both get something. That's a fair plan." }
     },
     {
-      kind: "explain", part: 2, title: "Support that fits.", mins: 7,
+      kind: "explain", part: 2, title: "Support that fits.", mins: 5,
       slides: [
         { title: "Support that fits", art: listenArt(),
           pts: ["\"That sounds...\"", "\"I'm listening.\"", "\"Would you like...?\"", "\"Thanks for telling me.\""], build: true, ptsFrom: 1,
@@ -234,6 +234,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Got your back card",
+    intro: "Everyone picks what a supportive friend does.",
+    fields: [
+      {"id": "does", "label": "A supportive friend", "ph": "Listens", "opts": ["Listens", "Sticks up for you", "Checks in", "Is honest", "Keeps things private"]},
+      {"id": "me", "label": "One I do already", "ph": "Check in", "opts": ["Listen", "Stick up for people", "Check in", "Make people laugh", "Rather not say"]},
+      {"id": "try", "label": "One I could try", "ph": "Check in more", "opts": ["Check in more", "Listen more", "Say well done", "Ask for help", "Rather not say"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Your support web",
     text: "Nobody should be anyone's only support. Friends, family, trusted adults here, and services like Childline (0800 1111) and Kooth.",

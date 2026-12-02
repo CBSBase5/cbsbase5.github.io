@@ -96,7 +96,7 @@ window.B5LESSON = {
       check: { q: "An urban legend is...", opts: ["A modern story lots of people believe, but isn't true", "A legend about a city", "A true fact"], a: 0, why: "A modern myth, usually 'a friend of a friend said'." }
     },
     {
-      kind: "explain", title: "Check before you share.", mins: 10,
+      kind: "explain", title: "Check before you share.", mins: 6,
       slides: [
         {
           title: "Before you share it",
@@ -115,6 +115,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Myth buster card",
+    intro: "Everyone picks a modern myth and how they would check it.",
+    fields: [
+      {"id": "myth", "label": "The modern myth", "ph": "Gum stays in you 7 years", "opts": ["Gum stays in you 7 years", "Dogs see in black and white", "Alligators in the drains", "A TikTok rumour"]},
+      {"id": "sign", "label": "The giveaway sign", "ph": "Friend of a friend", "opts": ["Friend of a friend", "It keeps changing", "Share before it is deleted", "No name or date"]},
+      {"id": "check", "label": "How I would check it", "ph": "A trusted website", "opts": ["A trusted website", "Ask an expert", "Look for the source", "Test it"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "You'll meet myths every day",
     text: "Viral videos, rumours, adverts that promise miracles, 'facts' in group chats. The skills that let you decode Icarus also help you spot a fake.",

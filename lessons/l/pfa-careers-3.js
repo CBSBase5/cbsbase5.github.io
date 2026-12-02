@@ -108,7 +108,7 @@ window.B5LESSON = {
       check: { q: "A carpenter's job is mostly about...", opts: ["Things", "People", "Ideas"], a: 0, why: "Things: wood, tools, measuring. With some people and ideas too, like most jobs." }
     },
     {
-      kind: "explain", title: "Strengths you might not count.", mins: 6,
+      kind: "explain", title: "Strengths you might not count.", mins: 4,
       slides: [
         { title: "Strengths aren't just subjects", bleed: true, pts: ["Being calm with animals", "Noticing tiny details", "Being good at game strategy", "Making people laugh", "Fixing or taking things apart"], build: true, ptsFrom: 1,
           art: S("0 0 480 400", A.scene(480, 400, { ground: 360 }) + A.bonnie(150, 320, 0.8) + '<g class="float">' + I("star", 340, 200, 1.6) + '</g>'),
@@ -127,6 +127,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "What suits me card",
+    intro: "Everyone links something they enjoy to a job that uses it.",
+    fields: [
+      {"id": "like", "label": "I enjoy", "ph": "Gaming", "opts": ["Gaming", "Animals", "Making things", "Helping people", "Being outdoors", "Music"]},
+      {"id": "strength", "label": "I am good at", "ph": "Fixing things", "opts": ["Fixing things", "Talking to people", "Ideas", "Staying calm", "Working hard"]},
+      {"id": "job", "label": "A job that uses it", "ph": "Game tester", "opts": ["Game tester", "Vet nurse", "Builder", "Carer", "Ranger", "Sound engineer"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Careers advisers are free",
     text: "Schools and colleges have careers advisers whose whole job is helping you find a good fit. You can ask them anything, as many times as you like.",

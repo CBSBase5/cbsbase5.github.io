@@ -135,7 +135,7 @@ window.B5LESSON = {
       }
     },
     {
-      kind: "explain", title: "Who keeps it safe, and coming back down.", mins: 10,
+      kind: "explain", title: "Who keeps it safe, and coming back down.", mins: 6,
       slides: [
         {
           title: "Who keeps the risk small?",
@@ -164,6 +164,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Adventure card",
+    intro: "Everyone picks an adventure and what makes it one.",
+    fields: [
+      {"id": "act", "label": "An adventure I would try", "ph": "Climbing wall", "opts": ["Climbing wall", "Kayaking", "Hill walk", "Zip wire", "Camping"]},
+      {"id": "challenge", "label": "The challenge in it", "ph": "Height", "opts": ["Height", "Water", "Distance", "The dark", "The unknown"]},
+      {"id": "safe", "label": "What keeps it safe", "ph": "An instructor", "opts": ["An instructor", "The right kit", "A plan", "A buddy", "Training"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Adventure is closer than you think",
     text: "Go Ape at Moors Valley was one. Climbing walls, forests, rivers and the coast all have adventures in them, most with an instructor and the right kit. Some are free: a walk somewhere new counts.",

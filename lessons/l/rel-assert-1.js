@@ -169,7 +169,7 @@ window.B5LESSON = {
       }
     },
     {
-      kind: "explain", part: 3, title: "The owl recipe, and when not to use it.", mins: 6,
+      kind: "explain", part: 3, title: "The owl recipe, and when not to use it.", mins: 4,
       slides: [
         {
           title: "The owl recipe",
@@ -198,6 +198,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Owl card",
+    intro: "Everyone picks an owl reply for a tricky moment. All the moments are made up.",
+    fields: [
+      {"id": "moment", "label": "The moment", "ph": "Someone pushes in", "opts": ["Someone pushes in", "A mate borrows without asking", "Someone talks over me", "I get the wrong order"]},
+      {"id": "owl", "label": "An owl reply", "ph": "Excuse me, I was here", "opts": ["Excuse me, I was here first", "Can you ask first next time?", "Can I finish?", "This is not what I ordered"]},
+      {"id": "tone", "label": "How I would say it", "ph": "Calm and clear", "opts": ["Calm and clear", "Quietly", "With a smile", "Rather not say"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Owls get things sorted",
     text: "Taking something faulty back to a shop. Telling the bus driver it's your stop. Saying you didn't understand at the doctor's. Asking for a break at work. Owl sentences, every one.",

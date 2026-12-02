@@ -117,7 +117,7 @@ window.B5LESSON = {
       check: { q: "Why do legends change over time?", opts: ["Each teller adds or changes bits", "Books rewrite themselves", "They don't change"], a: 0, why: "Each person who tells the story adds a little." }
     },
     {
-      kind: "explain", title: "Why we keep telling them.", mins: 10,
+      kind: "explain", title: "Why we keep telling them.", mins: 6,
       slides: [
         {
           title: "Why keep them?",
@@ -136,6 +136,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Legend file",
+    intro: "Everyone picks a British legend and the grain of truth in it.",
+    fields: [
+      {"id": "legend", "label": "The legend", "ph": "Robin Hood", "opts": ["Robin Hood", "King Arthur", "The Lambton Worm", "The Loch Ness Monster", "Boudicca"]},
+      {"id": "truth", "label": "The grain of truth", "ph": "Sherwood Forest is real", "opts": ["The place is real", "There was a real person like them", "The problem was real", "Not sure"]},
+      {"id": "message", "label": "What it warns or teaches", "ph": "Help people who need it", "opts": ["Help people who need it", "Small problems grow", "Be brave", "Do not trust strangers"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Legends still sell",
     text: "Nottingham has a Robin Hood statue outside the castle. Loch Ness has gift shops full of Nessies. There is a new King Arthur or Robin Hood film every few years. Legends are good for business.",

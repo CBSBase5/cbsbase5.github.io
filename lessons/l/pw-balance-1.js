@@ -113,7 +113,7 @@ window.B5LESSON = {
       check: { q: "Which helps you balance?", opts: ["Bending your knees", "Standing on tiptoe", "Shutting your eyes"], a: 0, why: "A lower centre of mass is steadier." }
     },
     {
-      kind: "explain", title: "Balance is a skill, not a gift.", mins: 10,
+      kind: "explain", title: "Balance is a skill, not a gift.", mins: 6,
       slides: [
         {
           title: "Balance gets better with practice",
@@ -132,6 +132,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Personal best card",
+    intro: "Everyone picks a balance move and the trick that helps.",
+    fields: [
+      {"id": "move", "label": "My move", "ph": "One leg balance", "opts": ["One leg balance", "Walking a line", "Standing on a bus", "Tiptoes", "Heel to toe"]},
+      {"id": "trick", "label": "The trick", "ph": "Eyes on one spot", "opts": ["Eyes on one spot", "Arms out", "Feet apart", "Bend my knees", "Slow down"]},
+      {"id": "pb", "label": "Today's best", "ph": "10 seconds", "opts": ["Under 5 seconds", "5 to 10 seconds", "10 to 20 seconds", "20 seconds plus", "Did not try today"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Balance is everywhere",
     text: "Climbing, cycling, skating, surfing, standing on a moving bus, carrying shopping, stepping off a kerb. Your balance system works every second you're awake.",

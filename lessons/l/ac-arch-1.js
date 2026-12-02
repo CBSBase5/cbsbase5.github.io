@@ -316,7 +316,7 @@ window.B5LESSON = {
       }
     },
     {
-      kind: "explain", title: "Picking the right stuff, and the 2,000 year old trick.", mins: 10,
+      kind: "explain", title: "Picking the right stuff, and the 2,000 year old trick.", mins: 6,
       slides: [
         {
           title: "The right stuff",
@@ -369,6 +369,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Strong shape spotter",
+    intro: "Everyone picks something nearby that stays up, and the trick that keeps it standing.",
+    fields: [
+      {"id": "thing", "label": "Something that stays up", "ph": "A pylon", "opts": ["A pylon", "A bridge", "A crane", "A roof", "A bike frame", "A table"]},
+      {"id": "trick", "label": "What keeps it standing", "ph": "Triangles", "opts": ["Triangles", "A wide base", "Strong joints", "Heavy at the bottom", "An arch"]},
+      {"id": "build", "label": "I would build mine from", "ph": "Spaghetti", "opts": ["Spaghetti and marshmallows", "Rolled paper", "Lolly sticks", "Lego", "Junk boxes"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Look up on the way home",
     text: "Pylons, cranes, roof beams, bridges, the climbing frame in the park: triangles, wide bases and arches everywhere. Every building you have ever been inside is winning a fight with gravity.",

@@ -98,7 +98,7 @@ window.B5LESSON = {
       check: { q: "On this timetable, each row is...", opts: ["A stop", "A day of the week", "A different bus company"], a: 0, why: "A stop. Each column is one bus." }
     },
     {
-      kind: "explain", title: "Picking the right ticket.", mins: 6,
+      kind: "explain", title: "Picking the right ticket.", mins: 4,
       slides: [
         {
           type: "sort", title: "Which ticket?", q: "Single, return or day ticket?",
@@ -115,6 +115,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Timetable card",
+    intro: "Everyone plans one trip off a timetable.",
+    fields: [
+      {"id": "to", "label": "To", "ph": "The museum", "opts": ["The museum", "The station", "The library", "Town"]},
+      {"id": "leave", "label": "Leaves at", "ph": "9:30", "opts": ["9:00", "9:30", "10:00", "Before dark"]},
+      {"id": "ticket", "label": "Ticket", "ph": "A return", "opts": ["A single", "A return", "A day ticket", "A bus pass"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Apps use the same skills",
     text: "Bus and train apps show live times, but they still use stops, routes, the 24 hour clock and ticket types. Learn it once, use it everywhere: college, work, days out.",

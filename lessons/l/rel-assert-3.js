@@ -86,7 +86,7 @@ window.B5LESSON = {
       check: { q: "Which is an I statement?", opts: ["\"I'd like a turn when you're done.\"", "\"You always hog it.\"", "\"Give it.\""], a: 0, why: "It says what you need without blaming." }
     },
     {
-      kind: "explain", part: 3, title: "Who to ask, and what to say.", mins: 6,
+      kind: "explain", part: 3, title: "Who to ask, and what to say.", mins: 4,
       slides: [
         {
           title: "Asking for help is a skill",
@@ -107,6 +107,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "I statement card",
+    intro: "Everyone builds an I statement for a made up moment.",
+    fields: [
+      {"id": "feel", "label": "I feel", "ph": "Annoyed", "opts": ["Annoyed", "Worried", "Left out", "Rushed", "Stressed"]},
+      {"id": "when", "label": "When", "ph": "People talk over me", "opts": ["People talk over me", "Plans change last minute", "My things get moved", "It is too loud"]},
+      {"id": "need", "label": "I need", "ph": "A turn to speak", "opts": ["A turn to speak", "A heads up", "Some space", "A quieter spot", "A bit more time"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Adults ask all the time",
     text: "Asking for changes at work, a quieter room at college, a longer appointment at the doctor's, help at the bank. People who ask get more of what they need.",

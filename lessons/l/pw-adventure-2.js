@@ -100,7 +100,7 @@ window.B5LESSON = {
       check: { q: "When should you check the weather?", opts: ["Before you go, and keep an eye on it", "Only once you're wet", "Never, it ruins the surprise"], a: 0, why: "Before you go, and while you're out." }
     },
     {
-      kind: "explain", title: "Telling someone, and running late.", mins: 10,
+      kind: "explain", title: "Telling someone, and running late.", mins: 6,
       slides: [
         {
           title: "Tell someone",
@@ -123,6 +123,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Route card",
+    intro: "Everyone plans a real local walk.",
+    fields: [
+      {"id": "where", "label": "Where to", "ph": "The park", "opts": ["The park", "The woods", "The beach", "A hill nearby", "Round the town"]},
+      {"id": "back", "label": "Back by", "ph": "Before dark", "opts": ["Before dark", "2pm", "3pm", "Lunchtime"]},
+      {"id": "told", "label": "Who knows", "ph": "A parent or carer", "opts": ["A parent or carer", "Jay", "Someone at home", "A friend's parent"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Every trip has a plan like this",
     text: "Before Base 5 goes anywhere, Jay fills in a plan like this one: where, what kit, the weather, and who to call. Walkers, climbers, sailors and school trips all do the same.",

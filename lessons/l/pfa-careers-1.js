@@ -78,7 +78,7 @@ window.B5LESSON = {
       check: { q: "Changing career later in life is...", opts: ["Normal: lots of people do it", "Not allowed", "Only for famous people"], a: 0, why: "Normal. Plenty of people change direction at 30, 40 or 50." }
     },
     {
-      kind: "explain", title: "Routes after school.", mins: 6,
+      kind: "explain", title: "Routes after school.", mins: 4,
       slides: [
         {
           title: "Some roads after school",
@@ -96,6 +96,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Career path card",
+    intro: "Everyone picks a job and a path into it.",
+    fields: [
+      {"id": "job", "label": "A job", "ph": "Chef", "opts": ["Chef", "Electrician", "Vet nurse", "Game designer", "Mechanic", "Zookeeper"]},
+      {"id": "path", "label": "A way in", "ph": "An apprenticeship", "opts": ["An apprenticeship", "A college course", "Start at the bottom", "University", "Not sure yet"]},
+      {"id": "next", "label": "Could lead to", "ph": "Head chef", "opts": ["Running a team", "My own business", "A related job", "Teaching it", "Not sure yet"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Careers fairs are for snooping",
     text: "At a careers fair you can wander round, pick up free pens, and ask people what their job is really like. Nobody expects you to sign up for anything.",

@@ -138,7 +138,7 @@ window.B5LESSON = {
       check: { q: "Which rests your arms best?", opts: ["Straight arms", "Bent arms", "Hugging the wall"], a: 0, why: "Straight arms hang off your bones, not your muscles." }
     },
     {
-      kind: "explain", title: "The same rule, everywhere.", mins: 10,
+      kind: "explain", title: "The same rule, everywhere.", mins: 6,
       slides: [
         { title: "Not just climbing", bleed: true, text: "The three points of contact rule is used:",
           pts: ["On ladders at work", "Getting in and out of lorries and tractors", "On climbing frames and rocky paths"],
@@ -162,6 +162,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Climber card",
+    intro: "Everyone picks a climbing trick and where else it would help.",
+    fields: [
+      {"id": "trick", "label": "The climbing trick", "ph": "Three points of contact", "opts": ["Three points of contact", "Legs do the work", "Look before you move", "Rest on straight arms"]},
+      {"id": "where", "label": "Where else it helps", "ph": "Ladders", "opts": ["Ladders", "Climbing frames", "Stairs", "Getting on a bus", "Trees"]},
+      {"id": "feel", "label": "How I feel about heights", "ph": "A bit nervous", "opts": ["Fine", "A bit nervous", "Not for me", "Rather not say"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Grip, push, steady",
     text: "Climbing walls, ladders, getting onto a bus, scrambling up a rocky path on a walk. Three on, one moves, legs do the work.",

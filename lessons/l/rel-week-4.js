@@ -224,7 +224,7 @@ window.B5LESSON = {
       check: { q: "\"I can't do this\" becomes more helpful with which word?", opts: ["Yet", "Ever", "Never"], a: 0, why: "Yet. Small word, big difference." }
     },
     {
-      kind: "explain", part: 3, title: "The repair kit.", mins: 6,
+      kind: "explain", part: 3, title: "The repair kit.", mins: 4,
       slides: [
         { title: "Putting it right", art: repairArt(),
           pts: ["Listen", "Say sorry, honestly", "Return, replace or help", "Change what you do next"], build: true, ptsFrom: 1,
@@ -257,6 +257,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Proud of me card",
+    intro: "Everyone picks a strength and some kinder self talk. Passing is fine.",
+    fields: [
+      {"id": "strength", "label": "A strength of mine", "ph": "Funny", "opts": ["Funny", "Kind", "Creative", "Good with animals", "Determined", "Rather not say"]},
+      {"id": "talk", "label": "Kinder self talk", "ph": "I can't do it YET", "opts": ["I can't do it YET", "Mistakes help me learn", "I tried, that counts", "I'm getting better", "Rather not say"]},
+      {"id": "proud", "label": "Something I'm proud of", "ph": "Trying something new", "opts": ["Trying something new", "Helping someone", "Finishing something", "Rather not say"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Knowing your strengths",
     text: "Job interviews ask \"What are your strengths?\" Self-talk gets you through a driving test. Repair keeps friendships going for years.",

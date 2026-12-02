@@ -88,7 +88,7 @@ window.B5LESSON = {
       check: { q: "Which is a good way out?", opts: ["\"Nah, I'm alright.\"", "Doing it so nobody laughs"], a: 0, why: "Short, calm, no explaining needed." }
     },
     {
-      kind: "explain", part: 3, title: "Backing someone else up, safely.", mins: 6,
+      kind: "explain", part: 3, title: "Backing someone else up, safely.", mins: 4,
       slides: [
         {
           title: "Being an upstander",
@@ -103,6 +103,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Backup card",
+    intro: "Everyone picks a pressure line and a way to handle it. All made up.",
+    fields: [
+      {"id": "line", "label": "The pressure line", "ph": "Everyone else is", "opts": ["Everyone else is", "Don't be boring", "It's only once", "I thought you were my mate"]},
+      {"id": "reply", "label": "My reply", "ph": "No thanks", "opts": ["No thanks", "Not for me", "I'm good", "Walk away", "Change the subject"]},
+      {"id": "back", "label": "How I would back someone up", "ph": "Stand next to them", "opts": ["Stand next to them", "Say 'leave it'", "Get an adult", "Check they're OK after"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Pressure doesn't stop at school",
     text: "Workmates pushing to cut corners, friends pushing to spend money, online groups pushing to share things. The owl moves work at 15 and at 50.",

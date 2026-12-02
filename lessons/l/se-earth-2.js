@@ -149,7 +149,7 @@ window.B5LESSON = {
       check: { q: "All our weather happens in the...", opts: ["Troposphere", "Stratosphere", "Ozone layer"], a: 0, why: "The troposphere, the layer we live in." }
     },
     {
-      kind: "explain", title: "Our blanket.", mins: 10,
+      kind: "explain", title: "Our blanket.", mins: 6,
       slides: [
         { title: "Why the atmosphere matters", pts: ["It gives us oxygen to breathe", "The ozone layer blocks lots of the Sun's harmful rays", "It keeps the Earth warm, like a blanket", "It burns up most space rocks before they land"], build: true, ptsFrom: 1,
           art: S("0 0 480 420", '<rect width="480" height="420" fill="#0f2a40"/><circle cx="240" cy="230" r="150" fill="#5fb3d8" opacity=".5"/><circle cx="240" cy="230" r="120" fill="#3a7fb5" stroke="' + INK + '" stroke-width="4"/><path d="M180 180q30 -30 70 0t50 40M170 270q40 10 60 -10" stroke="#3f9a5a" stroke-width="18" fill="none" stroke-linecap="round"/><circle class="pulse" cx="420" cy="60" r="30" fill="' + YELLOW + '"/>'),
@@ -181,6 +181,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Air card",
+    intro: "Everyone picks something in the air and why it matters.",
+    fields: [
+      {"id": "gas", "label": "In the air", "ph": "Oxygen", "opts": ["Nitrogen", "Oxygen", "Carbon dioxide", "Water vapour", "Argon"]},
+      {"id": "job", "label": "What it does", "ph": "We breathe it", "opts": ["We breathe it", "Plants use it", "Makes clouds", "Traps heat", "Mostly nothing"]},
+      {"id": "layer", "label": "Favourite layer", "ph": "Troposphere", "opts": ["Troposphere (weather)", "Stratosphere (ozone)", "Mesosphere (meteors)", "Thermosphere (auroras)"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Air in everyday life",
     text: "Weather forecasts, aeroplane cabins being pressurised, mountain climbers, astronauts, and sun cream on a sunny day: all about the atmosphere.",

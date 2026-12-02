@@ -218,7 +218,7 @@ window.B5LESSON = {
       check: { q: "Step one when you feel a row coming is...", opts: ["Stop and notice my body", "Shout first, think later", "Win at all costs"], a: 0, why: "Stop and notice. The words go better after a breath." }
     },
     {
-      kind: "explain", part: 3, title: "Changing your mind, and hearing no.", mins: 6,
+      kind: "explain", part: 3, title: "Changing your mind, and hearing no.", mins: 4,
       slides: [
         {
           type: "predict", title: "The photo",
@@ -252,6 +252,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Sort it card",
+    intro: "Everyone picks a move that turns a row into sorting it.",
+    fields: [
+      {"id": "moment", "label": "The disagreement", "ph": "Which game to play", "opts": ["Which game to play", "Whose turn it is", "What to watch", "Who said what"]},
+      {"id": "move", "label": "A sort it move", "ph": "Take turns", "opts": ["Take turns", "Find a middle", "Take a break first", "Ask an adult", "Flip a coin"]},
+      {"id": "say", "label": "Something to say", "ph": "Let's both choose one", "opts": ["Let's both choose one", "Can we take a break?", "I hear you, but...", "Fair enough"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Calm and clear, for life",
     text: "Sorting a problem with a manager. Agreeing chores with flatmates. Sending food back in a restaurant. Calm and clear works everywhere.",

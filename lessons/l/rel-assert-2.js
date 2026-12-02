@@ -102,7 +102,7 @@ window.B5LESSON = {
       check: { q: "Someone asks to borrow your phone and you don't want to lend it. Owl answer?", opts: ["\"No, sorry. I'd rather not.\"", "\"Fine... here.\"", "\"Get lost.\""], a: 0, why: "Clear and calm. No need to explain." }
     },
     {
-      kind: "explain", part: 3, title: "Hearing no, like an owl.", mins: 6,
+      kind: "explain", part: 3, title: "Hearing no, like an owl.", mins: 4,
       slides: [
         {
           title: "When someone says no to you",
@@ -123,6 +123,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Yes and no card",
+    intro: "Everyone picks how they like to say no. Passing is completely fine.",
+    fields: [
+      {"id": "signal", "label": "My body tells me by", "ph": "A tight tummy", "opts": ["A tight tummy", "Hot cheeks", "A thumping heart", "Not sure yet", "Rather not say"]},
+      {"id": "say", "label": "How I like to say no", "ph": "No thanks", "opts": ["No thanks", "Not right now", "A shake of the head", "No, but we could...", "Rather not say"]},
+      {"id": "hear", "label": "When someone says no, I", "ph": "Say no worries", "opts": ["Say no worries", "Leave it", "Ask someone else", "Rather not say"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "No protects you",
     text: "Turning down the extended warranty in a shop. Saying no to a scam phone call. Not doing a shift you can't manage. Leaving a group chat that makes you feel rubbish. A clear no protects your time, your money and you.",

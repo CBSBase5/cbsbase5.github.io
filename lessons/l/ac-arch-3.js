@@ -133,7 +133,7 @@ window.B5LESSON = {
       check: { q: "On a plan, a door is shown by...", opts: ["A line with an arc for the swing", "Three thin lines", "A drawing of a doorbell"], a: 0, why: "A line with an arc. Three thin lines is a window." }
     },
     {
-      kind: "explain", title: "Why draw it first?", mins: 10,
+      kind: "explain", title: "Why draw it first?", mins: 6,
       slides: [
         {
           title: "Why draw it first?",
@@ -152,6 +152,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Title block",
+    intro: "Everyone sets up the corner box for a drawing of their own.",
+    fields: [
+      {"id": "title", "label": "Drawing title", "ph": "Plan of my bedroom", "opts": ["Plan of my bedroom", "Plan of Base 5", "Elevation of my house", "Plan of a den"]},
+      {"id": "view", "label": "Plan or elevation?", "ph": "Plan", "opts": ["Plan (from above)", "Elevation (from the front)"]},
+      {"id": "scale", "label": "Scale", "ph": "1 square = 1 m", "opts": ["1 square = 1 m", "1 square = 50 cm", "1:50", "1:100"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Plans are everywhere",
     text: "Floor plans when people look at houses to rent or buy. Flat pack furniture instructions. The fire escape map on the back of a door. All plans, all using the same tricks.",

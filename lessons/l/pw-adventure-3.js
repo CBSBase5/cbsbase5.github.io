@@ -175,7 +175,7 @@ window.B5LESSON = {
       check: { q: "When do climbers do a buddy check?", opts: ["Before every climb", "At the start of each session", "When trying a new wall"], a: 0, why: "Before every climb. Knots and buckles can be undone in between." }
     },
     {
-      kind: "explain", title: "Trusting the system.", mins: 10,
+      kind: "explain", title: "Trusting the system.", mins: 6,
       slides: [
         {
           title: "Falling off is normal",
@@ -209,6 +209,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Adventure badge",
+    intro: "Everyone picks an activity and a stretch goal that suits them.",
+    fields: [
+      {"id": "act", "label": "What I would try", "ph": "Climbing wall", "opts": ["Climbing wall", "High ropes", "Zip wire", "Kayaking", "Hill walk"]},
+      {"id": "goal", "label": "My stretch goal", "ph": "Halfway", "opts": ["Kit on only", "First two holds", "Halfway", "All the way", "Watch first, then decide"]},
+      {"id": "help", "label": "What helps me", "ph": "Box breathing", "opts": ["Box breathing", "A friend cheering", "Going first", "Going last", "Knowing I can come down"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Climbing is everywhere now",
     text: "Most towns have an indoor wall, and climbing has been in the Olympics since Tokyo 2020. The same kit, checks and calls are used everywhere from a school wall to a mountain.",

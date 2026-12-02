@@ -111,7 +111,7 @@ window.B5LESSON = {
       }
     },
     {
-      kind: "explain", title: "What to have ready.", mins: 6,
+      kind: "explain", title: "What to have ready.", mins: 4,
       slides: [
         {
           title: "Before you go",
@@ -140,6 +140,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Journey ticket",
+    intro: "Everyone picks a trip and the best way to make it.",
+    fields: [
+      {"id": "to", "label": "To", "ph": "The seaside", "opts": ["The seaside", "The cinema", "A big city", "College", "A friend's house"]},
+      {"id": "how", "label": "How", "ph": "Train", "opts": ["Bus", "Train", "Coach", "Walk or cycle", "Tram", "Ferry"]},
+      {"id": "why", "label": "Why that one", "ph": "Quickest", "opts": ["Quickest", "Cheapest", "Easiest", "Greenest"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Your ticket to everything",
     text: "College, a job, seeing friends, a day at the coast: getting about on your own opens up most of adult life. Every journey you plan now is practice.",

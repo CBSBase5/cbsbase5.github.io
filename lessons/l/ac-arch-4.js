@@ -97,7 +97,7 @@ window.B5LESSON = {
       check: { q: "Which helps a building use less energy?", opts: ["Good insulation", "Leaving doors open", "More lights"], a: 0, why: "Insulation keeps the heat in, so less heating is needed." }
     },
     {
-      kind: "explain", title: "Your building, out loud.", mins: 10,
+      kind: "explain", title: "Your building, out loud.", mins: 6,
       slides: [
         {
           type: "vote", title: "Base 5 in 3026", q: "If Base 5 had a new building in 3026, what should it have most?",
@@ -117,6 +117,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Building of 3026",
+    intro: "Everyone designs one building for a thousand years from now.",
+    fields: [
+      {"id": "what", "label": "My building", "ph": "A flood proof house", "opts": ["A flood proof house", "A floating school", "A tower farm", "A space station", "A games arena"]},
+      {"id": "feature", "label": "Its big feature", "ph": "A green roof", "opts": ["A green roof", "Solar walls", "It moves", "It floats", "It grows itself"]},
+      {"id": "mat", "label": "Made from", "ph": "Recycled plastic", "opts": ["Recycled plastic", "Glass", "Mushroom bricks", "Steel", "Something not invented yet"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Someone designs every building",
     text: "Every school, house, shop and station was somebody's design choice. Architects, engineers, builders, surveyors and planners all have a say, and some of those jobs could be yours.",

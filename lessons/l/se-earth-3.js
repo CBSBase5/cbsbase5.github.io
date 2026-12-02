@@ -141,7 +141,7 @@ art: S("0 0 480 420", '<rect width="480" height="420" fill="#0f2a40"/><circle cl
       check: { q: "Carbon dioxide in the air acts like...", opts: ["A blanket, trapping heat", "A mirror, bouncing heat away", "A hole, letting heat in"], a: 0, why: "A blanket. The 'hole' people talk about is the ozone layer, which is a different problem." }
     },
     {
-      kind: "explain", title: "What people are doing.", mins: 10,
+      kind: "explain", title: "What people are doing.", mins: 6,
       slides: [
         { title: "People are on it", text: "Lots of people are working on this, right now:", pts: ["Wind and solar power instead of coal", "Electric buses and trains", "Better insulated homes (remember Architecture?)", "Planting trees and protecting forests"], build: true, ptsFrom: 1,
           art: S("0 0 480 420", A.scene(480, 420, { ground: 390, sun: [400, 70] }) + turbine(160, 390, 1.2) + turbine(290, 390, 0.9) + I("tree", 400, 390, 1.4)),
@@ -166,6 +166,17 @@ art: S("0 0 480 420", '<rect width="480" height="420" fill="#0f2a40"/><circle cl
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Weather or climate card",
+    intro: "Everyone picks a change and whether it is weather or climate.",
+    fields: [
+      {"id": "change", "label": "A change", "ph": "Rain this afternoon", "opts": ["Rain this afternoon", "Warmer winters", "A storm tonight", "Less sea ice", "A sunny week"]},
+      {"id": "kind", "label": "Weather or climate?", "ph": "Weather", "opts": ["Weather (days)", "Climate (years)"]},
+      {"id": "do", "label": "One thing that helps", "ph": "Walk not drive", "opts": ["Walk or cycle", "Turn things off", "Eat less meat", "Plant something", "Not sure yet"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "You'll see it everywhere",
     text: "Wind farms off the coast, solar panels on roofs, electric buses, recycling bins and weather records being broken on the news. All part of the same story.",

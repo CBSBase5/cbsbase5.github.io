@@ -121,7 +121,7 @@ window.B5LESSON = {
       check: { q: "Your phone is dead and you are lost in town. Who is safest to ask?", opts: ["Someone working: shop staff, a driver, station staff", "A friendly looking person on the street", "Someone your age"], a: 0, why: "People in uniform or behind a counter are working there, and others can see them." }
     },
     {
-      kind: "explain", title: "Your back up card.", mins: 6,
+      kind: "explain", title: "Your back up card.", mins: 4,
       slides: [
         { title: "A back up card", text: "Phones die. A small card in your pocket or bag doesn't.",
           pts: ["Who to call if something goes wrong, and their number", "A second person, in case the first doesn't answer", "Keep it somewhere you'll always have it"],
@@ -141,6 +141,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Plan B card",
+    intro: "Everyone picks a thing that could go wrong and their plan B.",
+    fields: [
+      {"id": "wrong", "label": "If this happens", "ph": "The bus does not come", "opts": ["The bus does not come", "I miss my stop", "My phone dies", "The train is cancelled"]},
+      {"id": "planb", "label": "My plan B", "ph": "Check for the next one", "opts": ["Check for the next one", "Ask staff or the i", "Get off at the next stop", "Tell someone"]},
+      {"id": "tell", "label": "Who I would tell", "ph": "A parent or carer", "opts": ["A parent or carer", "Jay", "Holly", "A friend", "Staff at the station"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Calm travellers get home",
     text: "Delays, cancellations and wrong turns happen to everyone, every day. People who stop, check, and ask the right person usually get home only a little late.",

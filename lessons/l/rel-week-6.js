@@ -220,7 +220,7 @@ window.B5LESSON = {
       check: { q: "An online stranger says: \"Keep our chats secret.\" That's...", opts: ["A warning sign: tell a trusted adult", "Normal, they're just private", "A compliment"], a: 0, why: "Safe adults don't ask young people to keep secrets from other adults." }
     },
     {
-      kind: "explain", part: 3, title: "The safe move.", mins: 6,
+      kind: "explain", part: 3, title: "The safe move.", mins: 4,
       slides: [
         { title: "Stop, think, choose, tell", art: stctArt(), stack: true, artWidth: 1150,
           text: "When something feels risky: stop, think about your options, choose the safest one, and tell someone.",
@@ -249,6 +249,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Safe move card",
+    intro: "Everyone picks a risky moment and the safe move. All made up.",
+    fields: [
+      {"id": "risk", "label": "The moment", "ph": "A stranger messages", "opts": ["A stranger messages online", "Out late, phone at 5%", "Asked to keep a secret that feels wrong", "Lost in town"]},
+      {"id": "move", "label": "The safe move", "ph": "Tell a trusted adult", "opts": ["Tell a trusted adult", "Block and report", "Call or text home", "Find staff or the i"]},
+      {"id": "who", "label": "Someone I could tell", "ph": "Jay", "opts": ["Jay", "Holly", "A parent or carer", "Helen", "Rather not say"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Safety, grown up",
     text: "Travelling on your own. Your first job, with its fire drills and safety training. Your own flat, with its locks and smoke alarm. The safe moves come with you.",

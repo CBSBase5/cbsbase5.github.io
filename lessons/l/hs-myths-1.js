@@ -133,7 +133,7 @@ window.B5LESSON = {
       }
     },
     {
-      kind: "explain", title: "Why bother telling them, and why they never went away.", mins: 10,
+      kind: "explain", title: "Why bother telling them, and why they never went away.", mins: 6,
       slides: [
         {
           title: "Why bother?",
@@ -162,6 +162,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Story sorter card",
+    intro: "Everyone picks a story and says which kind it is.",
+    fields: [
+      {"id": "story", "label": "The story", "ph": "Thor and the thunder", "opts": ["Thor and the thunder", "Robin Hood", "Gum stays in you 7 years", "King Arthur", "A school ghost story"]},
+      {"id": "kind", "label": "Myth, legend or urban myth?", "ph": "Myth", "opts": ["Myth", "Legend", "Urban myth", "Folk tale"]},
+      {"id": "why", "label": "How I can tell", "ph": "It has a god in it", "opts": ["It has a god in it", "It has a hero", "A friend of a friend saw it", "It explains nature"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "You say a myth every week",
     text: "Wednesday is Woden's day. Thursday is Thor's day. Friday is named after the goddess Frigg. Planets are named after Roman gods, and a big sports brand is named after the Greek goddess of victory.",

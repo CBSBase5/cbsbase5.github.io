@@ -223,7 +223,7 @@ window.B5LESSON = {
       check: { q: "\"Do it, or I'll tell everyone your secret.\" That is...", opts: ["Pressure, with a threat", "Just influence", "A joke between mates"], a: 0, why: "A threat makes saying no too costly. That's pressure, even if it's said with a laugh." }
     },
     {
-      kind: "explain", part: 3, title: "Choose like an owl.", mins: 6,
+      kind: "explain", part: 3, title: "Choose like an owl.", mins: 4,
       slides: [
         { title: "The choice steps", art: chooseArt(), stack: true, artWidth: 1150,
           text: "Notice how you feel. Think about your options. Choose. And you're allowed to change your mind.",
@@ -252,6 +252,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Whose choice card",
+    intro: "Everyone picks a choice that is theirs, and one that belongs to someone else.",
+    fields: [
+      {"id": "mine", "label": "My choice", "ph": "What I wear", "opts": ["What I wear", "What music I like", "Who I hang out with", "My hobbies", "Rather not say"]},
+      {"id": "theirs", "label": "Their choice", "ph": "Their haircut", "opts": ["Their haircut", "What they eat", "Their friends", "Their opinions"]},
+      {"id": "respect", "label": "Respecting it sounds like", "ph": "Fair enough", "opts": ["Fair enough", "Your call", "No worries", "Not for me, but cool"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "More choices every year",
     text: "Voting at 18. Picking a job, a course, a flat, a bank. Who you let into your life. Adult life is mostly choices, so practising now helps.",

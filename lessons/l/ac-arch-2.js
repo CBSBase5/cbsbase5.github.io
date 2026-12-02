@@ -124,7 +124,7 @@ window.B5LESSON = {
       check: { q: "Which invention made tall buildings usable?", opts: ["The safe lift", "The doorbell", "The welcome mat"], a: 0, why: "The safe lift. The doorbell was less important." }
     },
     {
-      kind: "explain", title: "What makes a building last?", mins: 10,
+      kind: "explain", title: "What makes a building last?", mins: 6,
       slides: [
         {
           title: "What lasts?",
@@ -149,6 +149,17 @@ window.B5LESSON = {
     }
   ],
 
+  /* 2 Dec 2026: the HQ activity's task, made together (see the lesson bank design) */
+  make: {
+    title: "Built to last card",
+    intro: "Everyone picks a material and a building it would be right for, then and now.",
+    fields: [
+      {"id": "mat", "label": "Material", "ph": "Stone", "opts": ["Mud and straw", "Stone", "Wood", "Iron", "Glass", "Concrete"]},
+      {"id": "build", "label": "Right for", "ph": "A castle", "opts": ["A castle", "A house", "A bridge", "A skyscraper", "A shed", "A greenhouse"]},
+      {"id": "why", "label": "Because it is", "ph": "Strong when squashed", "opts": ["Strong when squashed", "Light", "Cheap", "See through", "Lasts for ages", "Easy to shape"]}
+    ],
+    say: "Go round. Passing is fine."
+  },
   realworld: {
     title: "Every street is a timeline",
     text: "Look at the buildings near you: old brick terraces, newer glass offices, a church that might be hundreds of years old. You can often guess a building's age from what it is made of.",
