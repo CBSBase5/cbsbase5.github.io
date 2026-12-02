@@ -61,7 +61,7 @@ var SERIES = [
     { id: "pw-balance-2", step: 2, title: "Slow is smooth", line: "Control, core and practising a move.", ready: true, drop: "what-helps-me-move" },
     { id: "pw-balance-3", step: 2, title: "Three points of contact", line: "How climbers stay on the wall.", ready: true, drop: "what-helps-me-move" },
     { id: "pw-tog-3", together: true, step: 1, title: "Move, balance, control", line: "The HQ activity, together: test your balance.", ready: true, drop: "move-balance-control", slot: "cc", from: "2026-12-17", to: "2026-12-17" },
-    { id: "pw-tog-4", together: true, step: 2, title: "What helps me move", line: "The HQ activity, together, over three PHSE slots.", ready: false, drop: "what-helps-me-move", slot: "phse", split: true, parts: 3, from: "2026-12-14", to: "2026-12-18" }
+    { id: "pw-tog-4", together: true, step: 2, title: "What helps me move", line: "The HQ activity, together, over three PHSE slots.", ready: true, drop: "what-helps-me-move", slot: "phse", split: true, parts: 3, from: "2026-12-14", to: "2026-12-18" }
   ]},
   { target: "hs-myths", pillar: "hs", title: "Myths and legends", lessons: [
     { id: "hs-myths-1", step: 1, title: "Myth, legend or folk tale?", line: "What makes a story a myth, and why people told them.", ready: true, drop: "myths-then-and-now" },
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 27;
+window.B5LESSONS_V = 28;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
