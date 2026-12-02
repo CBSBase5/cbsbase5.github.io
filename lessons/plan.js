@@ -67,7 +67,7 @@ var SERIES = [
     { id: "hs-myths-1", step: 1, title: "Myth, legend or folk tale?", line: "What makes a story a myth, and why people told them.", ready: true, drop: "myths-then-and-now" },
     { id: "hs-myths-2", step: 1, title: "Legends of Britain", line: "Arthur, Robin Hood and the grain of truth.", ready: true, drop: "myths-then-and-now" },
     { id: "hs-myths-3", step: 2, title: "Myths are still being made", line: "Hidden messages, urban legends and today's myths.", ready: true, drop: "hidden-messages" },
-    { id: "hs-tog-1", together: true, step: 1, title: "Myths then and now", line: "The HQ activity, together: old stories, new versions.", ready: false, drop: "myths-then-and-now", slot: "cc", from: "2026-12-14", to: "2026-12-14" },
+    { id: "hs-tog-1", together: true, step: 1, title: "Myths then and now", line: "The HQ activity, together: old stories, new versions.", ready: true, drop: "myths-then-and-now", slot: "cc", from: "2026-12-14", to: "2026-12-14" },
     { id: "hs-tog-2", together: true, step: 2, title: "Hidden messages", line: "The HQ activity, together: what a story is really telling you.", ready: false, drop: "hidden-messages", slot: "cc", from: "2026-12-15", to: "2026-12-15" }
   ]},
   { target: "se-earth", pillar: "se", title: "Earth and atmosphere", lessons: [
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 21;
+window.B5LESSONS_V = 22;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
