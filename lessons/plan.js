@@ -128,9 +128,9 @@ var SERIES = [
     { id: "en-infer-3", step: 3, title: "Prove it", line: "Say it, quote it, explain how it proves it.", ready: true }
   ]},
   { target: "eng-factop", pillar: "en", title: "Fact or opinion?", bank: true, lessons: [
-    { id: "en-factop-1", step: 1, title: "Can you check it?", line: "Count it, measure it, look it up, see it.", ready: false },
-    { id: "en-factop-2", step: 2, title: "Says who?", line: "Clue words, sources and whose side they are on.", ready: false },
-    { id: "en-factop-3", step: 3, title: "Argument tricks", line: "How writers mix facts and opinions to win you over.", ready: false }
+    { id: "en-factop-1", step: 1, title: "Can you check it?", line: "Count it, measure it, look it up, see it.", ready: true },
+    { id: "en-factop-2", step: 2, title: "Says who?", line: "Clue words, sources and whose side they are on.", ready: true },
+    { id: "en-factop-3", step: 3, title: "Argument tricks", line: "How writers mix facts and opinions to win you over.", ready: true }
   ]},
   { target: "eng-cohesion", pillar: "en", title: "How texts hang together", bank: true, lessons: [
     { id: "en-cohesion-1", step: 1, title: "Belong together", line: "Sentences about the same idea make a paragraph.", ready: false },
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 33;
+window.B5LESSONS_V = 34;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,

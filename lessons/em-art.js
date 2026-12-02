@@ -31,8 +31,8 @@ function page(w, h, o){
   if(o.tag) g += A.card(w - 170, 34, 230, 54, o.tag, 24, "#ffc247", 4);
   return A.svg("0 0 " + w + " " + h, g);
 }
-function note(x, y, w, h, html, fill, rot){
-  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')"><rect x="6" y="8" width="' + w + '" height="' + h + '" rx="10" fill="' + INK + '" opacity=".25"/><rect width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || "#ffe58a") + '" stroke="' + INK + '" stroke-width="3"/>' + fo(14, 12, w - 28, h - 20, html, 24) + '</g>';
+function note(x, y, w, h, html, fill, rot, px){
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')"><rect x="6" y="8" width="' + w + '" height="' + h + '" rx="10" fill="' + INK + '" opacity=".25"/><rect width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || "#ffe58a") + '" stroke="' + INK + '" stroke-width="3"/>' + fo(14, 12, w - 28, h - 20, html, px || 28) + '</g>';
 }
 function line(min, max, o){
   o = o || {};
