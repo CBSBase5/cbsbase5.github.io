@@ -87,7 +87,7 @@ var SERIES = [
     { id: "pfa-careers-1", step: 1, title: "What even is a career?", line: "Jobs, careers, and the paths between them.", ready: true, drop: "careers-fair-scout" },
     { id: "pfa-careers-2", step: 2, title: "Jobs that vanished, jobs that appeared", line: "Lamplighters to drone pilots.", ready: true, drop: "career-explorer" },
     { id: "pfa-careers-3", step: 2, title: "What suits me?", line: "Interests, strengths and where they lead.", ready: true, drop: "career-explorer" },
-    { id: "pfa-tog-3", together: true, step: 1, title: "Careers fair scout", line: "The HQ activity, together: what to ask and what to look for.", ready: false, drop: "careers-fair-scout" },
+    { id: "pfa-tog-3", together: true, step: 1, title: "Careers fair scout", line: "The HQ activity, together: what to ask and what to look for.", ready: true, drop: "careers-fair-scout" },
     { id: "pfa-tog-4", together: true, step: 2, title: "Career explorer", line: "The HQ activity, together: dig into one career.", ready: false, drop: "career-explorer" }
   ]},
   /* Relational: from Week 2 (9 Nov 2026) the PHSE slot follows Spaghetti Bridge's weekly
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 25;
+window.B5LESSONS_V = 26;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
