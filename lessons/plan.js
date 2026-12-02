@@ -138,9 +138,9 @@ var SERIES = [
     { id: "en-cohesion-3", step: 3, title: "What is it about?", line: "Paragraph focus, scene changes and a text's skeleton.", ready: true }
   ]},
   { target: "eng-organise", pillar: "en", title: "Writing a travelogue", bank: true, lessons: [
-    { id: "en-organise-1", step: 1, title: "Pick the format", line: "Every writing job has a shape that fits it.", ready: false },
-    { id: "en-organise-2", step: 2, title: "One stop, one paragraph", line: "Signposts and paragraphs for a journey.", ready: false },
-    { id: "en-organise-3", step: 3, title: "My travelogue", line: "Glue words and a journey a reader can follow.", ready: false }
+    { id: "en-organise-1", step: 1, title: "Pick the format", line: "Every writing job has a shape that fits it.", ready: true },
+    { id: "en-organise-2", step: 2, title: "One stop, one paragraph", line: "Signposts and paragraphs for a journey.", ready: true },
+    { id: "en-organise-3", step: 3, title: "My travelogue", line: "Glue words and a journey a reader can follow.", ready: true }
   ]},
   { target: "eng-punct", pillar: "en", title: "Punctuation", bank: true, lessons: [
     { id: "en-punct-1", step: 1, title: "Capitals and full stops", line: "Where sentences start and stop.", ready: false },
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 35;
+window.B5LESSONS_V = 36;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
