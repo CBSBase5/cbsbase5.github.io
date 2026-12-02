@@ -46,7 +46,7 @@ var SERIES = [
     { id: "ac-arch-2", step: 1, title: "Built to last", line: "Mud, stone, iron, glass: building through time.", ready: true, drop: "what-makes-it-stand" },
     { id: "ac-arch-3", step: 2, title: "Draw like an architect", line: "Plans, elevations and the symbols on them.", ready: true, drop: "draw-like-an-architect" },
     { id: "ac-arch-4", step: 2, title: "Buildings of 3026", line: "Form, function and building for the future.", ready: true, drop: "draw-like-an-architect" },
-    { id: "ac-tog-1", together: true, step: 1, title: "What makes it stand?", line: "The HQ activity, together: forces, shapes and a build off.", ready: false, drop: "what-makes-it-stand" },
+    { id: "ac-tog-1", together: true, step: 1, title: "What makes it stand?", line: "The HQ activity, together: forces, shapes and a build off.", ready: true, drop: "what-makes-it-stand" },
     { id: "ac-tog-2", together: true, step: 2, title: "Draw like an architect", line: "The HQ activity, together: plans, views and symbols.", ready: false, drop: "draw-like-an-architect" }
   ]},
   { target: "pw-adventure", pillar: "pw", title: "Adventure activities", lessons: [
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 17;
+window.B5LESSONS_V = 18;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
