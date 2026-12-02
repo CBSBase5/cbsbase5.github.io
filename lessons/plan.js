@@ -74,7 +74,7 @@ var SERIES = [
     { id: "se-earth-1", step: 1, title: "Inside the Earth", line: "Crust, mantle, core, and how we know.", ready: true, drop: "what-is-it-made-of" },
     { id: "se-earth-2", step: 2, title: "The air up there", line: "What air is made of and the layers above us.", ready: true, drop: "what-is-it-made-of" },
     { id: "se-earth-3", step: 3, title: "A changing planet", line: "Weather, climate and the air over time.", ready: true, drop: "what-is-it-made-of" },
-    { id: "se-tog-1", together: true, step: 1, title: "What is it made of?", line: "The HQ activity, together: materials, tests and where they come from.", ready: false, drop: "what-is-it-made-of", covers: [1, 2, 3] }
+    { id: "se-tog-1", together: true, step: 1, title: "What is it made of?", line: "The HQ activity, together: materials, tests and where they come from.", ready: true, drop: "what-is-it-made-of", covers: [1, 2, 3] }
   ]},
   { target: "pfa-transport", pillar: "pfa", title: "Transport and travel", lessons: [
     { id: "pfa-transport-1", step: 1, title: "Ways to get about", line: "Bus, train, tram, taxi, bike, feet.", ready: true, drop: "getting-around" },
@@ -104,7 +104,7 @@ var SERIES = [
     { id: "rel-assert-2", old: true, step: 2, title: "My yes, my no", line: "Saying no, and hearing it.", ready: true, drop: "my-yes-my-no" },
     { id: "rel-assert-3", old: true, step: 3, title: "Asking for what I need", line: "I statements and picking the moment.", ready: true, drop: "my-yes-my-no" },
     { id: "rel-assert-4", old: true, step: 3, title: "Under pressure", line: "Group pressure, and backing someone else up.", ready: true, drop: "my-yes-my-no" },
-    { id: "rel-tog-1", together: true, step: 1, title: "My yes, my no", line: "The HQ activity, together, over three PHSE slots.", ready: false, drop: "my-yes-my-no", covers: [1, 2, 3] },
+    { id: "rel-tog-1", together: true, step: 1, title: "My yes, my no", line: "The HQ activity, together, over three PHSE slots.", ready: true, drop: "my-yes-my-no", covers: [1, 2, 3] },
     { id: "rel-week-2", from: "2026-11-09", to: "2026-11-13", week: 2, theme: "Supportive Relationships", step: 3, notes: true, parts: 2, partNames: ["", "Hook and explore", "Explain"],
       title: "Got your back", line: "What supportive friends actually do.", ready: true, drop: "my-yes-my-no" },
     { id: "rel-week-3", from: "2026-11-16", to: "2026-11-20", week: 3, theme: "Conflict and Assertiveness", step: 2, notes: true,
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 29;
+window.B5LESSONS_V = 30;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
