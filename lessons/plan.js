@@ -143,9 +143,9 @@ var SERIES = [
     { id: "en-organise-3", step: 3, title: "My travelogue", line: "Glue words and a journey a reader can follow.", ready: true }
   ]},
   { target: "eng-punct", pillar: "en", title: "Punctuation", bank: true, lessons: [
-    { id: "en-punct-1", step: 1, title: "Capitals and full stops", line: "Where sentences start and stop.", ready: false },
-    { id: "en-punct-2", step: 2, title: "Marks that change the meaning", line: "Question marks, exclamation marks, commas, apostrophes.", ready: false },
-    { id: "en-punct-3", step: 3, title: "Proofreading patrol", line: "Spot it, fix it, use it on purpose.", ready: false }
+    { id: "en-punct-1", step: 1, title: "Capitals and full stops", line: "Where sentences start and stop.", ready: true },
+    { id: "en-punct-2", step: 2, title: "Marks that change the meaning", line: "Question marks, exclamation marks, commas, apostrophes.", ready: true },
+    { id: "en-punct-3", step: 3, title: "Proofreading patrol", line: "Spot it, fix it, use it on purpose.", ready: true }
   ]},
   { target: "maths-number", pillar: "ma", title: "Number and calculation", bank: true, lessons: [
     { id: "ma-number-1", step: 1, title: "Fact factory", line: "Times tables and written methods.", ready: false },
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 36;
+window.B5LESSONS_V = 37;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
