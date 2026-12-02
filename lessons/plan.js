@@ -54,7 +54,7 @@ var SERIES = [
     { id: "pw-adventure-2", step: 1, title: "Plan it safe", line: "Route, kit, weather and who to tell.", ready: true, drop: "design-an-expedition" },
     { id: "pw-adventure-3", step: 2, title: "On the rope", line: "Climbing kit, belaying and the calls.", ready: true, drop: "adventure-day" },
     { id: "pw-tog-1", together: true, step: 1, title: "Design an expedition", line: "The HQ activity, together: plan a real adventure.", ready: true, drop: "design-an-expedition" },
-    { id: "pw-tog-2", together: true, step: 2, title: "Adventure day", line: "The HQ activity, together: get ready for the real thing.", ready: false, drop: "adventure-day" }
+    { id: "pw-tog-2", together: true, step: 2, title: "Adventure day", line: "The HQ activity, together: get ready for the real thing.", ready: true, drop: "adventure-day" }
   ]},
   { target: "pw-balance", pillar: "pw", title: "Balance and control", lessons: [
     { id: "pw-balance-1", step: 1, title: "Finding your balance", line: "Base of support and centre of mass, in people.", ready: true, drop: "move-balance-control" },
@@ -372,7 +372,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 22;
+window.B5LESSONS_V = 23;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
