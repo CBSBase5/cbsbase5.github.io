@@ -148,10 +148,10 @@ var SERIES = [
     { id: "en-punct-3", step: 3, title: "Proofreading patrol", line: "Spot it, fix it, use it on purpose.", ready: true }
   ]},
   { target: "maths-number", pillar: "ma", title: "Number and calculation", bank: true, lessons: [
-    { id: "ma-number-1", step: 1, title: "Fact factory", line: "Times tables and written methods.", ready: false },
-    { id: "ma-number-2", step: 2, title: "Which calculation?", line: "Multiply or divide, head or paper, and divisibility tricks.", ready: false },
-    { id: "ma-number-3", step: 3, title: "Number sense", line: "Factors, rounding and estimating.", ready: false },
-    { id: "ma-number-4", step: 4, title: "Estimate first", line: "Rough answers that catch mistakes.", ready: false, for: ["LP", "EGW"] }
+    { id: "ma-number-1", step: 1, title: "Fact factory", line: "Times tables and written methods.", ready: true },
+    { id: "ma-number-2", step: 2, title: "Which calculation?", line: "Multiply or divide, head or paper, and divisibility tricks.", ready: true },
+    { id: "ma-number-3", step: 3, title: "Number sense", line: "Factors, rounding and estimating.", ready: true },
+    { id: "ma-number-4", step: 4, title: "Estimate first", line: "Rough answers that catch mistakes.", ready: true, for: ["LP", "EGW"] }
   ]},
   { target: "maths-shape", pillar: "ma", title: "Shape, space and measure", bank: true, lessons: [
     { id: "ma-shape-1", step: 1, title: "Measure it", line: "Rulers, tape measures and room plans.", ready: false },
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 37;
+window.B5LESSONS_V = 38;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
