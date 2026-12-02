@@ -45,37 +45,50 @@ var SERIES = [
     { id: "ac-arch-1", step: 1, title: "What makes it stand?", line: "Forces, triangles, wide bases and arches.", ready: true, drop: "what-makes-it-stand" },
     { id: "ac-arch-2", step: 1, title: "Built to last", line: "Mud, stone, iron, glass: building through time.", ready: true, drop: "what-makes-it-stand" },
     { id: "ac-arch-3", step: 2, title: "Draw like an architect", line: "Plans, elevations and the symbols on them.", ready: true, drop: "draw-like-an-architect" },
-    { id: "ac-arch-4", step: 2, title: "Buildings of 3026", line: "Form, function and building for the future.", ready: true, drop: "draw-like-an-architect" }
+    { id: "ac-arch-4", step: 2, title: "Buildings of 3026", line: "Form, function and building for the future.", ready: true, drop: "draw-like-an-architect" },
+    { id: "ac-tog-1", together: true, step: 1, title: "What makes it stand?", line: "The HQ activity, together: forces, shapes and a build off.", ready: false, drop: "what-makes-it-stand" },
+    { id: "ac-tog-2", together: true, step: 2, title: "Draw like an architect", line: "The HQ activity, together: plans, views and symbols.", ready: false, drop: "draw-like-an-architect" }
   ]},
   { target: "pw-adventure", pillar: "pw", title: "Adventure activities", lessons: [
     { id: "pw-adventure-1", step: 1, title: "What makes it an adventure?", line: "Challenge, risk and the good kind of scared.", ready: true, drop: "design-an-expedition" },
     { id: "pw-adventure-2", step: 1, title: "Plan it safe", line: "Route, kit, weather and who to tell.", ready: true, drop: "design-an-expedition" },
-    { id: "pw-adventure-3", step: 2, title: "On the rope", line: "Climbing kit, belaying and the calls.", ready: true, drop: "adventure-day" }
+    { id: "pw-adventure-3", step: 2, title: "On the rope", line: "Climbing kit, belaying and the calls.", ready: true, drop: "adventure-day" },
+    { id: "pw-tog-1", together: true, step: 1, title: "Design an expedition", line: "The HQ activity, together: plan a real adventure.", ready: false, drop: "design-an-expedition" },
+    { id: "pw-tog-2", together: true, step: 2, title: "Adventure day", line: "The HQ activity, together: get ready for the real thing.", ready: false, drop: "adventure-day" }
   ]},
   { target: "pw-balance", pillar: "pw", title: "Balance and control", lessons: [
     { id: "pw-balance-1", step: 1, title: "Finding your balance", line: "Base of support and centre of mass, in people.", ready: true, drop: "move-balance-control" },
     { id: "pw-balance-2", step: 2, title: "Slow is smooth", line: "Control, core and practising a move.", ready: true, drop: "what-helps-me-move" },
-    { id: "pw-balance-3", step: 2, title: "Three points of contact", line: "How climbers stay on the wall.", ready: true, drop: "what-helps-me-move" }
+    { id: "pw-balance-3", step: 2, title: "Three points of contact", line: "How climbers stay on the wall.", ready: true, drop: "what-helps-me-move" },
+    { id: "pw-tog-3", together: true, step: 1, title: "Move, balance, control", line: "The HQ activity, together: test your balance.", ready: false, drop: "move-balance-control", slot: "cc", from: "2026-12-17", to: "2026-12-17" },
+    { id: "pw-tog-4", together: true, step: 2, title: "What helps me move", line: "The HQ activity, together, over three PHSE slots.", ready: false, drop: "what-helps-me-move", slot: "phse", split: true, parts: 3, from: "2026-12-14", to: "2026-12-18" }
   ]},
   { target: "hs-myths", pillar: "hs", title: "Myths and legends", lessons: [
     { id: "hs-myths-1", step: 1, title: "Myth, legend or folk tale?", line: "What makes a story a myth, and why people told them.", ready: true, drop: "myths-then-and-now" },
     { id: "hs-myths-2", step: 1, title: "Legends of Britain", line: "Arthur, Robin Hood and the grain of truth.", ready: true, drop: "myths-then-and-now" },
-    { id: "hs-myths-3", step: 2, title: "Myths are still being made", line: "Hidden messages, urban legends and today's myths.", ready: true, drop: "hidden-messages" }
+    { id: "hs-myths-3", step: 2, title: "Myths are still being made", line: "Hidden messages, urban legends and today's myths.", ready: true, drop: "hidden-messages" },
+    { id: "hs-tog-1", together: true, step: 1, title: "Myths then and now", line: "The HQ activity, together: old stories, new versions.", ready: false, drop: "myths-then-and-now", slot: "cc", from: "2026-12-14", to: "2026-12-14" },
+    { id: "hs-tog-2", together: true, step: 2, title: "Hidden messages", line: "The HQ activity, together: what a story is really telling you.", ready: false, drop: "hidden-messages", slot: "cc", from: "2026-12-15", to: "2026-12-15" }
   ]},
   { target: "se-earth", pillar: "se", title: "Earth and atmosphere", lessons: [
     { id: "se-earth-1", step: 1, title: "Inside the Earth", line: "Crust, mantle, core, and how we know.", ready: true, drop: "what-is-it-made-of" },
     { id: "se-earth-2", step: 2, title: "The air up there", line: "What air is made of and the layers above us.", ready: true, drop: "what-is-it-made-of" },
-    { id: "se-earth-3", step: 3, title: "A changing planet", line: "Weather, climate and the air over time.", ready: true, drop: "what-is-it-made-of" }
+    { id: "se-earth-3", step: 3, title: "A changing planet", line: "Weather, climate and the air over time.", ready: true, drop: "what-is-it-made-of" },
+    { id: "se-tog-1", together: true, step: 1, title: "What is it made of?", line: "The HQ activity, together: materials, tests and where they come from.", ready: false, drop: "what-is-it-made-of", covers: [1, 2, 3] }
   ]},
   { target: "pfa-transport", pillar: "pfa", title: "Transport and travel", lessons: [
     { id: "pfa-transport-1", step: 1, title: "Ways to get about", line: "Bus, train, tram, taxi, bike, feet.", ready: true, drop: "getting-around" },
     { id: "pfa-transport-2", step: 2, title: "Tickets and timetables", line: "Reading times, routes and what it costs.", ready: true, drop: "read-the-signs" },
-    { id: "pfa-transport-3", step: 2, title: "When it goes wrong", line: "Delays, missed stops and staying sorted.", ready: true, drop: "read-the-signs" }
+    { id: "pfa-transport-3", step: 2, title: "When it goes wrong", line: "Delays, missed stops and staying sorted.", ready: true, drop: "read-the-signs" },
+    { id: "pfa-tog-1", together: true, step: 1, title: "Getting around", line: "The HQ activity, together: pick the best way to get there.", ready: false, drop: "getting-around" },
+    { id: "pfa-tog-2", together: true, step: 2, title: "Read the signs", line: "The HQ activity, together: boards, maps and timetables.", ready: false, drop: "read-the-signs", slot: "cc", from: "2026-12-18", to: "2026-12-18" }
   ]},
   { target: "pfa-careers", pillar: "pfa", title: "Careers for the future", lessons: [
     { id: "pfa-careers-1", step: 1, title: "What even is a career?", line: "Jobs, careers, and the paths between them.", ready: true, drop: "careers-fair-scout" },
     { id: "pfa-careers-2", step: 2, title: "Jobs that vanished, jobs that appeared", line: "Lamplighters to drone pilots.", ready: true, drop: "career-explorer" },
-    { id: "pfa-careers-3", step: 2, title: "What suits me?", line: "Interests, strengths and where they lead.", ready: true, drop: "career-explorer" }
+    { id: "pfa-careers-3", step: 2, title: "What suits me?", line: "Interests, strengths and where they lead.", ready: true, drop: "career-explorer" },
+    { id: "pfa-tog-3", together: true, step: 1, title: "Careers fair scout", line: "The HQ activity, together: what to ask and what to look for.", ready: false, drop: "careers-fair-scout" },
+    { id: "pfa-tog-4", together: true, step: 2, title: "Career explorer", line: "The HQ activity, together: dig into one career.", ready: false, drop: "career-explorer" }
   ]},
   /* Relational: from Week 2 (9 Nov 2026) the PHSE slot follows Spaghetti Bridge's weekly
      PSHE/RSE themes (26/27 SB Relational Pillar, Autumn 2 "Building Connections"),
@@ -91,6 +104,7 @@ var SERIES = [
     { id: "rel-assert-2", old: true, step: 2, title: "My yes, my no", line: "Saying no, and hearing it.", ready: true, drop: "my-yes-my-no" },
     { id: "rel-assert-3", old: true, step: 3, title: "Asking for what I need", line: "I statements and picking the moment.", ready: true, drop: "my-yes-my-no" },
     { id: "rel-assert-4", old: true, step: 3, title: "Under pressure", line: "Group pressure, and backing someone else up.", ready: true, drop: "my-yes-my-no" },
+    { id: "rel-tog-1", together: true, step: 1, title: "My yes, my no", line: "The HQ activity, together, over three PHSE slots.", ready: false, drop: "my-yes-my-no", covers: [1, 2, 3] },
     { id: "rel-week-2", from: "2026-11-09", to: "2026-11-13", week: 2, theme: "Supportive Relationships", step: 3, notes: true, parts: 2, partNames: ["", "Hook and explore", "Explain"],
       title: "Got your back", line: "What supportive friends actually do.", ready: true, drop: "my-yes-my-no" },
     { id: "rel-week-3", from: "2026-11-16", to: "2026-11-20", week: 3, theme: "Conflict and Assertiveness", step: 2, notes: true,
@@ -136,13 +150,19 @@ var SERIES = [
    teaches its series one after the other. */
 var SLOTS = [
   { id: "mon-aesthetic", days: ["mon"], session: "aesthetic", series: ["ac-arch"], mins: 45, label: "Monday, Aesthetic and Creative" },
+  /* 2 Dec 2026, the lesson bank: the HQ activities nobody was opening are taught together.
+     Together lessons take the place of pw-balance-2 and 3 (Tuesday) and pfa-transport-3 and
+     pfa-careers-3 (Friday), which repeat a step their Together lesson now covers. They stay in
+     the bank. Week 7 has no Cultural Calendar theme and no Relational week, so those slots take
+     Together lessons too (slot: and from/to on the lesson). */
   { id: "tue-physical",  days: ["tue"], session: "physical",  series: ["pw-adventure", "pw-balance"], mins: 45, label: "Tuesday, Physical World",
-    order: ["pw-adventure-1", "pw-balance-1", "pw-adventure-2", "pw-adventure-3", "pw-balance-2", "pw-balance-3"] },
-  { id: "thu-project",   days: ["thu"], session: "project",   series: ["hs-myths", "se-earth"], mins: 45, label: "Thursday, first half of the project slot" },
+    order: ["pw-adventure-1", "pw-balance-1", "pw-adventure-2", "pw-adventure-3", "pw-tog-1", "pw-tog-2"] },
+  { id: "thu-project",   days: ["thu"], session: "project",   series: ["hs-myths", "se-earth"], mins: 45, label: "Thursday, first half of the project slot",
+    order: ["hs-myths-1", "hs-myths-2", "hs-myths-3", "se-earth-1", "se-earth-2", "se-earth-3"] },
   { id: "fri-pfa",       days: ["fri"], session: "pfa",       series: ["pfa-transport", "pfa-careers"], mins: 30, label: "Friday, PFA",
-    order: ["pfa-transport-1", "pfa-careers-1", "pfa-transport-2", "pfa-careers-2", "pfa-transport-3", "pfa-careers-3"] },
-  { id: "phse",          days: ["mon", "thu", "fri"], session: "phse", series: ["rel-assert"], mins: 15, split: true, byWeek: true, label: "PHSE, Monday, Thursday and Friday" },
-  { id: "cc",            days: ["mon", "tue", "wed", "thu", "fri"], session: "cc", series: ["cc"], mins: 30, split: true, byWeek: true, label: "Cultural Calendar, every day at 10:00" }
+    order: ["pfa-transport-1", "pfa-careers-1", "pfa-transport-2", "pfa-careers-2", "pfa-tog-1", "pfa-tog-3"] },
+  { id: "phse",          days: ["mon", "thu", "fri"], session: "phse", series: ["rel-assert", "pw-balance"], mins: 15, split: true, byWeek: true, label: "PHSE, Monday, Thursday and Friday" },
+  { id: "cc",            days: ["mon", "tue", "wed", "thu", "fri"], session: "cc", series: ["cc", "hs-myths", "pw-balance", "pfa-transport"], mins: 30, split: true, byWeek: true, label: "Cultural Calendar, every day at 10:00" }
 ];
 
 var HQS = [["EGW", "/egw/"], ["LP", "/lp/"], ["LW", "/lw/"], ["LC", "/lc/"], ["HK", "/hk/"], ["JT", "/jt-hq/"]];
@@ -164,8 +184,8 @@ function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
 var bySeries = {}, byLesson = {};
 SERIES.forEach(function(s){
   bySeries[s.target] = s;
-  s.lessons.forEach(function(l, i){ l.n = i + 1; l.of = s.lessons.length; l.target = s.target; l.pillar = s.pillar; l.split = !!s.split;
-    l.parts = s.split ? (l.parts || s.parts || 3) : 0; l.partNames = l.partNames || s.partNames || PARTS; l.byWeek = !!s.byWeek && !l.old; byLesson[l.id] = l; });
+  s.lessons.forEach(function(l, i){ l.n = i + 1; l.of = s.lessons.length; l.target = s.target; l.pillar = s.pillar; l.split = l.split != null ? !!l.split : !!s.split;
+    l.parts = l.split ? (l.parts || s.parts || 3) : 0; l.partNames = l.partNames || s.partNames || PARTS; l.byWeek = (!!s.byWeek || !!l.from) && !l.old; byLesson[l.id] = l; });
 });
 
 /* how many parts a lesson has, and their names */
@@ -198,7 +218,7 @@ function nextFor(slotId, s){
   if(slot.byWeek){
     /* the lesson for this week's theme only: a missed part rolls on within the week */
     var wl = null;
-    slot.series.forEach(function(t){ (bySeries[t] ? bySeries[t].lessons : []).forEach(function(l){ if(l.from <= today && today <= l.to) wl = l; }); });
+    slot.series.forEach(function(t){ (bySeries[t] ? bySeries[t].lessons : []).forEach(function(l){ if(l.from <= today && today <= l.to && (!l.slot || l.slot === slot.id) && (l.slot || bySeries[t].byWeek)) wl = l; }); });
     if(!wl) return { slot: slot, done: true, none: true };
     add(wl);
   }
@@ -325,7 +345,7 @@ var PLANNED = {};
 SLOTS.forEach(function(slot){
   var ids = slot.order ? slot.order.slice() : [];
   if(!ids.length) slot.series.forEach(function(t){ (bySeries[t] ? bySeries[t].lessons : []).forEach(function(l){ ids.push(l.id); }); });
-  if(slot.byWeek){ slot.series.forEach(function(t){ (bySeries[t] ? bySeries[t].lessons : []).forEach(function(l){ PLANNED[l.id] = l.from; }); }); return; }
+  if(slot.byWeek){ slot.series.forEach(function(t){ (bySeries[t] ? bySeries[t].lessons : []).forEach(function(l){ if(l.from && (!l.slot || l.slot === slot.id)) PLANNED[l.id] = l.from; }); }); return; }
   ids.forEach(function(id, i){ if(!PLANNED[id]) PLANNED[id] = addDays(WEEK1, i * 7 + DOFF[slot.days[0]]); });
 });
 function planned(id){ return PLANNED[id] || ""; }
@@ -339,8 +359,20 @@ function label(x){
   return x.lesson.title + (x.part ? " (" + partName(x.lesson, x.part).toLowerCase() + ")" : "");
 }
 
+/* the lesson bank (2 Dec 2026): every pillar target, step by step, with every
+   lesson that teaches that step. covers: lists the steps a lesson takes in when
+   it takes in more than one. Targets and step numbers only, never milestone wording. */
+function bank(){
+  return SERIES.filter(function(se){ return se.pillar !== "cc"; }).map(function(se){
+    var steps = {};
+    se.lessons.forEach(function(l){ (l.covers || [l.step]).forEach(function(n){ if(n) (steps[n] = steps[n] || []).push(l); }); });
+    return { target: se.target, title: se.title, pillar: se.pillar, steps: Object.keys(steps).map(Number).sort().map(function(n){
+      return { step: n, lessons: steps[n].slice().sort(function(a, b){ return (a.together ? 1 : 0) - (b.together ? 1 : 0); }) }; }) };
+  });
+}
+
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 16;
+window.B5LESSONS_V = 17;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
@@ -348,6 +380,6 @@ window.B5LESSONS = {
   iso: iso, load: load, save: save, partKey: partKey, isTaught: isTaught,
   nextFor: nextFor, slotFor: slotFor, together: together, mark: mark,
   presentHref: presentHref, forActivity: forActivity, nParts: nParts, partNums: partNums, partName: partName, looks: looks, sync: sync, unsent: unsent, sentMark: sentMark,
-  rememberPass: rememberPass, planned: planned, label: label
+  rememberPass: rememberPass, planned: planned, label: label, bank: bank
 };
 })();

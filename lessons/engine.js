@@ -207,7 +207,7 @@ R.cover = function(f){
   var pb = part ? '<span class="partbadge">Part ' + part + ' of ' + NP + ': ' + pname(part) + '</span>' : "";
   var era = eraNow();
   return '<div class="cover"><div>' +
-    '<p class="kicker">' + esc(series.title) + (meta.byWeek ? (meta.theme ? ' &middot; week ' + meta.week + ': ' + esc(meta.theme) : ' &middot; this week') : ' &middot; lesson ' + meta.n + ' of ' + meta.of) + '</p>' +
+    '<p class="kicker">' + (meta.together ? '<span class="togtag">Together</span> ' + esc(series.title) + ' &middot; the HQ activity, on the board' : esc(series.title) + (meta.byWeek ? (meta.theme ? ' &middot; week ' + meta.week + ': ' + esc(meta.theme) : ' &middot; this week') : ' &middot; lesson ' + meta.n + ' of ' + meta.of)) + '</p>' +
     E("title", "h1", "", meta.title) +
     (part > 1 && lesson.objective && lesson.objective.mission ? '<p class="sline"><b>This week\'s mission:</b> ' + E("objective.mission", "span", "") + '</p>' : E("cover.line", "p", "sline", meta.line)) + pb +
     (ccNow() ? '<p class="cctag">This week: ' + esc(ccNow().week) + '</p>' : "") +
@@ -1048,7 +1048,7 @@ function hereList(){
   var all = PLAN.hqs.map(function(x){ return x[0]; }), T = window.B5TERM;
   try{
     var dk = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date().getDay()];
-    var slot = PLAN.slots.filter(function(x){ return x.series.indexOf(meta.target) > -1 && x.days.indexOf(dk) > -1; })[0];
+    var slot = PLAN.slots.filter(function(x){ return (meta.slot ? x.id === meta.slot : x.series.indexOf(meta.target) > -1) && x.days.indexOf(dk) > -1; })[0];
     var row = slot && (T.timetable[dk] || []).filter(function(r){ return r[2] === slot.session; })[0];
     if(row) (T.alongsideOn(dk) || []).forEach(function(a){
       if(T.mins(a.start) < T.mins(row[1]) && T.mins(a.end) > T.mins(row[0])) a.who.forEach(function(w){ var i = all.indexOf(w); if(i > -1) all.splice(i, 1); });
