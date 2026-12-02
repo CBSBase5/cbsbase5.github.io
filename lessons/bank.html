@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson bank - Base 5</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icons/lessons.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=13">
+<style>
+/* Lesson bank only (2 Dec 2026). Calm staff look: every pillar target,
+   step by step, with the lessons that teach each step. Target titles and
+   step numbers only, never anyone's milestone wording. ASCII only. */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+.fb{font:inherit;font-weight:700;font-size:.92rem;border:2px solid var(--ink);border-radius:999px;background:var(--white);padding:6px 14px;cursor:pointer}
+.fb.on{background:var(--ink);color:var(--white)}
+.bt{background:var(--white);border:2px solid var(--ink);border-radius:16px;margin:0 0 18px;overflow:hidden}
+.bt header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:12px 18px;border-left:14px solid var(--pc);border-bottom:2px solid var(--ink)}
+.bt header h2{margin:0;font-family:var(--display);font-size:1.25rem}
+.bt header span{font-size:.88rem;opacity:.7}
+.bs{display:grid;grid-template-columns:92px 1fr;border-top:1px dashed var(--line)}
+.bs:first-of-type{border-top:0}
+.bs .st{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;background:var(--pw)}
+.bs .st b{font-family:var(--display);font-size:1.6rem;line-height:1}
+.bs .st small{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800;opacity:.7}
+.bs .st.ev{background:var(--pc);color:#fff}
+.bl{list-style:none;margin:0;padding:4px 0}
+.bl li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 16px}
+.bl h3{margin:0;font-size:1rem;font-family:var(--display);line-height:1.2}
+.bl p{margin:2px 0 0;font-size:.86rem;opacity:.75}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.tag{font-family:var(--display);font-weight:800;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:2px solid var(--ink);background:var(--white);white-space:nowrap}
+.tag.tog{background:var(--orange);color:#fff;border-color:var(--orange)}
+.tag.done{background:#dff5ee;border-color:var(--teal)}
+.tag.sent{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tag.soon{border-style:dashed;opacity:.7}
+.mini{font:inherit;font-size:.82rem;font-weight:700;border:2px solid var(--ink);border-radius:10px;background:var(--white);padding:4px 10px;cursor:pointer;color:inherit;text-decoration:none}
+.mini.go{background:var(--orange)}
+.empty{opacity:.7;margin:10px 4px}
+@media (max-width:640px){.bl li{grid-template-columns:1fr}.acts{justify-content:flex-start}.bs{grid-template-columns:64px 1fr}}
+</style>
+<script src="/data/b5site.js?v=8"></script>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+  <header class="hero hero-sm hero-page">
+    <div class="toprow">
+      <h1 class="echo" data-echo="Lesson bank">Lesson bank</h1>
+    </div>
+    <div class="line"><span class="chip">Autumn 2</span><p>Every milestone step, and the board lessons that teach it. <b>Together</b> lessons are the HQ activity, done as a group.</p></div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Show">
+    <button class="fb on" type="button" data-f="all">Every step</button>
+    <button class="fb" type="button" data-f="gap">Steps with nothing sent to Buddy yet</button>
+  </div>
+  <p id="syncline" style="margin:0 0 12px 4px;opacity:.75;font-size:.9rem"></p>
+  <div id="bank"></div>
+  <p style="margin:24px 4px"><a href="/lessons/">Back to Lessons</a> &middot; <a href="/teacher/">Staff room</a></p>
+</div>
+
+<script src="/data/term.js?v=11"></script>
+<script src="/data/a2/library.js"></script>
+<script src="/lessons/plan.js?v=16"></script>
+<script>
+(function(){
+"use strict";
+var L = window.B5LESSONS, T = window.B5TERM, filter = "all";
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function nice(d){ var p = d.split("-"), x = new Date(+p[0], +p[1] - 1, +p[2]); return T && T.niceDate ? T.niceDate(x) : d; }
+function actTitle(slug){ var t = ""; if(window.B5LIB && B5LIB.items) B5LIB.items.forEach(function(it){ if(it.slug === slug) t = it.title; }); return t; }
+/* a lesson's state: taught (this board or the shared record) and sent to Buddy (shared record) */
+function info(st, l){
+  var parts = L.partNums(l), taught = [], sent = [];
+  parts.forEach(function(p){ var k = L.partKey(l.id, p); if(st.taught[k]) taught.push(st.taught[k]); if(st.sent[k]) sent.push(st.sent[k]); });
+  return { taught: taught.length === parts.length ? taught.sort().pop() : "", some: taught.length > 0, sent: sent.length ? sent.sort().pop() : "" };
+}
+function draw(){
+  var st = L.load(), html = "", shownAny = false;
+  L.bank().forEach(function(t){
+    var p = L.pillars[t.pillar], steps = "";
+    t.steps.forEach(function(s){
+      var ev = s.lessons.some(function(l){ return info(st, l).sent; });
+      if(filter === "gap" && ev) return;
+      var rows = s.lessons.map(function(l){
+        var i = info(st, l), tags = "";
+        if(l.together) tags += '<span class="tag tog">Together</span>';
+        if(i.sent) tags += '<span class="tag sent">Sent ' + esc(nice(i.sent)) + '</span>';
+        else if(i.taught) tags += '<span class="tag done">Taught ' + esc(nice(i.taught)) + '</span>';
+        if(!l.ready) tags += '<span class="tag soon">Being made</span>';
+        var acts = "";
+        if(l.ready){
+          acts += '<a class="mini" href="/lessons/present.html?l=' + l.id + (l.split ? '&amp;p=1' : '') + '&amp;preview=1">Preview</a>';
+          if(l.split) L.partNums(l).forEach(function(pp){ acts += '<a class="mini" href="/lessons/present.html?l=' + l.id + '&amp;p=' + pp + '">' + esc(L.partName(l, pp) || ("Part " + pp)) + '</a>'; });
+          else acts += '<a class="mini go" href="/lessons/present.html?l=' + l.id + '">Teach it</a>';
+        }
+        var when = L.planned(l.id), act = actTitle(l.drop);
+        var sub = [l.theme ? "Week " + l.week + ": " + l.theme : "", (l.split ? l.parts + " parts" : ""), when ? "planned " + nice(when) : "", act && !l.together ? "leads into " + act : "", l.covers ? "takes in steps " + l.covers.join(", ") : ""].filter(Boolean).join(" \u00b7 ");
+        return '<li><div><h3>' + esc(l.title) + '</h3><p>' + esc(sub || l.line) + '</p></div><div class="acts">' + tags + acts + '</div></li>';
+      }).join("");
+      steps += '<div class="bs"><div class="st' + (ev ? " ev" : "") + '"><small>Step</small><b>' + s.step + '</b>' + (ev ? '<small>sent</small>' : '') + '</div><ul class="bl">' + rows + '</ul></div>';
+    });
+    if(!steps) return;
+    shownAny = true;
+    html += '<section class="bt" style="--pc:' + p.colour + ';--pw:' + p.wash + '"><header><h2>' + esc(t.title) + '</h2><span>' + esc(p.name) + '</span></header>' + steps + '</section>';
+  });
+  document.getElementById("bank").innerHTML = html || '<p class="empty">Every step has something sent to Buddy.</p>';
+}
+document.querySelectorAll(".fb").forEach(function(b){
+  b.addEventListener("click", function(){
+    filter = b.getAttribute("data-f");
+    document.querySelectorAll(".fb").forEach(function(x){ x.classList.toggle("on", x === b); });
+    draw();
+  });
+});
+draw();
+var sl = document.getElementById("syncline");
+sl.textContent = "Checking the shared record...";
+L.sync().then(function(r){
+  sl.textContent = r && r.ok ? "Sent and taught come from the shared record and this board." : "Showing this board's own record (the shared record did not answer, or this is not a staff device). Sent to Buddy shows once it does.";
+  draw();
+});
+})();
+</script>
+</body>
+</html>
