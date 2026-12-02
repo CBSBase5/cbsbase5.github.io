@@ -37,7 +37,9 @@ var P = {
   pfa: { name: "Preparation for Adulthood",       colour: "#3f6f8f", deep: "#284c66", wash: "#e1edf5" },
   se:  { name: "Scientific and Environmental",    colour: "#1e9e5a", deep: "#11713e", wash: "#dcf3e6" },
   rel: { name: "Relational (PSHE and RSE)",       colour: "#6a5acd", deep: "#4636a3", wash: "#e8e5fa" },
-  cc:  { name: "Cultural Calendar",               colour: "#c98a12", deep: "#8a5c06", wash: "#fbf0d6" }
+  cc:  { name: "Cultural Calendar",               colour: "#c98a12", deep: "#8a5c06", wash: "#fbf0d6" },
+  en:  { name: "English",                         colour: "#8a3fa0", deep: "#5f2671", wash: "#f2e4f6" },
+  ma:  { name: "Maths",                           colour: "#1f6fb8", deep: "#154e84", wash: "#e0ecf8" }
 };
 
 var SERIES = [
@@ -116,6 +118,50 @@ var SERIES = [
     { id: "rel-week-6", from: "2026-12-07", to: "2026-12-11", week: 6, theme: "Personal Safety", step: 1, notes: true,
       title: "Safe moves", line: "Spotting risk and picking the safe action.", ready: true, drop: "my-yes-my-no" }
   ]},
+  /* 2 Dec 2026: English and Maths lessons for the lesson bank. Not on the timetable:
+     the HQs carry English and Maths, these are for when the group learns together.
+     Each student has their own milestone wording at each step; for: limits a lesson
+     to the students whose step it teaches (anyone else here gets an unlinked note). */
+  { target: "eng-infer", pillar: "en", title: "Reading detective", bank: true, lessons: [
+    { id: "en-infer-1", step: 1, title: "The big idea", line: "Main ideas, and the details that hold them up.", ready: true },
+    { id: "en-infer-2", step: 2, title: "Between the lines", line: "Clue plus what you know equals an idea.", ready: false },
+    { id: "en-infer-3", step: 3, title: "Prove it", line: "Say it, quote it, explain how it proves it.", ready: false }
+  ]},
+  { target: "eng-factop", pillar: "en", title: "Fact or opinion?", bank: true, lessons: [
+    { id: "en-factop-1", step: 1, title: "Can you check it?", line: "Count it, measure it, look it up, see it.", ready: false },
+    { id: "en-factop-2", step: 2, title: "Says who?", line: "Clue words, sources and whose side they are on.", ready: false },
+    { id: "en-factop-3", step: 3, title: "Argument tricks", line: "How writers mix facts and opinions to win you over.", ready: false }
+  ]},
+  { target: "eng-cohesion", pillar: "en", title: "How texts hang together", bank: true, lessons: [
+    { id: "en-cohesion-1", step: 1, title: "Belong together", line: "Sentences about the same idea make a paragraph.", ready: false },
+    { id: "en-cohesion-2", step: 2, title: "Link words", line: "The little words that join ideas.", ready: false },
+    { id: "en-cohesion-3", step: 3, title: "What is it about?", line: "Paragraph focus, scene changes and a text's skeleton.", ready: false }
+  ]},
+  { target: "eng-organise", pillar: "en", title: "Writing a travelogue", bank: true, lessons: [
+    { id: "en-organise-1", step: 1, title: "Pick the format", line: "Every writing job has a shape that fits it.", ready: false },
+    { id: "en-organise-2", step: 2, title: "One stop, one paragraph", line: "Signposts and paragraphs for a journey.", ready: false },
+    { id: "en-organise-3", step: 3, title: "My travelogue", line: "Glue words and a journey a reader can follow.", ready: false }
+  ]},
+  { target: "eng-punct", pillar: "en", title: "Punctuation", bank: true, lessons: [
+    { id: "en-punct-1", step: 1, title: "Capitals and full stops", line: "Where sentences start and stop.", ready: false },
+    { id: "en-punct-2", step: 2, title: "Marks that change the meaning", line: "Question marks, exclamation marks, commas, apostrophes.", ready: false },
+    { id: "en-punct-3", step: 3, title: "Proofreading patrol", line: "Spot it, fix it, use it on purpose.", ready: false }
+  ]},
+  { target: "maths-number", pillar: "ma", title: "Number and calculation", bank: true, lessons: [
+    { id: "ma-number-1", step: 1, title: "Fact factory", line: "Times tables and written methods.", ready: false },
+    { id: "ma-number-2", step: 2, title: "Which calculation?", line: "Multiply or divide, head or paper, and divisibility tricks.", ready: false },
+    { id: "ma-number-3", step: 3, title: "Number sense", line: "Factors, rounding and estimating.", ready: false },
+    { id: "ma-number-4", step: 4, title: "Estimate first", line: "Rough answers that catch mistakes.", ready: false, for: ["LP", "EGW"] }
+  ]},
+  { target: "maths-shape", pillar: "ma", title: "Shape, space and measure", bank: true, lessons: [
+    { id: "ma-shape-1", step: 1, title: "Measure it", line: "Rulers, tape measures and room plans.", ready: false },
+    { id: "ma-shape-2", step: 2, title: "Hot or not", line: "Reading thermometers and comparing temperatures.", ready: false, for: ["HK", "JT", "LC", "LW"] },
+    { id: "ma-shape-3", step: 2, title: "Floors and kit", line: "Areas of L shaped rooms, and what the kit costs.", ready: false, for: ["LP", "EGW"] },
+    { id: "ma-shape-4", step: 3, title: "Read the scale", line: "Rulers, jugs, scales and map scales.", ready: false },
+    { id: "ma-shape-5", step: 4, title: "Draw it to scale", line: "Scale drawings and real distances.", ready: false, for: ["LP", "EGW"] },
+    { id: "ma-shape-6", step: 5, title: "Convert it", line: "Units, speed, distance and time.", ready: false, for: ["LP", "EGW"] },
+    { id: "ma-shape-7", step: 6, title: "Plan the trip", line: "Routes, times, waits and changes.", ready: false, for: ["LP", "EGW"] }
+  ]},
   /* Cultural Calendar: one lesson a week, the week's theme from /data/cc.js, in five
      30 minute parts (10:00 each day). Whole school: any base can open it from /cc/
      with &school=1 (no Base 5 bits). Not a pillar target, so no step and no drop:
@@ -185,7 +231,8 @@ var bySeries = {}, byLesson = {};
 SERIES.forEach(function(s){
   bySeries[s.target] = s;
   s.lessons.forEach(function(l, i){ l.n = i + 1; l.of = s.lessons.length; l.target = s.target; l.pillar = s.pillar; l.split = l.split != null ? !!l.split : !!s.split;
-    l.parts = l.split ? (l.parts || s.parts || 3) : 0; l.partNames = l.partNames || s.partNames || PARTS; l.byWeek = (!!s.byWeek || !!l.from) && !l.old; byLesson[l.id] = l; });
+    l.parts = l.split ? (l.parts || s.parts || 3) : 0; l.partNames = l.partNames || s.partNames || PARTS; l.byWeek = (!!s.byWeek || !!l.from) && !l.old; byLesson[l.id] = l;
+    if(l.for){ l.stepFor = {}; ["EGW", "LP", "LW", "LC", "HK", "JT"].forEach(function(w){ l.stepFor[w] = l.for.indexOf(w) > -1 ? l.step : 0; }); } });
 });
 
 /* how many parts a lesson has, and their names */
@@ -372,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 31;
+window.B5LESSONS_V = 32;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,

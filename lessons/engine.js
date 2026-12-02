@@ -467,6 +467,25 @@ R.media = function(f){
     '<div class="media">' + inner + (s.caption ? E(f.path + ".caption", "p", "lead", "") : "") + (s.credit ? '<p class="credit">' + esc(s.credit) + '</p>' : "") + '</div>';
 };
 
+/* ---------- Three levels (2 Dec 2026, English and Maths lessons) ----------
+   { type: "tiers", title, q?, tiers: [{ q, fig?, a }, x3], say }. One question at three
+   levels side by side; each student picks the level that suits them (student choice:
+   no names on the board). Next shows every answer. Level names come from lesson.levels
+   (fun names, never easy or hard), else Mild, Medium, Spicy. */
+var TIERC = ["#20adca", "#ffc247", "#ef7724"];
+R.tiers = function(f){
+  var s = f.d, rev = S.rev[fi], names = (lesson && lesson.levels) || ["Mild", "Medium", "Spicy"];
+  return '<p class="kicker">Pick your level</p>' + (s.title ? E(f.path + ".title", "h1", "ft small", "") : "") +
+    (s.q ? E(f.path + ".q", "p", "lead tq", "") : "") +
+    '<div class="tiers">' + (s.tiers || []).map(function(t, i){
+      return '<div class="tier" style="--tc:' + TIERC[i % 3] + '"><span class="tname">' + esc(names[i] || "") + '</span>' +
+        E(f.path + ".tiers." + i + ".q", "div", "tq2", "") + (t.fig ? '<div class="tfig">' + t.fig + '</div>' : "") +
+        (rev ? '<div class="tans"><b>Answer</b> ' + E(f.path + ".tiers." + i + ".a", "span", "", "") + '</div>' : "") + '</div>';
+    }).join("") + '</div>' +
+    (rev ? (s.why ? '<div class="why"><span class="who">So</span>' + E(f.path + ".why", "span", "") + '</div>' : "")
+      : '<p class="hint">Pick a level, have a go (in your head, on paper or out loud), then Next shows all three answers. Changing level is fine.</p>');
+};
+
 /* ---------- Make it together (2 Dec 2026) ----------
    The HQ activity's make, done on the board as a group. { title, intro, fields:
    [{ id, label, opts?, ph? }], art?, say } as lesson.make (added before the real
@@ -648,7 +667,7 @@ R.end = function(f){
       '<p class="small">Tap anyone who wasn\'t here.</p>' +
       '<div class="chips">' + PLAN.hqs.map(function(h){ var out = here.indexOf(h[0]) < 0; return '<button class="chip' + (out ? " out" : " on") + '" data-here="' + h[0] + '">' + h[0] + '</button>'; }).join("") + '</div>' +
       '<div class="row"><button class="sbtn go" data-act="buddy">Send to Buddy</button><button class="sbtn" data-act="evidence">Save the board' + (snaps ? " (" + snaps + " snaps)" : "") + '</button>' + (meta.drop ? '<button class="sbtn" data-act="folder">Copy folder rows</button>' : '') + '</div>' +
-      '<p class="small" id="sendmsg" style="margin-top:10px">' + (S.sent ? esc(S.sent) : (meta.step ? 'Send to Buddy writes a Learning note for everyone here, linked to step ' + meta.step + ' of ' + esc(series.title) + ', with the board picture. Anyone who missed it gets the matching HQ activity in their folder.' : 'Send to Buddy writes a Learning note for everyone here, with the board picture. ' + esc(series.title) + ' is not a milestone target, so the note is not linked to a step.')) + '</p>' +
+      '<p class="small" id="sendmsg" style="margin-top:10px">' + (S.sent ? esc(S.sent) : (meta.stepFor ? 'Send to Buddy writes a Learning note for everyone here, each linked to their own step of ' + esc(series.title) + ', with the board picture.' + '' : meta.step ? 'Send to Buddy writes a Learning note for everyone here, linked to step ' + meta.step + ' of ' + esc(series.title) + ', with the board picture. Anyone who missed it gets the matching HQ activity in their folder.' : 'Send to Buddy writes a Learning note for everyone here, with the board picture. ' + esc(series.title) + ' is not a milestone target, so the note is not linked to a step.')) + '</p>' +
     '</div></div>';
 };
 
@@ -791,6 +810,7 @@ function pending(){
   if(f.k === "hot") return !S.rev[fi] && !!f.d.flip;
   if(f.k === "deeper") return !S.rev[fi] && !!f.d.a;
   if(f.k === "wyr") return !S.rev[fi] && !!f.d.twist;
+  if(f.k === "tiers") return !S.rev[fi];
   if(f.k === "sort") return !sortState(f).checked;
   if(f.k === "recap"){ var sh = S.recap[fi] || {}; return (f.d.items || []).some(function(x, i){ return !sh[i]; }); }
   return false;
@@ -870,7 +890,7 @@ function render(enter){
    lesson.words: [{ w: "Belayer", d: "holds the rope from the ground", icon: "rope" (a LART icon) or art: "<svg..>" }].
    Three or four key words sit just under the top bar on every working slide, with a picture each; tap one to see
    what it means. W hides or shows them (remembered on this board). */
-var WB_ON = { show: 1, realworld: 1, predict: 1, sort: 1, vote: 1, deeper: 1 };
+var WB_ON = { show: 1, realworld: 1, predict: 1, sort: 1, vote: 1, deeper: 1, tiers: 1 };
 function wbOff(){ try{ return localStorage.getItem("b5.lessons.wbank.off") === "1"; }catch(e){ return false; } }
 function wordBank(f){
   var old = $("#stage > .wbank"); if(old) old.remove();
@@ -1112,6 +1132,7 @@ function frameName(f){
   if(f.exit) return "Exit vote " + f.exit;
   if(f.k === "hot") return "Hot take: " + String((f.d || {}).take || "").replace(/<[^>]+>/g, "");
   if(f.check) return "Quick check";
+  if(f.k === "tiers") return "Three levels: " + String((f.d || {}).title || "").replace(/<[^>]+>/g, "");
   if(f.k === "make") return "Make it together: " + String((f.d || {}).title || "").replace(/<[^>]+>/g, "");
   if(f.k === "deeper") return "Deeper: " + String((f.d || {}).q || "").replace(/<[^>]+>/g, "");
   var s = f.d || {};
@@ -1331,7 +1352,7 @@ function composeSummary(){
   cx.fillStyle = "#fff"; cx.font = F(900, 50, true);
   cx.fillText(clip(cx, [meta.title + (part ? " (part " + part + " of " + NP + ")" : "")], 1, cw - P * 2 - 380)[0], P, 106);
   cx.font = F(400, 26);
-  var sub = (meta.pillar === "cc" ? "Cultural Calendar" : series.title + ", lesson " + meta.n + " of " + meta.of) + (meta.step ? ", step " + meta.step : "") + "  \u00b7  whole group, on the board";
+  var sub = (meta.pillar === "cc" ? "Cultural Calendar" : series.title + ", lesson " + meta.n + " of " + meta.of) + (meta.stepFor ? ", each student's own step" : meta.step ? ", step " + meta.step : "") + "  \u00b7  whole group, on the board";
   cx.fillText(clip(cx, [sub], 1, cw - P * 2 - 380)[0], P, 148);
   cx.textAlign = "right"; cx.font = F(900, 34, true);
   var dd = new Date((S.day || PLAN.iso()) + "T12:00:00"), DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1543,19 +1564,31 @@ function sendBuddy(){
         drops[w] = plan && plan.href ? plan.href : hq[1] + "a2-" + meta.drop + ".html";
       });
       sendMsg("Sending to the shared memory and Buddy...");
-      return Site.call("lesson", {
-        key: pass, day: S.day, id: meta.id + (part ? "-p" + part : ""), title: (meta.pillar === "cc" ? "Cultural Calendar: " : meta.theme ? "PHSE, " + meta.theme + ": " : "") + meta.title + (part ? " (" + pname(part).toLowerCase() + ")" : ""),
-        subject: pillar.name, target: meta.target, targetName: series.title, step: meta.step || 0,
-        mins: part ? 15 : (lesson.mins || 45), line: summaryLine(), lines: (function(){ var o = {}; here.forEach(function(w){ o[w] = summaryLine(w); }); return o; })(), here: here, png: png,
-        dropTitle: dropTitle, drops: drops, missed: Object.keys(drops), dropNote: "This goes with the lesson on " + meta.title.replace(/\?$/, "") + ", whenever you fancy it. No rush."
-      });
+      /* 2 Dec 2026: English and Maths lessons link each student to their own step
+         (meta.stepFor), so the lesson is sent once per step, each with its own group */
+      var groups = {};
+      here.forEach(function(w){ var st = (meta.stepFor && meta.stepFor[w]) || meta.step || 0; (groups[st] = groups[st] || []).push(w); });
+      var keys = Object.keys(groups), merged = { ok: true, notes: [], dropped: [], toBuddy: false, picture: false };
+      function one(k, first){
+        return Site.call("lesson", {
+          key: pass, day: S.day, id: meta.id + (part ? "-p" + part : ""), title: (meta.pillar === "cc" ? "Cultural Calendar: " : meta.theme ? "PHSE, " + meta.theme + ": " : "") + meta.title + (part ? " (" + pname(part).toLowerCase() + ")" : ""),
+          subject: pillar.name, target: meta.target, targetName: series.title, step: +k || 0,
+          mins: part ? 15 : (lesson.mins || 45), line: summaryLine(), lines: (function(){ var o = {}; groups[k].forEach(function(w){ o[w] = summaryLine(w); }); return o; })(), here: groups[k], png: png,
+          dropTitle: first ? dropTitle : "", drops: first ? drops : {}, missed: first ? Object.keys(drops) : [], dropNote: "This goes with the lesson on " + meta.title.replace(/\?$/, "") + ", whenever you fancy it. No rush."
+        }).then(function(o){
+          if(!o || !o.ok){ merged.ok = false; merged.error = (o && o.error) || merged.error; return; }
+          merged.notes = merged.notes.concat(o.notes || []); merged.dropped = merged.dropped.concat(o.dropped || []);
+          merged.toBuddy = merged.toBuddy || o.toBuddy; merged.picture = merged.picture || o.picture;
+        });
+      }
+      return keys.reduce(function(pr, k, i){ return pr.then(function(){ return one(k, i === 0); }); }, Promise.resolve()).then(function(){ return merged; });
     });
   }).then(function(o){
     if(o === null || o === undefined) return;
     if(!o.ok){ sendMsg("Not sent: " + (o.error || "no answer from the sheet") + (o.error === "unknown action" ? ". The sheet script needs the new version: see Shared memory in the staff room." : ".")); return; }
     var notes = o.notes || [], linked = notes.filter(function(n){ return n.linked; }).length;
     var line = "Sent for " + notes.map(function(n){ return n.who; }).join(", ") + ".";
-    line += o.toBuddy && !meta.step ? " Buddy notes written." : o.toBuddy ? " Buddy notes " + (linked ? "linked to step " + meta.step + (linked < notes.length ? " for " + linked + " of them" : "") : "sent, but no matching step was found in Buddy") + "." : " Evidence rows written (Evidence to Buddy is off in Settings).";
+    line += o.toBuddy && !meta.step && !meta.stepFor ? " Buddy notes written." : o.toBuddy ? " Buddy notes " + (linked ? "linked to " + (meta.stepFor ? "each student's own step" : "step " + meta.step) + (linked < notes.length ? " for " + linked + " of them" : "") : "sent, but no matching step was found in Buddy") + "." : " Evidence rows written (Evidence to Buddy is off in Settings).";
     if(o.picture) line += " Board picture saved to Drive.";
     if(o.dropped && o.dropped.length) line += " " + dropTitleNow + " brought forward into the folder for " + o.dropped.join(", ") + ".";
     var al = (S.already || []).filter(function(w, i, a){ return a.indexOf(w) === i; });

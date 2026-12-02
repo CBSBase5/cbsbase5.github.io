@@ -176,7 +176,7 @@ window.B5LESSON = {
       slides: [
         {
           title: "Sketch it big and simple",
-          text: "A sketch is not art homework. It is a way to think on paper:",
+          text: "A sketch is not a finished piece of art. It is a way to think on paper:",
           pts: ["Draw the fix, big and simple", "Label the parts", "Say what it is made from"],
           build: true, ptsFrom: 1,
           art: S("0 0 520 420", sketch()),

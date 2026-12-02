@@ -44,12 +44,18 @@ eq(opens("2026-12-14", "phse"), "pw-tog-4#1", "Mon 14 Dec PHSE");
 
 /* the bank: eight pillar targets, each step with a Together lesson */
 var P = load("2026-12-03"), bank = P.bank();
-eq(bank.length, 8, "targets in the bank");
-var want = { "ac-arch": [1, 2], "hs-myths": [1, 2], "pw-adventure": [1, 2], "pw-balance": [1, 2], "pfa-transport": [1, 2], "pfa-careers": [1, 2], "se-earth": [1, 2, 3], "rel-assert": [1, 2, 3] };
+eq(bank.length, 15, "targets in the bank (8 pillars, 5 English, 2 Maths)");
+var want = { "ac-arch": [1, 2], "hs-myths": [1, 2], "pw-adventure": [1, 2], "pw-balance": [1, 2], "pfa-transport": [1, 2], "pfa-careers": [1, 2], "se-earth": [1, 2, 3], "rel-assert": [1, 2, 3],
+  "eng-infer": [1, 2, 3], "eng-factop": [1, 2, 3], "eng-cohesion": [1, 2, 3], "eng-organise": [1, 2, 3], "eng-punct": [1, 2, 3], "maths-number": [1, 2, 3, 4], "maths-shape": [1, 2, 3, 4, 5, 6] };
 bank.forEach(function(t){
   eq(JSON.stringify(t.steps.map(function(s){ return s.step; })), JSON.stringify(want[t.target]), t.target + " steps");
-  t.steps.forEach(function(s){ assert.ok(s.lessons.some(function(l){ return l.together; }), t.target + " step " + s.step + " has a Together lesson"); n++; });
+  t.steps.forEach(function(s){ assert.ok(s.lessons.some(function(l){ return l.together || /^(en|ma)-/.test(l.id); }), t.target + " step " + s.step + " has a Together or English/Maths lesson"); n++; });
 });
 /* every Together id fits the sheet's id check */
 P.series.forEach(function(se){ se.lessons.forEach(function(l){ assert.ok(/^[a-z]+-[a-z]+-\d$/.test(l.id), l.id + " id shape"); n++; }); });
+/* for: a lesson for some students links only them to its step */
+var sf = P.byLesson["ma-shape-3"].stepFor;
+eq(sf.LP, 2, "ma-shape-3 links LP to step 2"); eq(sf.HK, 0, "ma-shape-3 leaves HK unlinked");
+/* English and Maths are bank only: no slot opens them */
+P.slots.forEach(function(sl){ sl.series.forEach(function(t){ assert.ok(!/^(eng|maths)-/.test(t), sl.id + " has no English or Maths series"); n++; }); });
 console.log("plan ok, " + n + " checks");

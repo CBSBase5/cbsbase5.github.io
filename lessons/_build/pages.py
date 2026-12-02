@@ -22,7 +22,7 @@ with sync_playwright() as p:
         if r is None or r.status >= 400: errs.append("status %s" % (r.status if r else "none"))
         if u == "/lessons/bank.html":
             n = pg.evaluate("() => document.querySelectorAll('.bt').length")
-            if n != 8: errs.append("bank shows %d targets, wanted 8" % n)
+            if n != 15: errs.append("bank shows %d targets, wanted 15" % n)
         print(("ok   " if not errs else "FAIL ") + u, errs[:3]); bad += bool(errs)
         pg.remove_listener("pageerror", pg.listeners("pageerror")[0]) if hasattr(pg, "listeners") else None
     b.close()
