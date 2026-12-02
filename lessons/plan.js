@@ -133,9 +133,9 @@ var SERIES = [
     { id: "en-factop-3", step: 3, title: "Argument tricks", line: "How writers mix facts and opinions to win you over.", ready: true }
   ]},
   { target: "eng-cohesion", pillar: "en", title: "How texts hang together", bank: true, lessons: [
-    { id: "en-cohesion-1", step: 1, title: "Belong together", line: "Sentences about the same idea make a paragraph.", ready: false },
-    { id: "en-cohesion-2", step: 2, title: "Link words", line: "The little words that join ideas.", ready: false },
-    { id: "en-cohesion-3", step: 3, title: "What is it about?", line: "Paragraph focus, scene changes and a text's skeleton.", ready: false }
+    { id: "en-cohesion-1", step: 1, title: "Belong together", line: "Sentences about the same idea make a paragraph.", ready: true },
+    { id: "en-cohesion-2", step: 2, title: "Link words", line: "The little words that join ideas.", ready: true },
+    { id: "en-cohesion-3", step: 3, title: "What is it about?", line: "Paragraph focus, scene changes and a text's skeleton.", ready: true }
   ]},
   { target: "eng-organise", pillar: "en", title: "Writing a travelogue", bank: true, lessons: [
     { id: "en-organise-1", step: 1, title: "Pick the format", line: "Every writing job has a shape that fits it.", ready: false },
@@ -419,7 +419,7 @@ function bank(){
 }
 
 /* bump when lesson files change, so boards fetch the new ones */
-window.B5LESSONS_V = 34;
+window.B5LESSONS_V = 35;
 
 window.B5LESSONS = {
   pillars: P, series: SERIES, slots: SLOTS, hqs: HQS, parts: PARTS,
