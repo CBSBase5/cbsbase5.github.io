@@ -430,7 +430,7 @@ function psgLookup(ref){
   if(!found.length) return null;
   var html = found.length === 1 ? found[0].html :
     found.map(function(f){ return '<h4 class="psg-sub">' + f.title + '</h4>' + f.html; }).join("");
-  return { title: found.length === 1 ? found[0].title : found.map(function(f){ return f.title; }).join(" and "),
+  return { title: found.length === 1 ? found[0].title : "Both texts",
     html: html, p: (ref && ref.p) ? ref.p.slice() : [] };
 }
 function psgFor(list, i){
@@ -463,6 +463,7 @@ var PSG_CSS =
   ".psg-body{position:relative;overflow:auto;padding:4px 18px 18px;line-height:1.6;overscroll-behavior:contain}" +
   ".psg-body p{margin:0 0 10px}.psg-body .psg-sub{margin:12px 0 6px;font-family:var(--display)}" +
   ".psg-body .a2task{border:0;background:none;padding:0;margin:0 0 10px}" +
+  ".psg-body .extract{max-height:none;overflow:visible}" +
   ".psg-body .psg-hi{background:var(--accent-soft);box-shadow:-8px 0 0 var(--accent-soft),8px 0 0 var(--accent-soft);border-left:4px solid var(--accent);border-radius:3px;padding-left:6px}" +
   ".psgtab{position:fixed;left:12px;bottom:12px;z-index:60;display:none;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:1rem;" +
     "border:0;border-radius:999px;padding:11px 16px 11px 13px;background:var(--accent);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}" +
@@ -522,8 +523,12 @@ function showPassage(ps){
     b.scrollTop = 0;
   }
   psgNow = ps.html;
-  var paras = [].filter.call(b.children, function(el){ return el.tagName === "P"; });
-  paras.forEach(function(el, n){ el.classList.toggle("psg-hi", ps.p.indexOf(n + 1) >= 0); });
+  /* paragraphs count by their printed number where the text has one (span.ln, as in the GCSE extracts), otherwise in order */
+  var paras = [].slice.call(b.querySelectorAll("p")), numbered = !!b.querySelector("p .ln");
+  paras.forEach(function(el, n){
+    var ln = el.querySelector(".ln"), num = numbered ? (ln ? +(ln.textContent.match(/\d+/) || [0])[0] : 0) : n + 1;
+    el.classList.toggle("psg-hi", ps.p.indexOf(num) >= 0);
+  });
   var hi = b.querySelector(".psg-hi");
   if(hi) b.scrollTop = Math.max(0, hi.offsetTop - 12);
 }
