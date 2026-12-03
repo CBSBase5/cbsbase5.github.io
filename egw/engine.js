@@ -178,7 +178,14 @@ function a2Pick(){
   A2TH = [state.theme, (cfg.themeFor || {})[HQ.who], tids[0]].filter(function(x){ return x && tids.indexOf(x) >= 0; })[0] || null;
   state.level = A2LV; if(A2TH) state.theme = A2TH;
 }
-function a2Resolve(){ steps = A2RAW.map(resolveStep); }
+function a2Resolve(){
+  steps = A2RAW.map(resolveStep);
+  /* a second look holds only some steps, so the texts come from the whole activity */
+  if(cfg.review){
+    var full = attachPassages(cfg.steps.map(resolveStep));
+    steps.forEach(function(s){ s._psg = (s._orig != null && full[s._orig]) ? full[s._orig]._psg : null; });
+  }else attachPassages(steps);
+}
 /* a fresh go: keeps the level; the next round takes each step's next vary version, and, unless the
    student picked a theme themselves, dresses it up as the next theme so names and places change too */
 function freshRound(){
@@ -392,6 +399,57 @@ function findLearn(all, i){
     if(all[j].type === "learn") return { title: all[j].title, html: all[j].html, fig: all[j].fig };
   }
   return null;
+}
+
+/* ---------- the text beside the question (Dec 2026) ----------
+   Students lost the text when a question came a few screens after it.
+   Each step gets _psg: null, or { title, html, p } for the panel beside it.
+   - Hand built pages: cfg.passages = { id: { title, html } } (html can be
+     per level { mild, medium, spicy, extra }), and a step says
+     passage: "id", { id: "id", p: [3, 4] } (paragraphs to light up),
+     ["a", "b"] (both), or false (none).
+   - Autumn 2 packs: pin: true on the step holding the real text (its
+     .a2task blocks; pin: "fig" uses its figure). The pinned step and the
+     later steps in the same topic show it, until a step with its own text
+     that is not pinned. pinTitle names it; worked examples stay unpinned. */
+function psgLevel(html){
+  if(!html || typeof html === "string") return html || "";
+  return html[A2LV] || (A2LV === "extra" ? html.spicy : null) ||
+    html[Object.keys(html).filter(function(k){ return html[k]; })[0]] || "";
+}
+function psgTasks(s){
+  var box = document.createElement("div");
+  box.innerHTML = String(s.html || "") + String(s.q || "");
+  return [].map.call(box.querySelectorAll(".a2task"), function(el){ return el.outerHTML; }).join("");
+}
+function psgOwn(s){ return /class="a2task/.test(String(s.html || "") + String(s.q || "")); }
+function psgLookup(ref){
+  var all = cfg.passages || {}, ids = Array.isArray(ref) ? ref : [typeof ref === "object" ? ref.id : ref];
+  var found = ids.map(function(id){ return all[id] ? { title: all[id].title || "The text", html: tok(psgLevel(all[id].html)) } : null; })
+    .filter(function(x){ return x; });
+  if(!found.length) return null;
+  var html = found.length === 1 ? found[0].html :
+    found.map(function(f){ return '<h4 class="psg-sub">' + f.title + '</h4>' + f.html; }).join("");
+  return { title: found.length === 1 ? found[0].title : found.map(function(f){ return f.title; }).join(" and "),
+    html: html, p: (ref && ref.p) ? ref.p.slice() : [] };
+}
+function psgFor(list, i){
+  var s = list[i];
+  if(s.passage === false) return null;
+  if(s.passage) return psgLookup(s.passage);
+  for(var j = i; j >= 0 && list[j].topic === s.topic; j--){
+    var t = list[j];
+    if(t.pin){
+      var html = t.pin === "fig" ? String(t.fig || "") : psgTasks(t);
+      return html ? { title: t.pinTitle || "The text", html: html, p: [] } : null;
+    }
+    if(psgOwn(t)) return null;
+  }
+  return null;
+}
+function attachPassages(list){
+  for(var i = 0; i < list.length; i++) list[i]._psg = psgFor(list, i);
+  return list;
 }
 
 /* Sparks: everything you do earns some. Learning from Show me still counts. */
@@ -2391,7 +2449,7 @@ function run(c){
     cfg = {}; Object.keys(c).forEach(function(k){ cfg[k] = c[k]; });
     cfg.review = true;
     var lvSave = A2LV, thSave = A2TH;
-    var srcSteps = c.a2 ? c.steps.map(resolveStep) : c.steps;
+    var srcSteps = attachPassages(c.a2 ? c.steps.map(resolveStep) : c.steps);
     steps = list.map(function(it){
       var copy = {}, src = srcSteps[it.i];
       Object.keys(src).forEach(function(k){ copy[k] = src[k]; });
@@ -2403,7 +2461,7 @@ function run(c){
     state = fresh();
     if(c.a2){ A2RAW = steps.map(function(s){ return s; }); state.level = lvSave; state.theme = thSave; }
   }else{
-    cfg = c; steps = c.steps; key = PREFIX + c.id + ".v1";
+    cfg = c; steps = attachPassages(c.steps); key = PREFIX + c.id + ".v1";
     state = load() || fresh();
     if(c.a2){ a2Pick(); a2Resolve(); }
   }
@@ -2445,5 +2503,8 @@ function run(c){
   });
 }
 
-return { run: run, parseNum: parseNum, norm: norm };
+return { run: run, parseNum: parseNum, norm: norm,
+  /* for the checks in tests only */
+  _psgOf: function(i){ return steps[i] ? steps[i]._psg : undefined; },
+  _level: function(){ return A2LV; }, _setLevel: function(l){ a2Set(l); } };
 })();
