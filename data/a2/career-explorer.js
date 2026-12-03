@@ -437,3 +437,16 @@ function huntWidgetEz(el, api){
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [4, "Read a profile", { pin: true, pinId: "profile", pinTitle: "The profile" }],
+    [11, "Facts worth keeping", { passage: "profile" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["career-explorer"]);

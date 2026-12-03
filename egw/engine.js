@@ -415,10 +415,12 @@ function psgLevel(html){
   return html[A2LV] || (A2LV === "extra" ? html.spicy : null) ||
     html[Object.keys(html).filter(function(k){ return html[k]; })[0]] || "";
 }
-function psgTasks(s){
+/* pin: true takes the .a2task boxes; pin: ".class" takes the boxes with that class (a recipe, a menu) */
+function psgSel(t){ return typeof t.pin === "string" && t.pin.charAt(0) === "." ? t.pin : ".a2task"; }
+function psgTasks(s, sel){
   var box = document.createElement("div");
   box.innerHTML = String(s.html || "") + String(s.q || "");
-  return [].map.call(box.querySelectorAll(".a2task"), function(el){ return el.outerHTML; }).join("");
+  return [].map.call(box.querySelectorAll(sel || ".a2task"), function(el){ return el.outerHTML; }).join("");
 }
 function psgOwn(s){ return /class="a2task/.test(String(s.html || "") + String(s.q || "")); }
 var psgPinned = {};
@@ -434,9 +436,14 @@ function psgLookup(ref){
   return { title: found.length === 1 ? found[0].title : "Both texts",
     html: html, p: (ref && ref.p) ? ref.p.slice() : [] };
 }
+/* A card with ways in (routes: Read it, See it) keeps its text where it is,
+   and the questions after it get the text from its first way in that has one. */
 function psgPin(t){
-  var html = t.pin === "fig" ? String(t.fig || "") : psgTasks(t);
-  return html ? { title: t.pinTitle || "The text", html: html, p: [] } : null;
+  var html = t.pin === "fig" ? String(t.fig || "") : psgTasks(t, psgSel(t)), routes = false;
+  if(!html && t.pin !== "fig" && Array.isArray(t.routes)){
+    t.routes.forEach(function(r){ if(!html && r){ html = psgTasks(r, psgSel(t)); routes = !!html; } });
+  }
+  return html ? { title: t.pinTitle || "The text", html: html, p: [], routes: routes } : null;
 }
 /* keepText: the step's own box is a prompt, not a text, so the pinned text stays.
    Widgets draw their own text, so they only get a panel when asked (passage). */
@@ -448,7 +455,7 @@ function psgFor(list, i){
   for(var j = i; j >= 0 && list[j].topic === s.topic; j--){
     var t = list[j];
     /* a pinned step with no text at this level hands on to the pin before it */
-    if(t.pin){ var x = psgPin(t); if(x) return x; continue; }
+    if(t.pin){ var x = psgPin(t); if(x && x.routes && j === i) return null; if(x) return x; continue; }
     if(psgOwn(t) && !t.keepText) return null;
   }
   return null;
@@ -458,11 +465,14 @@ function psgStrip(s){
   var o = {};
   Object.keys(s).forEach(function(k){ o[k] = s[k]; });
   if(s.pin === "fig"){ delete o.fig; return o; }
+  var sel = psgSel(s);
   ["html", "q"].forEach(function(k){
-    if(typeof o[k] !== "string" || o[k].indexOf("a2task") < 0) return;
+    if(typeof o[k] !== "string") return;
     var box = document.createElement("div");
     box.innerHTML = o[k];
-    [].forEach.call(box.querySelectorAll(".a2task"), function(el){ el.remove(); });
+    var hits = box.querySelectorAll(sel);
+    if(!hits.length) return;
+    [].forEach.call(hits, function(el){ el.remove(); });
     o[k] = box.innerHTML;
   });
   return o;

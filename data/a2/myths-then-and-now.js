@@ -599,6 +599,7 @@ var LAMBTON_MED = "<p class=\"a2task\"><b>The Lambton Worm</b>, a legend from th
 (function(P){
   if(!P) return;
   [
+    [6, "Myths from long ago", { pin: true, pinTitle: "The legend" }],
     [10, "Urban myths today", { pin: true, pinTitle: "The story" }]
   ].forEach(function(x){
     var s = P.steps[x[0]];

@@ -59,6 +59,17 @@ summary{cursor:pointer;font-weight:700;color:#005a73}
 .hidden{display:none}
 @media (max-width:480px){.prompt{font-size:1.2rem}.sendgrid{grid-template-columns:1fr}.topicbar .name{flex-basis:150px}}
 @media (prefers-reduced-motion:reduce){.qprogress span{transition:none}}
+/* the extract beside the questions (Dec 2026): a panel beside the question from 900px wide, a Text tab below that */
+#psgRow{grid-column:1/-1;min-width:0}#psgRow>#qCard{grid-column:auto;min-width:0}
+.psg{display:flex;flex-direction:column;padding:0;overflow:hidden}.psg.hidden{display:none}
+.psg-top{display:flex;align-items:center;gap:8px;padding:14px 18px 6px}
+.psg-title{font-family:var(--display,Archivo,sans-serif);font-size:1.05rem;flex:1}
+.psg-close{display:none;font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:rgba(0,114,145,.12);color:#0a2f38;cursor:pointer}
+.psg-body{overflow:auto;padding:0 18px 16px;overscroll-behavior:contain}.psg-body .extract{margin:6px 0 0}
+.psgtab{position:fixed;right:14px;bottom:14px;z-index:60;display:none;font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 16px;background:#ef7724;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+@media (min-width:900px){html.psg-on .qwrap{max-width:1180px}html.psg-on #psgRow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}#psgPanel.psg{position:sticky;top:12px;max-height:calc(100vh - 24px)}}
+@media (max-width:899.98px){#psgPanel.psg{position:fixed;top:0;left:0;bottom:0;z-index:70;width:min(88vw,440px);border-radius:0 16px 16px 0;animation:none;transform:translateX(-105%) !important;transition:transform .25s ease;max-height:none}#psgPanel.psg.open{transform:none !important}.psg-close{display:inline-block}html.psg-on .psgtab{display:inline-block}html.psg-on .psgtab.hide{display:none}}
+@media (prefers-reduced-motion:reduce){#psgPanel.psg{transition:none}}
 </style>
 <script src="/data/b5site.js?v=8"></script>
 </head>
@@ -334,6 +345,8 @@ improvements, was expected to take two years.</div>
   ];
 
   ITEMS[2].body = ITEMS[2].body.replace("__EXTRACT__", EXTRACT);
+  /* every question after the extract card keeps the extract beside it */
+  ITEMS.forEach(function (q, i) { if (i > 2) q.text = true; });
 
   // Question numbers (learn cards excluded); count scored and written separately
   var QNUM = [], TOTALQ = 0, TOTALMC = 0, TOTALW = 0;
@@ -356,7 +369,32 @@ improvements, was expected to take two years.</div>
   }
 
   function el(id) { return document.getElementById(id); }
-  function show(id, on) { el(id).classList.toggle("hidden", !on); }
+  function show(id, on) {
+    el(id).classList.toggle("hidden", !on);
+    if (id === "qCard" && !on) psgShow(false);
+  }
+
+  // ---------- the extract beside the question ----------
+  function psgSetup() {
+    var card = el("qCard"), row = document.createElement("div");
+    row.id = "psgRow";
+    card.parentNode.insertBefore(row, card);
+    var aside = document.createElement("aside");
+    aside.id = "psgPanel"; aside.className = "card psg hidden"; aside.setAttribute("aria-label", "The extract");
+    aside.innerHTML = '<div class="psg-top"><b class="psg-title">The extract</b><button type="button" class="psg-close">Close</button></div>' +
+      '<div class="psg-body"><div class="extract">' + EXTRACT + '</div></div>';
+    row.appendChild(aside); row.appendChild(card);
+    var tab = document.createElement("button");
+    tab.type = "button"; tab.id = "psgTab"; tab.className = "psgtab"; tab.textContent = "The extract";
+    row.appendChild(tab);
+    tab.onclick = function () { aside.classList.add("open"); tab.classList.add("hide"); };
+    aside.querySelector(".psg-close").onclick = function () { aside.classList.remove("open"); tab.classList.remove("hide"); };
+  }
+  function psgShow(on) {
+    document.documentElement.classList.toggle("psg-on", !!on);
+    el("psgPanel").classList.toggle("hidden", !on);
+    if (!on) { el("psgPanel").classList.remove("open"); el("psgTab").classList.remove("hide"); }
+  }
 
   // ---------- start screen ----------
   function buildInitials() {
@@ -379,6 +417,7 @@ improvements, was expected to take two years.</div>
   // ---------- question / learn screen ----------
   function renderQ() {
     var q = ITEMS[state.idx];
+    psgShow(!!q.text);
     el("qTopic").textContent = q.t;
     el("progFill").style.width = Math.round((state.idx / ITEMS.length) * 100) + "%";
     el("backBtn").disabled = state.idx === 0;
@@ -654,6 +693,7 @@ improvements, was expected to take two years.</div>
   };
 
   load();
+  psgSetup();
   buildInitials();
   if (state.started && (Object.keys(state.answers).length > 0 || state.finished)) {
     show("resumeBtn", true);

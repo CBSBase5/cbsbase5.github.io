@@ -413,6 +413,7 @@ S[8].slips = [[["bad","rubbish","stupid"],"That is a feeling. Give a reason: wha
 (function(P){
   if(!P) return;
   [
+    [1, "Whose view?", { pin: "fig", pinTitle: "The picture" }],
     [13, "Read it and weigh it up", { pin: true, pinTitle: "The report" }]
   ].forEach(function(x){
     var s = P.steps[x[0]];

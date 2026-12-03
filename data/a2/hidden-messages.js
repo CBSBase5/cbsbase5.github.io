@@ -573,3 +573,16 @@ var STORY_MIDAS_MILD = "<p class=\"a2task\"><b>The golden touch</b><br>" +
  },
  "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
 }; })((window.A2PACKS || {})["hidden-messages"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [5, "Find the clue", { pin: true, pinTitle: "The myth" }],
+    [14, "Legends of your world", { pin: true, pinTitle: "The legend" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["hidden-messages"]);
