@@ -697,4 +697,10 @@ X("Mind reader", "Mind reader: a step past Spicy, GCSE pitch. Only if you fancy 
     var s = P.steps[x[0]];
     if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
   });
+  /* Extra spicy asks about the Spicy texts without showing them: give those questions the Spicy texts */
+  function task(s){ var m = String(s && s.q || "").match(/<p class="a2task">[\s\S]*?<\/p>/); return m ? m[0] : ""; }
+  var lv11 = P.steps[11] && P.steps[11].lv, lv13 = P.steps[13] && P.steps[13].lv;
+  P.passages = P.passages || {};
+  if(lv11 && lv11.spicy && lv11.extra && P.steps[11].topic === "Under the surface"){ P.passages.laces = { title: "The text", html: task(lv11.spicy) }; lv11.extra.passage = "laces"; }
+  if(lv13 && lv13.spicy && lv13.extra && P.steps[13].topic === "Under the surface"){ P.passages.cafe = { title: "The review", html: task(lv13.spicy) }; lv13.extra.passage = "cafe"; }
 })((window.A2PACKS || {})["core-get-the-gist"]);

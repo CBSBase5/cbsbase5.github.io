@@ -520,7 +520,8 @@ S[18].lv.spicy.slips = [[["amazing", "great", "best", "terrible"], "Good, a feel
 (function(P){
   if(!P) return;
   [
-    [9, "Find both", { pin: true, pinTitle: "The review" }]
+    [9, "Find both", { pin: true, pinTitle: "The review" }],
+    [14, "Points of view", { pin: true }]
   ].forEach(function(x){
     var s = P.steps[x[0]];
     if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];

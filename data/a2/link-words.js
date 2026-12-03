@@ -506,6 +506,7 @@ var ARTICLE = "<p class=\"a2task\"><b>Should we visit the past?</b><br><br>" +
   [
     [9, "Following the links", { pin: true, pinId: "links" }],
     [10, "Following the links", { pin: true }],
+    [13, "Words that point back", { pin: true }],
     [17, "Words that point back", { passage: "links" }]
   ].forEach(function(x){
     var s = P.steps[x[0]];

@@ -599,7 +599,7 @@ var LAMBTON_MED = "<p class=\"a2task\"><b>The Lambton Worm</b>, a legend from th
 (function(P){
   if(!P) return;
   [
-    [10, "Urban myths today", { pin: "fig", pinTitle: "The story" }]
+    [10, "Urban myths today", { pin: true, pinTitle: "The story" }]
   ].forEach(function(x){
     var s = P.steps[x[0]];
     if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];

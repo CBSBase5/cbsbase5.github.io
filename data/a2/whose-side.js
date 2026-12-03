@@ -407,3 +407,15 @@ S[14].slips = {"2":"Neighbours are worried about noise, so they are against it."
 S[14].lv.mild.slips = {"2":"Neighbours are worried about noise, so they are against it.","miss":"Two people are for it. Look for who gains from the plan."};
 S[8].slips = [[["bad","rubbish","stupid"],"That is a feeling. Give a reason: what would actually go wrong?"]];
 })((window.A2PACKS || {})["whose-side"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [13, "Read it and weigh it up", { pin: true, pinTitle: "The report" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["whose-side"]);

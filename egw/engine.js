@@ -181,10 +181,8 @@ function a2Pick(){
 function a2Resolve(){
   steps = A2RAW.map(resolveStep);
   /* a second look holds only some steps, so the texts come from the whole activity */
-  if(cfg.review){
-    var full = attachPassages(cfg.steps.map(resolveStep));
-    steps.forEach(function(s){ s._psg = (s._orig != null && full[s._orig]) ? full[s._orig]._psg : null; });
-  }else attachPassages(steps);
+  /* a second look holds frozen copies of its questions, so each keeps the text it was made with */
+  if(!cfg.review) attachPassages(steps);
 }
 /* a fresh go: keeps the level; the next round takes each step's next vary version, and, unless the
    student picked a theme themselves, dresses it up as the next theme so names and places change too */
@@ -456,6 +454,19 @@ function psgFor(list, i){
   return null;
 }
 /* pinId: a pinned text other topics can ask for by name (passage: "id") */
+function psgStrip(s){
+  var o = {};
+  Object.keys(s).forEach(function(k){ o[k] = s[k]; });
+  if(s.pin === "fig"){ delete o.fig; return o; }
+  ["html", "q"].forEach(function(k){
+    if(typeof o[k] !== "string" || o[k].indexOf("a2task") < 0) return;
+    var box = document.createElement("div");
+    box.innerHTML = o[k];
+    [].forEach.call(box.querySelectorAll(".a2task"), function(el){ el.remove(); });
+    o[k] = box.innerHTML;
+  });
+  return o;
+}
 function attachPassages(list){
   psgPinned = {};
   list.forEach(function(t){ if(t.pin && t.pinId){ var x = psgPin(t); if(x) psgPinned[t.pinId] = x; } });
@@ -530,6 +541,7 @@ function showPassage(ps){
     psgOpen(false);
     $("psgTitle").innerHTML = PSG_ICON + "<span>" + ps.title + "</span>";
     b.innerHTML = ps.html;
+    [].forEach.call(a.querySelectorAll(".psg-top .readme"), function(x){ x.remove(); });
     if(reads()) addReader(a.querySelector(".psg-top"), b);
     b.scrollTop = 0;
   }
@@ -832,6 +844,7 @@ function showOnly(id){
     $(x).classList.toggle("hidden", x !== id);
   });
   if(id !== "qCard") showPassage(null);
+  if($("psgRow")) $("psgRow").classList.toggle("hidden", id !== "qCard");
   window.scrollTo(0, 0);
 }
 
@@ -1244,11 +1257,12 @@ function go(i){
   sureNow = null;
   var renderer = R[s.type];
   /* step types from the fun layer (/egw/fun.js): draw, find */
-  if(!renderer && F() && F().types && F().types[s.type]) cur = F().types[s.type](s, body, i, funApi());
-  else if(renderer) renderer(s, body, i);
-  if(s.pin && s._psg) [].forEach.call(body.querySelectorAll(s.pin === "fig" ? ".fig" : ".a2task"), function(el){ el.remove(); });
+  /* a pinned text is drawn in the panel, not the card: take it out before the card is drawn */
+  var drawn = (s.pin && s._psg) ? psgStrip(s) : s;
+  if(!renderer && F() && F().types && F().types[s.type]) cur = F().types[s.type](drawn, body, i, funApi());
+  else if(renderer) renderer(drawn, body, i);
   showPassage(s._psg);
-  if(reads()) addReader(body, body);
+  if(reads()) addReader(body, drawn !== s ? function(){ return [$("psgBody"), body]; } : body);
   if(EASY) autoRead(body);
   if(a2() && cfg.sure && scored(s) && s.type !== "widget" && !resolved(i) && !(state.answers[i] && state.answers[i].tries)){
     var sr = h("div", "a2sure");
@@ -1323,7 +1337,7 @@ function addReader(where, what){
   b.type = "button";
   b.onclick = function(){
     if(speakBtn === b){ speakStop(); return; }
-    var txt = textOf(what).replace(/_{2,}/g, " blank ").replace(/\s+/g, " ").trim();
+    var txt = (typeof what === "function" ? what() : [what]).map(textOf).join(" ").replace(/_{2,}/g, " blank ").replace(/\s+/g, " ").trim();
     if(!txt) return;
     speakStop(); speakBtn = b; b.classList.add("on");
     var done = function(){ if(speakBtn === b){ b.classList.remove("on"); speakBtn = null; } };
@@ -2602,5 +2616,6 @@ function run(c){
 return { run: run, parseNum: parseNum, norm: norm,
   /* for the checks in tests only */
   _psgOf: function(i){ return steps[i] ? steps[i]._psg : undefined; },
-  _level: function(){ return A2LV; }, _setLevel: function(l){ a2Set(l); }, _go: function(i){ go(i); } };
+  _level: function(){ return A2LV; }, _setLevel: function(l){ a2Set(l); }, _go: function(i){ go(i); },
+  _step: function(i){ return steps[i]; } };
 })();

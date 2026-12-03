@@ -267,3 +267,15 @@ S[14].slips = {"3":"Most exciting is a judgement. Others might disagree.","4":"D
 S[14].lv.mild.slips = {"1":"Great fun is an opinion."};
 S[7].slips = [[["nice","best","boring","cosy","good","lovely","ugly"],"That is an opinion. Try something anyone could check: a colour, a number, what is on the wall."]];
 })((window.A2PACKS || {})["fact-check"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [12, "Fact hunt", { pin: true, pinTitle: "The piece" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["fact-check"]);

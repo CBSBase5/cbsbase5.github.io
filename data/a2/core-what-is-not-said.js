@@ -691,3 +691,15 @@ X("Mind reader", "Mind reader: GCSE Higher pitch. Only if you fancy it: weigh up
   hint: "Which comment says what it suggests, how, and how well?", why: "Strong evaluation names the idea, explains the method, and judges its strength and its limits." }
 });
 })((window.A2PACKS || {})["core-what-is-not-said"], ["EGW"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [11, "Texts suggest things", { passage: false }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["core-what-is-not-said"]);
