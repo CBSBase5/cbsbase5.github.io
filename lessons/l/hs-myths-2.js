@@ -76,8 +76,8 @@ window.B5LESSON = {
         },
         {
           type: "predict", title: "Dick Whittington",
-          q: "The pantomime says a poor boy and his cat made a fortune in London. Was there a real Dick Whittington?",
-          opts: ["Yes: Richard Whittington was Lord Mayor of London. The cat is probably made up", "No, totally made up", "Yes, and the cat became Mayor too"],
+          q: "The panto boy and his cat. Was Dick Whittington real?",
+          opts: ["Yes, he was Lord Mayor. The cat, probably not", "No, totally made up", "Yes, and the cat became Mayor too"],
           a: 0,
           why: "Richard Whittington was real: a rich merchant who was Lord Mayor of London four times, around 600 years ago. There is no evidence for the cat. Sorry, cat.",
           say: "Ask: why might people add a cat to the story?"

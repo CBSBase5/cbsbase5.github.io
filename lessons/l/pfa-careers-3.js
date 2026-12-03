@@ -116,8 +116,8 @@ window.B5LESSON = {
           say: "Ask: which of these are you good at? Anyone can name one for someone else." },
         {
           type: "predict", title: "What bosses want",
-          q: "When UK employers are asked what they want most from young people starting work, the top answer is usually...",
-          opts: ["A good attitude: reliable, on time, willing to learn", "Top grades in every subject", "Lots of work experience already"],
+          q: "What do bosses most want from young starters?",
+          opts: ["Good attitude: reliable, on time, keen", "Top grades in every subject", "Loads of work experience"],
           a: 0,
           why: "Attitude comes up again and again. Grades and experience help, but bosses say they can teach the job to someone who turns up and tries.",
           say: "Grades is the tempting one."

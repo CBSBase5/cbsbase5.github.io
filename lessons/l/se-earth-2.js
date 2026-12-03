@@ -135,8 +135,8 @@ window.B5LESSON = {
         },
         {
           type: "predict", title: "Thin air",
-          q: "Why do climbers on very high mountains often carry oxygen?",
-          opts: ["The air is thinner up high, so each breath holds less oxygen", "There is a smaller share of oxygen in the air up high", "It is too cold to breathe properly"],
+          q: "Why do high mountain climbers carry oxygen?",
+          opts: ["Thin air: each breath holds less oxygen", "The air up high is less oxygen", "Too cold to breathe"],
           a: 0,
           why: "The mix is the same, about 21% oxygen, but the air is so thin that each breath holds much less of it."
         },

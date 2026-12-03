@@ -230,15 +230,15 @@ window.B5LESSON = {
           say: "Click through the four. The last one surprises people: changing your mind is part of choosing, not a failure of it." },
         {
           type: "predict", title: "The group chat dare",
-          q: "The group chat dares you to film a prank on someone. Everyone's adding laughing faces. Owl move?",
-          opts: ["\"Nah, I'm good.\" Then leave it there", "Do it so you don't look boring", "Film it but don't post it"],
+          q: "The group chat dares you to film a prank on someone. Owl move?",
+          opts: ["\"Nah, I'm good.\" Then leave it there", "Do it, don't look boring", "Film it but don't post it"],
           a: 0,
           why: "Short, clear, no speech needed. The laughing faces aren't your choice. What you do is.",
           say: "Ask: what makes this one hard? (An audience.) Who could you tell if the prank goes ahead anyway?"
         },
         {
           type: "predict", title: "Help, or take over?",
-          q: "You're stuck on something. A mate grabs it and does it all for you. Better way for them to help?",
+          q: "You're stuck. A mate grabs it and does it all. Better way?",
           opts: ["\"Want some help, or want a go first?\"", "Just do it. Quicker.", "Laugh and leave you to it"],
           a: 0,
           why: "Autonomy means you can accept help, or turn it down. Asking first lets you choose.",

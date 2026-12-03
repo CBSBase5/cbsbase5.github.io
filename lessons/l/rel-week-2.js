@@ -223,8 +223,8 @@ window.B5LESSON = {
           say: "Tier 2 and 3. Skip if not needed. Married and civil partners: legal. Living together: cohabiting, not a legal status on its own. Ask: does married guarantee healthy? (No.)" },
         {
           type: "predict", kicker: "Going further", title: "The only one who understands",
-          q: "Chloe messages Alex every night about her problems. Alex is shattered. Chloe: \"You're the only one who understands.\" Best move?",
-          opts: ["Agree a time to talk, and help Chloe find other support too", "Reply whenever, forever", "Just ignore her"],
+          q: "Chloe messages Alex every night. Alex is shattered. Best move?",
+          opts: ["Agree a time, and help Chloe find more support", "Reply whenever, forever", "Just ignore her"],
           a: 0,
           why: "You can care about someone and not be their only support. Better for both of them.",
           say: "Tier 2 and 3. Relying on someone vs expecting them to do everything. Who else could Chloe go to?"

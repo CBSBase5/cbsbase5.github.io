@@ -126,8 +126,8 @@ window.B5LESSON = {
         },
         {
           type: "predict", title: "The slice",
-          q: "Architects draw a plan as if the building is sliced through at about 1 metre high. Why there?",
-          opts: ["So the doors and windows show up in the walls", "To save paper", "So the roof shows", "Because rulers are 1 metre long"],
+          q: "A plan is a slice through the building at 1 metre high. Why there?",
+          opts: ["So doors and windows show", "To save paper", "So the roof shows", "Because rulers are 1 metre long"],
           a: 0,
           why: "A slice at about 1 metre cuts through the doors and windows, so the plan shows where they are. Lower and you would miss the windows.",
           say: "Rulers is the silly answer, but somebody will defend it."

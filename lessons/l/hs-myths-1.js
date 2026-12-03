@@ -70,10 +70,10 @@ window.B5LESSON = {
         {
           type: "predict",
           title: "The Greek story of winter",
-          q: "The ancient Greeks had a story to explain why winter comes every year. Which one?",
+          q: "Why does winter come, in the Greek story?",
           opts: [
-            "A goddess is so sad when her daughter goes to the underworld that nothing grows",
-            "The sun gets tired and has a long nap",
+            "A goddess misses her daughter, so nothing grows",
+            "The sun takes a long nap",
             "A giant eats all the warm weather"
           ],
           a: 0,

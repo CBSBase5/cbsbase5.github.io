@@ -148,7 +148,7 @@ window.B5LESSON = {
         {
           type: "predict", title: "Paint up a ladder",
           q: "You need a tin of paint at the top of a ladder. Safest way?",
-          opts: ["Hook it on, or pull it up on a rope, so a hand stays free", "Carry it in one hand and climb", "Throw it up first"],
+          opts: ["Hook it on or rope it up, hands free", "Carry it and climb", "Throw it up first"],
           a: 0,
           why: "Keep three points on the ladder the whole way. Carrying it means only two."
         },

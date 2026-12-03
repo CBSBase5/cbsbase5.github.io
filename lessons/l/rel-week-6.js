@@ -196,8 +196,8 @@ window.B5LESSON = {
           say: "Your gut isn't always right, but it's always worth listening to. Step back, then think." },
         {
           type: "predict", title: "You've won!",
-          q: "A message: \"You've WON a new phone! Tap the link and enter your bank details in 10 mins!\" Safe move?",
-          opts: ["Don't tap. Delete it, or show a trusted adult", "Tap fast before time runs out", "Send it to your mates so they can win too"],
+          q: "\"You've WON a phone! Bank details in 10 mins!\" Safe move?",
+          opts: ["Don't tap. Delete it or show an adult", "Tap fast before time runs out", "Send it to your mates"],
           a: 0,
           why: "Rushing you, a prize from nowhere, and asking for details: three scam signs at once.",
           say: "The hurry is the giveaway. Real prizes don't need your bank details in ten minutes."
@@ -235,8 +235,8 @@ window.B5LESSON = {
         },
         {
           type: "predict", title: "The video",
-          q: "A mate shows you a video that makes you feel really uncomfortable. Safe move?",
-          opts: ["Say \"Not for me\", look away, tell someone if it keeps bugging you", "Keep watching so you don't look soft", "Share it so it's not just you"],
+          q: "A mate's video makes you uncomfortable. Safe move?",
+          opts: ["\"Not for me.\" Look away, tell someone later", "Keep watching so you don't look soft", "Share it so it's not just you"],
           a: 0,
           why: "Your feelings are information. You can step away, and talking about it helps.",
           say: "If anyone's seen something that's stuck with them, they can talk to Jay, Holly or Helen. No trouble."

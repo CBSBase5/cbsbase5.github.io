@@ -92,7 +92,7 @@ window.B5LESSON = {
         {
           type: "predict", title: "Bonnie science",
           q: "\"Dogs can only see in black and white.\" Scientists checked. So that story is...",
-          opts: ["A modern myth: passed on as true, but it is not", "A fact, because lots of people say it", "An old legend about a hero"],
+          opts: ["A modern myth: passed on, but not true", "A fact, lots of people say it", "An old legend about a hero"],
           a: 0,
           why: "Dogs see blues and yellows. Bonnie is unbothered either way.",
           say: "Link back to the hot take."
