@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Journey Through Time - Base 5</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icons/journey-through-time.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="/data/b5site.js?v=8"></script>
+<script src="/data/b5evidence.js?v=1"></script>
+<!--
+  Autumn Term Summative Reading Assessment: A Journey Through Time.
+  The text and the twelve questions are exactly as on Jay's paper.
+  It is an assessment, so nothing here helps, hints or marks: answers
+  are saved on the device (per student), handed in to Jay through the
+  Base 5 sheet (Sends tab, plus an activity row for Buddy), and marked
+  on /teacher/assessments.html, which holds the answer key. No key and
+  no score anywhere on this page.
+  Hand in text ends with one "#B5A1 " line (base64 JSON) that the
+  marking desk reads. ASCII only.
+-->
+<style>
+:root{
+  --paper:#fef8f4; --card:#fffdf8; --ink:#0a2f38; --body:#22343a; --tint:#5d6f74;
+  --teal:#007291; --teal-2:#0a8fb0; --orange:#ef7724; --cyan:#20adca; --sand:#f3e3cf;
+  --pale:#e3f1f4; --line:rgba(10,47,56,.14);
+  --disp:"Archivo",Arial,sans-serif; --font:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--body);font-family:var(--font);font-size:18px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60vw 40vw at 0% 0%,rgba(32,173,202,.13),transparent 70%),radial-gradient(50vw 40vw at 100% 100%,rgba(239,119,36,.11),transparent 70%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font-family:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--disp);color:var(--ink);margin:0;line-height:1.05}
+.app{position:relative;z-index:1}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(254,248,244,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .home{width:42px;height:42px;border-radius:12px 14px 11px 13px;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;flex:none;text-decoration:none}
+.bar .home svg{width:24px;height:24px}
+.bar .ttl{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 110;color:var(--ink);font-size:1.02rem;line-height:1.1;flex:none}
+.bar .ttl small{display:block;font-family:var(--font);font-weight:400;color:var(--tint);font-size:.78rem}
+.stops{display:flex;align-items:center;gap:5px;flex:1;justify-content:center;flex-wrap:wrap;min-width:0}
+.stops .grp{display:flex;gap:4px;padding:3px 6px;border-radius:999px;background:rgba(10,47,56,.05)}
+.stops button{width:22px;height:22px;border-radius:50%;border:2px solid var(--teal);background:transparent;padding:0;font-size:.62rem;font-weight:700;color:var(--teal);display:grid;place-items:center}
+.stops button.on{background:var(--teal);color:#fff}
+.stops button.here{box-shadow:0 0 0 3px rgba(239,119,36,.55)}
+.bar .who{font-size:.85rem;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap;flex:none}
+.bar .who b{color:var(--teal)}
+.bar .saved{font-size:.8rem;color:var(--teal);width:44px;flex:none}
+.bar .jbtn{display:none;border:2px solid var(--ink);background:var(--orange);color:#fff;border-radius:12px;padding:7px 12px;font-weight:700;font-size:.9rem;flex:none}
+@media (max-width:979px){ .bar .jbtn{display:inline-flex;gap:6px;align-items:center} .bar .saved{display:none} }
+@media (max-width:640px){ .bar{gap:8px;padding:8px 10px} .bar .ttl{display:none} .stops{gap:3px;flex-wrap:nowrap} .stops .grp{gap:3px;padding:3px 3px} .stops button{width:14px;height:14px;font-size:0;border-width:1.6px} .bar .who{display:none} .bar .jbtn{padding:7px 10px} }
+
+/* screens */
+.screen{display:none}
+.screen.on{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 80px}
+
+/* door */
+.door{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;min-height:calc(100vh - 140px)}
+@media (max-width:860px){ .door{grid-template-columns:1fr;min-height:0;gap:10px} }
+.door .scene{position:relative;background:linear-gradient(160deg,#0a3d4c,#007291 70%,#0a8fb0);border-radius:30px 22px 34px 24px;border:3px solid var(--ink);box-shadow:8px 10px 0 rgba(10,47,56,.18);overflow:hidden;aspect-ratio:5/4;transform:rotate(-1.2deg)}
+.door .scene svg{position:absolute;inset:0;width:100%;height:100%}
+.kicker{display:inline-block;font-family:var(--disp);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--orange);padding:4px 11px;border-radius:8px 10px 7px 9px;transform:rotate(-2deg)}
+.door h1{font-size:clamp(2.4rem,6.4vw,4.6rem);font-variation-settings:"wdth" 118,"wght" 900;letter-spacing:-.02em;margin:14px 0 10px}
+.door h1 span{color:var(--teal)}
+.door .lede{font-size:1.1rem;margin:0 0 18px;max-width:30em}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.facts div{background:var(--card);border:1.5px solid var(--line);border-radius:14px 16px 12px 15px;padding:9px 13px;display:flex;gap:9px;align-items:center;font-size:.95rem}
+.facts svg{width:26px;height:26px;flex:none}
+.whopick{background:var(--card);border:2px dashed rgba(10,47,56,.25);border-radius:18px;padding:14px 16px;margin:0 0 18px}
+.whopick p{margin:0 0 10px;font-weight:700;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font-family:var(--disp);font-weight:800;font-size:1.05rem;border:2px solid var(--ink);background:#fff;border-radius:12px 14px 11px 13px;padding:8px 14px;min-width:60px}
+.chips button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.big{font-family:var(--disp);font-weight:900;font-variation-settings:"wdth" 112;font-size:1.3rem;letter-spacing:.01em;border:3px solid var(--ink);background:var(--orange);color:#fff;border-radius:18px 22px 16px 20px;padding:14px 30px;box-shadow:0 6px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease}
+.big:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--ink)}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 var(--ink)}
+.big:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 6px 0 var(--ink)}
+.soft{color:inherit;text-decoration:none;font-weight:700;border:2px solid rgba(10,47,56,.25);background:var(--card);border-radius:14px;padding:10px 18px;font-size:1rem}
+.soft:hover{border-color:var(--ink)}
+.small{font-size:.9rem;color:var(--tint)}
+
+/* reading */
+.journal{position:relative;background:var(--card);border-radius:8px 14px 10px 12px;box-shadow:0 1px 2px rgba(10,47,56,.06),0 18px 40px -22px rgba(10,47,56,.45);padding:34px 38px 30px 56px;
+}
+.journal:before{content:"";position:absolute;left:38px;top:0;bottom:0;width:2px;background:rgba(239,119,36,.35)}
+.journal .jt{font-family:var(--disp);font-weight:900;font-variation-settings:"wdth" 108;font-size:1.65rem;color:var(--ink);margin:0 0 4px}
+.journal .jsub{font-size:.85rem;color:var(--tint);margin:0 0 16px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.journal p{margin:0 0 14px;font-size:1.06rem;line-height:1.7;color:#1d2b30}
+.journal .tape{position:absolute;top:-12px;right:40px;width:96px;height:26px;background:rgba(239,119,36,.28);transform:rotate(4deg);border-radius:3px}
+@media (max-width:640px){ .journal{padding:28px 18px 22px 30px} .journal:before{left:16px} }
+.readwrap{max-width:780px;margin:0 auto}
+.readhead{display:flex;align-items:center;gap:14px;margin:6px 0 22px}
+.readhead h2{font-size:clamp(1.5rem,3.6vw,2.2rem);font-variation-settings:"wdth" 112,"wght" 850}
+.readhead svg{width:64px;height:64px;flex:none}
+.readfoot{display:flex;justify-content:center;margin:28px 0 0}
+
+/* question layout */
+.qlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.qlay .side{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow:auto;border-radius:12px;scrollbar-width:thin}
+.qlay .side .journal{padding:26px 26px 18px 46px}
+.qlay .side .journal:before{left:30px}
+.qlay .side .journal p{font-size:.98rem;line-height:1.62}
+@media (max-width:979px){
+  .qlay{grid-template-columns:1fr}
+  .qlay .side{position:fixed;z-index:40;inset:auto 0 0 0;top:auto;max-height:82vh;transform:translateY(105%);transition:transform .3s ease;border-radius:22px 22px 0 0;background:var(--card);box-shadow:0 -20px 40px rgba(10,47,56,.25)}
+  .qlay .side.open{transform:none}
+  .qlay .side .journal{box-shadow:none;border-radius:0}
+  .sidehandle{display:flex!important}
+}
+.sidehandle{display:none;position:sticky;top:0;z-index:2;background:var(--card);padding:10px 16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.sidehandle b{font-family:var(--disp);color:var(--ink)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(10,47,56,.35);z-index:35}
+.scrim.on{display:block}
+
+.qcard{background:var(--card);border:2.5px solid var(--ink);border-radius:26px 20px 28px 22px;box-shadow:7px 8px 0 rgba(10,47,56,.13);padding:24px 26px 22px;position:relative}
+.qsec{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.qsec .tag{font-family:var(--disp);font-weight:800;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;padding:4px 10px;border-radius:8px;color:#fff;background:var(--teal)}
+.qsec .how{font-size:.92rem;color:var(--tint)}
+.qnum{font-family:var(--disp);font-weight:900;font-variation-settings:"wdth" 120;font-size:3.2rem;line-height:.9;color:var(--orange);float:left;margin:0 14px 4px 0}
+.qtext{font-size:1.2rem;font-weight:700;color:var(--ink);margin:4px 0 18px;line-height:1.4;min-height:2.6em}
+.quote{clear:both;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.1rem;background:var(--pale);border-left:5px solid var(--teal);border-radius:4px 14px 14px 4px;padding:12px 16px;margin:0 0 14px;color:var(--ink)}
+.qtext2{clear:both;font-size:1.06rem;color:var(--ink);margin:0 0 14px}
+.opts{clear:both;display:grid;gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:2px solid rgba(10,47,56,.18);border-radius:16px 18px 15px 17px;padding:12px 16px;font-size:1.06rem;transition:border-color .15s ease,transform .15s ease,background .15s ease}
+.opt:hover{border-color:var(--teal);transform:translateX(3px)}
+.opt .let{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:1.25rem;color:var(--ink)}
+.opt .let svg{position:absolute;inset:-9px;width:58px;height:58px;overflow:visible;pointer-events:none}
+.opt .let svg path{fill:none;stroke:var(--orange);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:190;stroke-dashoffset:190}
+.opt.on{border-color:var(--teal);background:#f2fafc}
+.opt.on .let svg path{animation:draw .45s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sure{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 0;font-size:.9rem;color:var(--tint);min-height:38px}
+.sure button{border:1.5px solid rgba(10,47,56,.2);background:#fff;border-radius:999px;padding:5px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.sure button svg{width:18px;height:18px}
+.sure button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sure.hide{visibility:hidden}
+textarea.ans{clear:both;display:block;width:100%;min-height:210px;resize:vertical;font-family:var(--font);font-size:1.08rem;line-height:34px;color:var(--ink);padding:2px 14px;border:2px solid rgba(10,47,56,.2);border-radius:14px;
+  background:#fff repeating-linear-gradient(transparent 0 33px,rgba(0,114,145,.13) 33px 34px);background-attachment:local}
+textarea.ans:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(0,114,145,.15)}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 0;flex-wrap:wrap}
+.qnav .big{font-size:1.1rem;padding:11px 24px}
+
+/* pit stop */
+.pit{max-width:640px;margin:30px auto;text-align:center}
+.pit svg.pitart{width:min(320px,80vw);height:auto}
+.pit h2{font-size:clamp(1.8rem,5vw,2.8rem);font-variation-settings:"wdth" 115,"wght" 900;margin:10px 0}
+.pit p{margin:0 0 20px}
+.pit .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* look back */
+.look{max-width:880px;margin:0 auto}
+.look h2{font-size:clamp(1.7rem,4.4vw,2.6rem);font-variation-settings:"wdth" 114,"wght" 900;margin:8px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:20px 0 26px}
+.tile{border:2px solid rgba(10,47,56,.2);background:var(--card);border-radius:18px 14px 20px 15px;padding:12px 14px;text-align:left;display:flex;gap:10px;align-items:center}
+.tile b{font-family:var(--disp);font-size:1.6rem;color:var(--ink);font-weight:900;min-width:1.4em}
+.tile span{font-size:.88rem;color:var(--tint);line-height:1.25}
+.tile.on{border-color:var(--teal);background:#f2fafc}
+.tile.on span{color:var(--teal);font-weight:700}
+.tile.not{border-style:dashed}
+.handin{background:var(--card);border:2.5px solid var(--ink);border-radius:24px 30px 22px 28px;padding:22px 24px;box-shadow:7px 8px 0 rgba(10,47,56,.13)}
+.handin h3{font-size:1.5rem;margin:0 0 6px}
+.handin p{margin:0 0 14px}
+.status p{margin:12px 0 0}
+.status .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+
+/* done */
+.done{max-width:860px;margin:0 auto;text-align:center}
+.portal{width:170px;height:170px;margin:10px auto 0;border-radius:50%;position:relative;
+  background:conic-gradient(from 0deg,var(--teal),var(--cyan),var(--orange),#ffd23f,var(--teal));animation:spin 4s linear infinite;box-shadow:0 0 0 8px var(--card),0 0 0 11px var(--ink)}
+.portal:after{content:"";position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,#fffdf8 0 30%,rgba(255,253,248,.2) 70%)}
+.portal svg{position:absolute;inset:30px;z-index:2;animation:spin 4s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.done h2{font-size:clamp(2rem,6vw,3.4rem);font-variation-settings:"wdth" 118,"wght" 900;margin:18px 0 8px}
+.passbox{margin:24px auto;max-width:620px}
+.passbox canvas{width:100%;height:auto;border-radius:20px;box-shadow:0 20px 40px -18px rgba(10,47,56,.5);transform:rotate(-1.5deg);background:#fff}
+.real{margin:24px auto 0;max-width:640px;background:var(--pale);border-radius:18px 22px 16px 20px;padding:14px 18px;display:flex;gap:14px;align-items:center;text-align:left}
+.real svg{width:54px;height:54px;flex:none}
+.real p{margin:0;font-size:1rem}
+
+/* bits */
+.toast:empty{display:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;z-index:60;font-weight:700;transition:transform .3s ease;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.bonnie{position:fixed;bottom:-4px;left:-140px;width:120px;z-index:55;pointer-events:none}
+.bonnie.go{animation:trot 5.5s linear forwards}
+@keyframes trot{0%{left:-140px}100%{left:110vw}}
+.bonnie.go svg{animation:bob .3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+.bird{position:fixed;top:90px;left:-60px;width:44px;z-index:25;cursor:pointer;display:none}
+.bird.fly{display:block;animation:flyby 14s linear forwards}
+@keyframes flyby{0%{left:-60px;transform:translateY(0)}25%{transform:translateY(16px)}50%{transform:translateY(-8px)}75%{transform:translateY(12px)}100%{left:110vw;transform:translateY(0)}}
+.bird svg .w{transform-origin:22px 20px;animation:flap .25s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.6)}}
+.clockhands,.slowhands{transform-box:fill-box;transform-origin:center}
+.spinback .clockhands{animation:backwards 1.8s linear infinite}
+@keyframes backwards{to{transform:rotate(-360deg)}}
+.slowhands{animation:backwards 9s linear infinite}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} .opt.on .let svg path{stroke-dashoffset:0} }
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="bar">
+    <a class="home" href="/" aria-label="Back to Base 5"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 M6 9 V20 H18 V9" fill="none" stroke="#007291" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="ttl">A Journey Through Time<small>Reading, Autumn term</small></div>
+    <nav class="stops" id="stops" aria-label="Questions"></nav>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button class="jbtn" id="jbtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a2 2 0 0 0-2 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>Journal</button>
+    <span class="who" id="whoPill" hidden></span>
+  </header>
+
+  <!-- door -->
+  <section class="screen" id="sDoor">
+    <div class="wrap door">
+      <div>
+        <span class="kicker">Reading &middot; Autumn term</span>
+        <h1>A Journey<br><span>Through Time</span></h1>
+        <p class="lede">A traveller's journal, then twelve questions about it. Take it at your own pace. Everything saves as you go, and you can leave any question and come back to it.</p>
+        <div class="facts" id="facts"></div>
+        <div class="whopick" id="whoPick" hidden>
+          <p>Who's travelling today?</p>
+          <div class="chips" id="whoChips"></div>
+        </div>
+        <button class="big" id="startBtn" type="button">Start when you're ready</button>
+      </div>
+      <div class="scene" id="doorScene" role="img" aria-label="An old bookshop with a silver clock"></div>
+    </div>
+  </section>
+
+  <!-- read -->
+  <section class="screen" id="sRead">
+    <div class="wrap">
+      <div class="readwrap">
+        <div class="readhead"><span id="readClock"></span><div><span class="kicker">First, the journal</span><h2>Read it all the way through</h2></div></div>
+        <div id="readJournal"></div>
+        <div class="readfoot"><button class="big" id="toQs" type="button">On to the questions</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- questions -->
+  <section class="screen" id="sQ">
+    <div class="wrap qlay">
+      <aside class="side" id="side"><div class="sidehandle"><b>The Traveller's Journal</b><button class="soft" type="button" id="sideClose">Close</button></div><div id="sideJournal"></div></aside>
+      <div id="qHost"></div>
+    </div>
+    <div class="scrim" id="scrim"></div>
+  </section>
+
+  <!-- pit stop -->
+  <section class="screen" id="sPit"><div class="wrap"><div class="pit" id="pitHost"></div></div></section>
+
+  <!-- look back -->
+  <section class="screen" id="sLook"><div class="wrap"><div class="look" id="lookHost"></div></div></section>
+
+  <!-- done -->
+  <section class="screen" id="sDone"><div class="wrap"><div class="done" id="doneHost"></div></div></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="bonnie" id="bonnie" aria-hidden="true"></div>
+<div class="bird" id="bird" aria-hidden="true"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- the paper, exactly ---------------- */
+var TITLE = "A Journey Through Time";
+var JOURNAL = [
+  "I had always dreamed of travelling through time, but I never expected it to happen in an old bookshop. Hidden beneath a pile of dusty books, I discovered a silver clock. Its hands were spinning backwards. When I touched it, the room began to shake, and suddenly I was somewhere completely different.",
+  "My first stop was Ancient Greece. The sun blazed above a busy harbour, where wooden ships rocked on the water. Merchants sold olives, pottery and colourful fabrics. Beneath an olive tree, a storyteller was describing the adventures of Odysseus, a hero who had faced terrifying monsters. The crowd listened carefully, although some children looked frightened.",
+  "Next, I arrived in medieval Baghdad. Narrow streets led to crowded markets, where traders shouted in different languages. I saw scholars carrying books and heard stories about Scheherazade, who had saved her life through storytelling. I was fascinated by the city's love of knowledge. However, people began staring at my strange clothes, and I suddenly felt like an outsider.",
+  "My third destination was Victorian London in 1895. Thick smoke poured from factory chimneys, covering the streets in grey clouds. Wealthy gentlemen walked past in expensive coats, while poorly dressed children hurried towards factories. I watched a young boy struggle beneath a heavy sack, but nobody stopped to help him.",
+  "The streets were crowded and full of life, yet I had never felt so alone. I realised that although Victorian Britain had made great scientific progress, not everybody benefited from it.",
+  "Finally, I arrived in modern Japan. I entered a quiet caf\u00e9, hidden between towering buildings. A woman told me that people could travel through time there, but only until their coffee became cold.",
+  "For the first time, I hesitated. I had spent my journey exploring the past, but now I wanted to return home. Perhaps travelling through time wasn't about escaping the present. Perhaps it was about understanding it.",
+  "I closed my eyes and wished to return. When I opened them, I was back in the bookshop. The clock had vanished, but I knew I would never see the world in quite the same way again."
+];
+var SECTIONS = { A: "Circle the correct answer.", B: "", C: "" };
+var QS = [
+  { n:1, sec:"A", q:"Where did the traveller find the silver clock?", o:["In an old museum","In a bookshop","In a busy market","In a caf\u00e9"] },
+  { n:2, sec:"A", q:"What were the merchants selling in Ancient Greece?", o:["Books and clocks","Tea and coffee","Olives and pottery","Gold and jewellery"] },
+  { n:3, sec:"A", q:"Which city did the traveller visit after Ancient Greece?", o:["London","Rome","Tokyo","Baghdad"] },
+  { n:4, sec:"A", q:"In which year did the traveller visit Victorian London?", o:["1850","1895","1905","1795"] },
+  { n:5, sec:"B", q:"Why did the traveller feel like an outsider in Baghdad?", o:["They could not find their way home.","They did not understand the stories.","People were staring at their unusual clothes.","The markets were too crowded."] },
+  { n:6, sec:"B", q:"Which statement about Victorian London is an opinion rather than a fact?", o:["Factories produced smoke.","Some children worked in factories.","Victorian London was the worst place to live.","Wealthy gentlemen wore expensive coats."] },
+  { n:7, sec:"B", q:"What can we infer about the traveller's feelings when they see the young boy carrying a heavy sack?", o:["They are impressed by his strength.","They are concerned about his difficult life.","They think he is enjoying his work.","They are annoyed that he is moving slowly."] },
+  { n:8, sec:"B", q:"Explain one difference between the lives of rich and poor people in Victorian London.", w:true },
+  { n:9, sec:"C", q:"What is the effect of the phrase \"thick smoke poured from factory chimneys\"?", o:["It suggests the factories were quiet and peaceful.","It creates an image of pollution spreading across the city.","It suggests the city was warm and welcoming.","It emphasises how advanced the city's transport was."] },
+  { n:10, sec:"C", q:"The traveller says:", quote:"The streets were crowded and full of life, yet I had never felt so alone.", q2:"What does this suggest about the traveller's feelings? Explain how the contrast helps communicate these feelings.", w:true },
+  { n:11, sec:"C", q:"How does the writer organise the travelogue to show a change in the traveller's attitude towards time travel?", q2:"Refer to the beginning and ending of the text.", w:true },
+  { n:12, sec:"C", q:"At the end, the traveller reflects:", quote:"Perhaps travelling through time wasn't about escaping the present. Perhaps it was about understanding it.", q2:"What has the traveller learnt from the journey? Use evidence from the text to support your interpretation.", w:true }
+];
+var LETTERS = ["A","B","C","D"];
+var SURE = [["guess","A guess"],["fair","Fairly sure"],["sure","Certain"]];
+var COHORT = ["EGW","LP","LW","LC","HK","JT"];
+var SLUG = "journey-through-time", TOOL = "Reading assessment: A Journey Through Time";
+
+/* ---------------- tiny helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function h(tag, attrs, kids){
+  var el = document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    var v = attrs[k];
+    if(k === "class") el.className = v;
+    else if(k === "html") el.innerHTML = v;
+    else if(k === "text") el.textContent = v;
+    else if(k.slice(0,2) === "on") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  (kids || []).forEach(function(c){ if(c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return el;
+}
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+var toastT;
+function toast(t){ var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove("on"); }, 3200); }
+function b64(s){ try{ return btoa(unescape(encodeURIComponent(s))); }catch(e){ return ""; } }
+
+/* ---------------- drawn in code ---------------- */
+var C = { ink:"#0a2f38", teal:"#007291", orange:"#ef7724", cyan:"#20adca", paper:"#fffdf8", pale:"#e3f1f4", sand:"#f3e3cf", grey:"#b9c2c5" };
+var ART = {
+  clock: function(spin){
+    var t = "";
+    for(var i = 0; i < 12; i++){ var a = i * 30 * Math.PI / 180; t += '<line x1="' + (60 + 23 * Math.sin(a)).toFixed(1) + '" y1="' + (45 - 23 * Math.cos(a)).toFixed(1) + '" x2="' + (60 + 27 * Math.sin(a)).toFixed(1) + '" y2="' + (45 - 27 * Math.cos(a)).toFixed(1) + '" stroke="' + C.ink + '" stroke-width="' + (i % 3 ? 1.6 : 3) + '" stroke-linecap="round"/>'; }
+    return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M40 82 L46 74 M80 82 L74 74" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="8" r="6" fill="none" stroke="#8fa3a9" stroke-width="3"/>' +
+      '<circle cx="60" cy="45" r="35" fill="#cfd9dc" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<circle cx="60" cy="45" r="30" fill="#e7eef0"/><circle cx="60" cy="45" r="29" fill="' + C.paper + '"/>' + t +
+      '<g class="' + (spin ? "slowhands" : "clockhands") + '"><circle cx="60" cy="45" r="20" fill="none"/><line x1="60" y1="45" x2="60" y2="27" stroke="' + C.ink + '" stroke-width="3.4" stroke-linecap="round"/><line x1="60" y1="45" x2="73" y2="52" stroke="' + C.teal + '" stroke-width="2.6" stroke-linecap="round"/></g>' +
+      '<circle cx="60" cy="45" r="3.6" fill="' + C.orange + '"/>' +
+      '<path d="M33 30 Q38 22 46 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
+  },
+  greece: function(){
+    return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="90" fill="' + C.pale + '"/>' +
+      '<circle cx="96" cy="20" r="11" fill="' + C.orange + '"/>' +
+      '<path d="M0 66 Q15 60 30 66 T60 66 T90 66 T120 66 V90 H0Z" fill="' + C.teal + '"/>' +
+      '<path d="M0 74 Q15 69 30 74 T60 74 T90 74 T120 74" stroke="' + C.cyan + '" stroke-width="2" fill="none"/>' +
+      '<path d="M78 66 L102 66 L98 72 L82 72Z" fill="#8a5a3c"/><path d="M90 66 V50 L100 62Z" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.2"/>' +
+      '<path d="M14 30 L44 18 L74 30Z" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<rect x="16" y="30" width="56" height="4" fill="' + C.ink + '"/>' +
+      [20,32,44,56,68].map(function(x){ return '<rect x="' + (x - 2.5) + '" y="34" width="5" height="24" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.4"/>'; }).join("") +
+      '<rect x="12" y="58" width="64" height="5" fill="' + C.ink + '"/></svg>';
+  },
+  baghdad: function(){
+    return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="90" fill="#123f4d"/>' +
+      '<circle cx="18" cy="14" r="1.4" fill="#fff"/><circle cx="40" cy="8" r="1.1" fill="#fff"/><circle cx="104" cy="12" r="1.4" fill="#fff"/><circle cx="76" cy="20" r="1" fill="#fff"/>' +
+      '<rect x="28" y="44" width="44" height="34" fill="' + C.sand + '"/><path d="M30 44 A20 20 0 0 1 70 44Z" fill="' + C.teal + '"/><rect x="48" y="16" width="4" height="10" fill="' + C.orange + '"/>' +
+      '<rect x="80" y="26" width="9" height="52" fill="' + C.sand + '"/><path d="M78 26 H91 L84.5 16Z" fill="' + C.teal + '"/>' +
+      '<path d="M44 78 V62 A6 6 0 0 1 56 62 V78Z" fill="#123f4d"/>' +
+      '<path d="M14 78 Q16 56 12 44" stroke="#8a5a3c" stroke-width="3" fill="none"/>' +
+      '<path d="M12 44 Q2 42 0 50 M12 44 Q22 40 26 48 M12 44 Q6 34 0 36 M12 44 Q18 34 26 34" stroke="#3c8d4f" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<rect x="96" y="70" width="18" height="4" fill="' + C.orange + '"/><rect x="98" y="66" width="14" height="4" fill="' + C.cyan + '"/><rect x="97" y="74" width="16" height="4" fill="' + C.paper + '"/>' +
+      '<rect x="0" y="78" width="120" height="12" fill="#0a2f38"/></svg>';
+  },
+  london: function(){
+    return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="90" fill="#dfe3e4"/>' +
+      '<g class="smoke"><circle cx="30" cy="16" r="9" fill="' + C.grey + '"/><circle cx="44" cy="10" r="8" fill="#a5afb3"/><circle cx="60" cy="18" r="10" fill="' + C.grey + '"/><circle cx="78" cy="9" r="8" fill="#a5afb3"/><circle cx="92" cy="16" r="9" fill="' + C.grey + '"/></g>' +
+      '<rect x="26" y="24" width="7" height="28" fill="#6b4a3a"/><rect x="56" y="22" width="7" height="30" fill="#6b4a3a"/><rect x="86" y="26" width="7" height="26" fill="#6b4a3a"/>' +
+      '<path d="M14 52 L14 80 L106 80 L106 52 L90 44 L90 52 L70 44 L70 52 L50 44 L50 52 L30 44 L30 52Z" fill="#7a3f2e"/>' +
+      [22,40,58,76,94].map(function(x){ return '<rect x="' + x + '" y="60" width="8" height="10" fill="#f6c76a"/>'; }).join("") +
+      '<rect x="0" y="80" width="120" height="10" fill="#4b5459"/></svg>';
+  },
+  japan: function(){
+    var win = "";
+    for(var r = 0; r < 6; r++) for(var c = 0; c < 3; c++) win += '<rect x="' + (14 + c * 7) + '" y="' + (14 + r * 9) + '" width="4" height="5" fill="' + (((r + c) % 3) ? "#ffe6a8" : "#6fc3d6") + '"/>';
+    for(var r2 = 0; r2 < 4; r2++) for(var c2 = 0; c2 < 3; c2++) win += '<rect x="' + (86 + c2 * 7) + '" y="' + (28 + r2 * 9) + '" width="4" height="5" fill="' + (((r2 + c2) % 2) ? "#ffe6a8" : "#6fc3d6") + '"/>';
+    return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="90" fill="#24415a"/>' +
+      '<rect x="10" y="8" width="26" height="74" fill="' + C.teal + '"/><rect x="82" y="22" width="26" height="60" fill="' + C.teal + '"/>' + win +
+      '<rect x="42" y="50" width="36" height="32" fill="' + C.paper + '"/><path d="M38 50 H82 L78 42 H42Z" fill="' + C.orange + '"/>' +
+      '<rect x="48" y="58" width="24" height="14" fill="#ffe6a8"/>' +
+      '<path d="M54 70 h12 v-6 h-12z M66 65 q4 0 4 2.5 q0 2.5 -4 2.5" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.5"/>' +
+      '<path d="M57 62 q-2 -3 0 -6 M62 62 q-2 -3 0 -6" stroke="' + C.ink + '" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+      '<rect x="0" y="82" width="120" height="8" fill="' + C.ink + '"/></svg>';
+  },
+  jay: function(){
+    return '<svg viewBox="0 0 60 66" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M8 66 Q10 48 30 47 Q50 48 52 66Z" fill="' + C.teal + '"/>' +
+      '<rect x="25" y="40" width="10" height="9" fill="#e9b893"/>' +
+      '<ellipse cx="30" cy="27" rx="15" ry="17" fill="#f1c7a5"/>' +
+      '<path d="M15 25 Q14 14 20 10 Q24 4 31 6 Q36 2 40 7 Q47 9 45 19 Q44 15 40 14 Q36 17 31 13 Q27 17 22 14 Q18 17 17 25Z" fill="#6b4226"/>' +
+      '<path d="M15 22 Q15 28 16 31 M45 22 Q45 28 44 31" stroke="#a07a5c" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M16 32 Q17 44 30 45 Q43 44 44 32 Q42 39 37 39 Q30 41 23 39 Q18 39 16 32Z" fill="#c8662b"/>' +
+      '<path d="M20 21.5 L27 20.5 M33 20.5 L40 21.5" stroke="#4a2c18" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="24" cy="26" r="2.2" fill="' + C.ink + '"/><circle cx="36" cy="26" r="2.2" fill="' + C.ink + '"/>' +
+      '<path d="M26 36 Q30 38.5 34 36" stroke="#7a3518" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+  },
+  bonnie: function(){
+    var curls = [[30,40,9],[42,36,10],[54,38,9],[64,42,8],[36,48,8],[50,48,9],[62,50,7]].map(function(c){ return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#8a5a3c"/>'; }).join("");
+    return '<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><g>' +
+      '<path d="M34 54 V72 M44 56 V73 M58 56 V73 M66 52 V71" stroke="#6e4329" stroke-width="5" stroke-linecap="round"/>' + curls +
+      '<circle cx="24" cy="32" r="7" fill="#8a5a3c"/>' +
+      '<circle cx="80" cy="30" r="13" fill="#9a6644"/><circle cx="76" cy="18" r="8" fill="#8a5a3c"/><circle cx="86" cy="18" r="7" fill="#8a5a3c"/>' +
+      '<ellipse cx="70" cy="34" rx="5" ry="10" fill="#7a4d32"/><ellipse cx="92" cy="40" rx="8" ry="6" fill="#a87250"/>' +
+      '<circle cx="97" cy="38" r="2.6" fill="' + C.ink + '"/><circle cx="78" cy="29" r="2.3" fill="' + C.ink + '"/><circle cx="87" cy="29" r="2.3" fill="' + C.ink + '"/></g></svg>';
+  },
+  bird: function(){
+    return '<svg viewBox="0 0 44 34" xmlns="http://www.w3.org/2000/svg"><ellipse cx="22" cy="20" rx="11" ry="7.5" fill="' + C.teal + '"/><circle cx="32" cy="15" r="5.5" fill="' + C.teal + '"/>' +
+      '<path d="M37 15 L42 16.5 L37 18Z" fill="' + C.orange + '"/><circle cx="33.5" cy="14" r="1.4" fill="' + C.ink + '"/>' +
+      '<path class="w" d="M16 18 Q22 4 28 18Z" fill="' + C.cyan + '"/><path d="M11 20 L3 17 L6 23Z" fill="' + C.teal + '"/></svg>';
+  },
+  bookshop: function(){
+    var books = "", cols = [C.teal, C.orange, "#8a5a3c", C.cyan, "#3c8d4f", "#7a4b8c", C.sand];
+    for(var s = 0; s < 3; s++){ var x = 16; while(x < 104){ var w = 5 + ((x * 7 + s * 13) % 6), ht = 22 + ((x * 3 + s * 5) % 9); books += '<rect x="' + x + '" y="' + (40 + s * 38 - ht) + '" width="' + w + '" height="' + ht + '" fill="' + cols[(x + s) % cols.length] + '" opacity=".9"/>'; x += w + 1; } }
+    return '<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><radialGradient id="glow" cx="50%" cy="58%" r="45%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="120" height="120" fill="#0d4a5b"/>' +
+      '<rect x="12" y="6" width="96" height="114" fill="#5a3a26"/>' + books +
+      [40,78,116].map(function(y){ return '<rect x="12" y="' + y + '" width="96" height="4" fill="#3d2618"/>'; }).join("") +
+      '<circle cx="60" cy="72" r="40" fill="url(#glow)"/>' +
+      '<rect x="28" y="88" width="64" height="32" fill="#3d2618"/>' +
+      '<g transform="translate(37 52) scale(.38)" id="doorClock" style="cursor:pointer">' + '<g>' + ART.clock(false).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</g></g>' +
+      '<rect x="74" y="80" width="12" height="9" fill="#c9a36b" transform="rotate(-8 80 84)"/><rect x="33" y="82" width="14" height="7" fill="#b07a4a" transform="rotate(6 40 85)"/>' +
+      '</svg>';
+  }
+};
+
+/* ---------------- state ---------------- */
+var WHO = null, S = null, KEY = null;
+var VIEW = { screen:"door", q:0 };
+function fresh(){ return { a:{}, sure:{}, secs:0, read:false, view:null, handed:0, started:0 }; }
+function load(){
+  var d = fresh();
+  try{ var r = localStorage.getItem(KEY); if(r){ var o = JSON.parse(r); for(var k in o) d[k] = o[k]; } }catch(e){}
+  return d;
+}
+var saveT;
+function save(){
+  if(!KEY) return;
+  clearTimeout(saveT);
+  saveT = setTimeout(function(){
+    try{ S.view = VIEW; localStorage.setItem(KEY, JSON.stringify(S)); var el = $("saved"); el.textContent = "Saved"; setTimeout(function(){ el.textContent = ""; }, 1400); }catch(e){}
+  }, 250);
+}
+function answered(q){ var v = S && S.a[q.n]; return !!(v && String(v).trim()); }
+function triedCount(){ return QS.filter(answered).length; }
+
+/* ---------------- who ---------------- */
+function setWho(w){
+  WHO = String(w || "").toUpperCase();
+  KEY = "b5.assess." + SLUG + ".v1:" + WHO;
+  S = load();
+  try{ localStorage.setItem("base5.who.v1", WHO); }catch(e){}
+  var pill = $("whoPill"); pill.hidden = false; pill.innerHTML = "Travelling: <b>" + esc(WHO) + "</b>";
+  drawChips();
+}
+function drawChips(){
+  var host = $("whoChips"); host.innerHTML = "";
+  COHORT.forEach(function(w){
+    host.appendChild(h("button", { type:"button", class: w === WHO ? "on" : "", text:w, onclick:function(){ setWho(w); $("startBtn").disabled = false; } }));
+  });
+}
+function canSync(){ var B = window.B5Site; return !!(B && B.call && B.syncUrl && !B.guest && !(B.bridgeDown && B.bridgeDown())); }
+function findWho(){
+  var guess = null;
+  try{ guess = localStorage.getItem("b5.myhq.v1"); }catch(e){}
+  var B = window.B5Site;
+  if(B && B.hq) guess = B.hq;
+  function fallback(){
+    if(guess && COHORT.indexOf(String(guess).toUpperCase()) >= 0){ setWho(guess); $("whoPick").hidden = false; }
+    else { $("whoPick").hidden = false; drawChips(); $("startBtn").disabled = true; }
+  }
+  if(!canSync()){ fallback(); return; }
+  var settled = false;
+  var t = setTimeout(function(){ if(!settled){ settled = true; fallback(); } }, 6000);
+  B.call("whoami", {}).then(function(o){
+    if(settled) return; settled = true; clearTimeout(t);
+    if(o && o.ok && o.who && !o.staff && COHORT.indexOf(String(o.who).toUpperCase()) >= 0){ setWho(o.who); $("whoPick").hidden = true; }
+    else fallback();
+  }, function(){ if(settled) return; settled = true; clearTimeout(t); fallback(); });
+}
+
+/* ---------------- screens ---------------- */
+function show(name){
+  ["sDoor","sRead","sQ","sPit","sLook","sDone"].forEach(function(id){ $(id).classList.toggle("on", id === name); });
+  $("jbtn").hidden = name !== "sQ";
+  closeSide();
+  window.scrollTo(0, 0);
+}
+function go(screen, q){
+  VIEW = { screen:screen, q:q == null ? VIEW.q : q };
+  if(screen === "read"){ drawRead(); show("sRead"); }
+  else if(screen === "q"){ drawQ(); show("sQ"); }
+  else if(screen === "pit"){ drawPit(); show("sPit"); }
+  else if(screen === "look"){ drawLook(); show("sLook"); }
+  else if(screen === "done"){ drawDone(); show("sDone"); }
+  else show("sDoor");
+  drawStops();
+  if(S) save();
+}
+
+function journalEl(){
+  var j = h("div", { class:"journal" });
+  j.appendChild(h("div", { class:"tape" }));
+  j.appendChild(h("p", { class:"jt", text:"The Traveller's Journal" }));
+  j.appendChild(h("p", { class:"jsub", text:TITLE }));
+  JOURNAL.forEach(function(p){ j.appendChild(h("p", { text:p })); });
+  return j;
+}
+function drawRead(){
+  $("readClock").innerHTML = ART.clock(true);
+  var host = $("readJournal"); host.innerHTML = ""; host.appendChild(journalEl());
+}
+function drawStops(){
+  var host = $("stops"); host.innerHTML = "";
+  if(!S || VIEW.screen === "door") return;
+  ["A","B","C"].forEach(function(sec){
+    var g = h("div", { class:"grp", title:"Section " + sec });
+    QS.forEach(function(q, i){
+      if(q.sec !== sec) return;
+      var cls = (answered(q) ? "on" : "") + (VIEW.screen === "q" && VIEW.q === i ? " here" : "");
+      g.appendChild(h("button", { type:"button", class:cls, text:String(q.n), "aria-label":"Question " + q.n + (answered(q) ? ", tried" : ""), onclick:function(){ go("q", i); } }));
+    });
+    host.appendChild(g);
+  });
+}
+
+/* the journal beside the questions */
+function openSide(){ $("side").classList.add("open"); $("scrim").classList.add("on"); }
+function closeSide(){ $("side").classList.remove("open"); $("scrim").classList.remove("on"); }
+
+function circleSvg(){
+  return '<svg viewBox="0 0 58 58" aria-hidden="true"><path d="M30 6 C46 5 54 18 52 31 C50 46 36 54 23 51 C10 48 4 36 7 24 C10 13 20 7 33 8"/></svg>';
+}
+function drawQ(){
+  var i = VIEW.q, q = QS[i], host = $("qHost");
+  var sj = $("sideJournal"); if(!sj.firstChild) sj.appendChild(journalEl());
+  host.innerHTML = "";
+  var card = h("div", { class:"qcard" });
+  var sec = h("div", { class:"qsec" }, [h("span", { class:"tag", text:"Section " + q.sec })]);
+  if(SECTIONS[q.sec] && !q.w) sec.appendChild(h("span", { class:"how", text:"Tap the answer to circle it." }));
+  card.appendChild(sec);
+  card.appendChild(h("div", { class:"qnum", text:String(q.n) }));
+  card.appendChild(h("div", { class:"qtext", text:q.q }));
+  if(q.quote) card.appendChild(h("div", { class:"quote", text:"\"" + q.quote + "\"" }));
+  if(q.q2) card.appendChild(h("div", { class:"qtext2", text:q.q2 }));
+
+  if(q.o){
+    var opts = h("div", { class:"opts", role:"radiogroup", "aria-label":"Question " + q.n });
+    var sure = h("div", { class:"sure" + (S.a[q.n] ? "" : " hide") });
+    q.o.forEach(function(o, k){
+      var L = LETTERS[k];
+      var b = h("button", { type:"button", class:"opt" + (S.a[q.n] === L ? " on" : ""), role:"radio", "aria-checked":S.a[q.n] === L ? "true" : "false",
+        html:'<span class="let">' + L + circleSvg() + '</span><span>' + esc(o) + '</span>' });
+      b.addEventListener("click", function(){
+        S.a[q.n] = L; save();
+        Array.prototype.forEach.call(opts.children, function(c){ c.classList.remove("on"); c.setAttribute("aria-checked","false"); });
+        b.classList.add("on"); b.setAttribute("aria-checked","true");
+        sure.classList.remove("hide");
+        drawStops(); navLabel();
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    sure.appendChild(h("span", { text:"How sure? (if you like)" }));
+    var icons = {
+      guess:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 8a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15" r="1.2" fill="currentColor"/></svg>',
+      fair:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 11.5 Q10 13 13.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      sure:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10.5 L9 13.5 L14.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    SURE.forEach(function(s){
+      var sb = h("button", { type:"button", class:S.sure[q.n] === s[0] ? "on" : "", html:icons[s[0]] + esc(s[1]) });
+      sb.addEventListener("click", function(){
+        S.sure[q.n] = S.sure[q.n] === s[0] ? "" : s[0]; save();
+        Array.prototype.forEach.call(sure.querySelectorAll("button"), function(x){ x.classList.remove("on"); });
+        if(S.sure[q.n]) sb.classList.add("on");
+      });
+      sure.appendChild(sb);
+    });
+    card.appendChild(sure);
+  } else {
+    var ta = h("textarea", { class:"ans", "aria-label":"Your answer to question " + q.n, placeholder:"Your answer" });
+    ta.value = S.a[q.n] || "";
+    ta.addEventListener("input", function(){ S.a[q.n] = ta.value; save(); drawStops(); navLabel(); });
+    card.appendChild(ta);
+  }
+
+  var nav = h("div", { class:"qnav" });
+  var back = h("button", { type:"button", class:"soft", text: i === 0 ? "Back to the journal" : "Back" });
+  back.addEventListener("click", function(){ if(i === 0) go("read"); else go("q", i - 1); });
+  var next = h("button", { type:"button", class:"big", id:"nextBtn" });
+  next.addEventListener("click", function(){
+    if(q.n === 4 || q.n === 8) go("pit", i);
+    else if(i === QS.length - 1) go("look");
+    else go("q", i + 1);
+  });
+  nav.appendChild(back); nav.appendChild(next);
+  card.appendChild(nav);
+  host.appendChild(card);
+  navLabel();
+  if(q.w){ var tx = card.querySelector("textarea"); if(tx && window.matchMedia("(min-width: 980px)").matches) setTimeout(function(){ tx.focus(); }, 60); }
+}
+function navLabel(){
+  var b = $("nextBtn"); if(!b) return;
+  var q = QS[VIEW.q];
+  b.textContent = answered(q) ? "Next" : "Leave it for now";
+  b.classList.toggle("soft", !answered(q)); b.classList.toggle("big", answered(q));
+}
+
+function drawPit(){
+  var i = VIEW.q, q = QS[i], nextSec = q.n === 4 ? "B" : "C";
+  var host = $("pitHost"); host.innerHTML = "";
+  var art = q.n === 4 ? ART.greece() : ART.london();
+  host.appendChild(h("div", { html: art.replace("<svg ", '<svg class="pitart" ') }));
+  host.appendChild(h("h2", { text:"Section " + q.sec + ", done" }));
+  host.appendChild(h("p", { text:"A good place for a breather. Everything is saved, so this is a fine spot to stop and come back later." }));
+  var row = h("div", { class:"row" });
+  row.appendChild(h("button", { type:"button", class:"big", text:"On to Section " + nextSec, onclick:function(){ go("q", i + 1); } }));
+  row.appendChild(h("button", { type:"button", class:"soft", text:"Stop here for now", onclick:function(){ toast("Saved. Open this page again whenever you're ready."); go("door"); } }));
+  host.appendChild(row);
+}
+
+function drawLook(){
+  var host = $("lookHost"); host.innerHTML = "";
+  host.appendChild(h("span", { class:"kicker", text:"Look back" }));
+  host.appendChild(h("h2", { text:"Your twelve answers" }));
+  var left = QS.length - triedCount();
+  host.appendChild(h("p", { text: left ? "Tap any number to go back to it. Leaving some is fine." : "Every question has an answer. Tap any number if you want another look." }));
+  var tiles = h("div", { class:"tiles" });
+  QS.forEach(function(q, i){
+    var on = answered(q);
+    tiles.appendChild(h("button", { type:"button", class:"tile " + (on ? "on" : "not"), onclick:function(){ go("q", i); },
+      html:'<b>' + q.n + '</b><span>' + (on ? (q.o ? "Picked " + esc(S.a[q.n]) : "Written") : "Not tried yet") + '</span>' }));
+  });
+  host.appendChild(tiles);
+  var box = h("div", { class:"handin" });
+  box.appendChild(h("h3", { text:"Hand in to Jay" }));
+  box.appendChild(h("p", { text:"When you're happy, hand it in. You can still come back and change things, then hand in again." }));
+  var btn = h("button", { type:"button", class:"big", text:"Hand in" });
+  var status = h("div", { class:"status" });
+  if(S.handed) status.appendChild(h("p", { class:"small", text:"Last handed in " + new Date(S.handed).toLocaleString("en-GB", { weekday:"long", hour:"2-digit", minute:"2-digit" }) + "." }));
+  btn.addEventListener("click", function(){ handIn(btn, status); });
+  box.appendChild(btn); box.appendChild(status);
+  host.appendChild(box);
+}
+
+/* ---------------- hand in ---------------- */
+function report(){
+  var lines = [TOOL, "Who: " + WHO, "Handed in: " + new Date().toLocaleString("en-GB"), "Time on it: about " + Math.max(1, Math.round(S.secs / 60)) + " min", ""];
+  QS.forEach(function(q){
+    if(q.o){
+      var L = S.a[q.n], txt = L ? L + ". " + q.o[LETTERS.indexOf(L)] : "(not tried)";
+      var su = S.sure[q.n] ? " [" + SURE.filter(function(s){ return s[0] === S.sure[q.n]; })[0][1].toLowerCase() + "]" : "";
+      lines.push("Q" + q.n + ": " + txt + su);
+    } else {
+      lines.push("Q" + q.n + ": " + (q.q2 || q.q));
+      lines.push(answered(q) ? String(S.a[q.n]).trim() : "(not tried)");
+    }
+    lines.push("");
+  });
+  lines.push("Marking: /teacher/assessments.html");
+  var data = { v:1, kind:"reading", slug:SLUG, who:WHO, at:new Date().toISOString(), secs:S.secs, a:S.a, sure:S.sure };
+  lines.push("#B5A1 " + b64(JSON.stringify(data)));
+  return lines.join("\n");
+}
+function summaryLine(){ return "Reading assessment (A Journey Through Time): " + triedCount() + " of 12 questions answered"; }
+function handIn(btn, status){
+  if(!WHO){ toast("Pick your initials first."); go("door"); return; }
+  var text = report();
+  status.innerHTML = ""; btn.disabled = true;
+  if(!canSync()){ btn.disabled = false; offline(status, text); return; }
+  status.appendChild(h("p", { text:"Sending..." }));
+  var B = window.B5Site, ok = 0;
+  B.call("send", { who:WHO, tool:TOOL, page:location.pathname, text:text }).then(function(r){ if(r && r.ok !== false) ok++; }, function(){})
+  .then(function(){
+    return B.call("activity", { slug:"practice-" + SLUG, title:"A Journey Through Time (reading assessment)", subject:"English", kind:"practice", secs:Math.max(S.secs, 180), line:summaryLine(), made:"Handed in the reading assessment" }).then(function(){}, function(){});
+  }).then(function(){
+    if(ok){ S.handed = Date.now(); save(); go("done"); }
+    else { btn.disabled = false; offline(status, text); }
+  });
+}
+function offline(status, text){
+  status.innerHTML = "";
+  status.appendChild(h("p", { text:"The quick hand in needs you signed in to your school account on the Base 5 site. These do the same job:" }));
+  var row = h("div", { class:"row" });
+  var mail = h("button", { type:"button", class:"big", text:"Open in Gmail" });
+  mail.onclick = function(){ window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent("jay.raine@chiltonbridgeschool.co.uk") + "&su=" + encodeURIComponent(TOOL + " - " + WHO) + "&body=" + encodeURIComponent(text), "_blank"); S.handed = Date.now(); save(); setTimeout(function(){ go("done"); }, 600); };
+  var cp = h("button", { type:"button", class:"soft", text:"Copy it" });
+  cp.onclick = function(){ try{ navigator.clipboard.writeText(text).then(function(){ toast("Copied. Paste it anywhere for Jay."); }); }catch(e){ toast("Copy did not work here. Try Save a copy."); } };
+  var dl = h("button", { type:"button", class:"soft", text:"Save a copy" });
+  dl.onclick = function(){ var a = document.createElement("a"); a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(text); a.download = SLUG + "-" + WHO.toLowerCase() + ".txt"; document.body.appendChild(a); a.click(); a.remove(); };
+  row.appendChild(mail); row.appendChild(cp); row.appendChild(dl);
+  status.appendChild(row);
+}
+
+/* ---------------- done: the pass ---------------- */
+function svgImg(svg){
+  return new Promise(function(res){
+    var img = new Image();
+    img.onload = function(){ res(img); }; img.onerror = function(){ res(null); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+function rr(ctx, x, y, w, ht, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + ht, r); ctx.arcTo(x + w, y + ht, x, y + ht, r); ctx.arcTo(x, y + ht, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawPass(cv){
+  var W = 1200, H = 760, ctx = cv.getContext("2d");
+  cv.width = W; cv.height = H;
+  var stamps = [["The bookshop", ART.clock(false)], ["Ancient Greece", ART.greece()], ["Medieval Baghdad", ART.baghdad()], ["Victorian London, 1895", ART.london()], ["Modern Japan", ART.japan()]];
+  var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  return ready.then(function(){ return Promise.all(stamps.map(function(s){ return svgImg(s[1]); }).concat([svgImg(ART.jay())])); }).then(function(imgs){
+    ctx.fillStyle = "#fffdf8"; rr(ctx, 0, 0, W, H, 36); ctx.fill();
+    ctx.fillStyle = "#007291"; rr(ctx, 0, 0, W, 150, 36); ctx.fill(); ctx.fillRect(0, 110, W, 40);
+    ctx.fillStyle = "#ef7724"; ctx.fillRect(0, 150, W, 10);
+    ctx.fillStyle = "#fff"; ctx.font = "900 56px Archivo, Arial, sans-serif"; ctx.fillText("TIME TRAVELLER'S PASS", 56, 96);
+    ctx.font = "700 24px 'Atkinson Hyperlegible', Arial, sans-serif"; ctx.globalAlpha = .85; ctx.fillText("Base 5 \u00b7 Chilton Bridge \u00b7 valid in all centuries", 58, 132); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#0a2f38"; ctx.font = "900 120px Archivo, Arial, sans-serif"; ctx.fillText(WHO, 56, 300);
+    ctx.font = "700 26px 'Atkinson Hyperlegible', Arial, sans-serif"; ctx.fillStyle = "#5d6f74";
+    ctx.fillText("Read the whole journal and handed it in", 60, 346);
+    ctx.fillText(new Date().toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }), 60, 384);
+    if(imgs[5]){ ctx.save(); ctx.translate(980, 180); ctx.rotate(.06); ctx.fillStyle = "#e3f1f4"; rr(ctx, -10, -10, 190, 205, 26); ctx.fill(); ctx.drawImage(imgs[5], 10, 0, 150, 165); ctx.restore();
+      ctx.fillStyle = "#0a2f38"; ctx.font = "700 20px 'Atkinson Hyperlegible', Arial, sans-serif"; ctx.fillText("Checked by Jay", 1000, 410); }
+    var sw = 200, gap = 22, x0 = (W - (sw * 5 + gap * 4)) / 2, y0 = 452;
+    stamps.forEach(function(s, k){
+      var x = x0 + k * (sw + gap), rot = [-.06, .05, -.03, .07, -.05][k];
+      ctx.save(); ctx.translate(x + sw / 2, y0 + 120); ctx.rotate(rot);
+      ctx.fillStyle = "#fff"; rr(ctx, -sw / 2, -120, sw, 240, 18); ctx.fill();
+      ctx.setLineDash([10, 7]); ctx.lineWidth = 4; ctx.strokeStyle = k % 2 ? "#ef7724" : "#007291"; rr(ctx, -sw / 2 + 8, -112, sw - 16, 224, 14); ctx.stroke(); ctx.setLineDash([]);
+      if(imgs[k]){ ctx.save(); rr(ctx, -sw / 2 + 20, -96, sw - 40, 130, 10); ctx.clip(); ctx.drawImage(imgs[k], -sw / 2 + 20, -96, sw - 40, 130); ctx.restore(); }
+      ctx.fillStyle = "#0a2f38"; ctx.font = "800 19px Archivo, Arial, sans-serif"; ctx.textAlign = "center";
+      var words = s[0].split(" "), l1 = "", l2 = "";
+      words.forEach(function(wd){ if(ctx.measureText((l1 + " " + wd).trim()).width < sw - 36 && !l2) l1 = (l1 + " " + wd).trim(); else l2 = (l2 + " " + wd).trim(); });
+      ctx.fillText(l1, 0, 64); if(l2) ctx.fillText(l2, 0, 88);
+      ctx.textAlign = "left"; ctx.restore();
+    });
+    return cv.toDataURL("image/png");
+  });
+}
+function drawDone(){
+  var host = $("doneHost"); host.innerHTML = "";
+  host.appendChild(h("div", { class:"portal", html:ART.clock(false) }));
+  host.appendChild(h("h2", { text:"Handed in. Welcome back." }));
+  host.appendChild(h("p", { text:"Jay has your journal answers. Here's your pass for the journey." }));
+  var pb = h("div", { class:"passbox" }), cv = h("canvas", { width:"1200", height:"760", "aria-label":"Your time traveller's pass" });
+  pb.appendChild(cv); host.appendChild(pb);
+  var row = h("div", { class:"row", style:"display:flex;gap:12px;justify-content:center;flex-wrap:wrap" });
+  var dl = h("button", { type:"button", class:"big", text:"Save my pass" });
+  var url = null;
+  drawPass(cv).then(function(u){ url = u; });
+  dl.onclick = function(){ if(!url) return; var a = document.createElement("a"); a.href = url; a.download = "time-pass-" + WHO.toLowerCase() + ".png"; document.body.appendChild(a); a.click(); a.remove(); };
+  row.appendChild(dl);
+  row.appendChild(h("button", { type:"button", class:"soft", text:"Look at my answers again", onclick:function(){ go("look"); } }));
+  row.appendChild(h("a", { class:"soft", href:"/", text:"Back to Base 5", style:"text-decoration:none" }));
+  host.appendChild(row);
+  host.appendChild(h("div", { class:"real", html: ART.clock(false) + '<p>Travel writers, journalists and historians read like this every day: sorting fact from opinion and spotting what a writer wants you to feel. And the traveller ended up with their own answer to our big question, <b>if we could time travel, should we?</b></p>' }));
+}
+
+/* ---------------- surprises (never scored) ---------------- */
+function bonnieRun(){
+  var b = $("bonnie"); if(b.classList.contains("go")) return;
+  b.innerHTML = ART.bonnie(); b.classList.add("go");
+  setTimeout(function(){ b.classList.remove("go"); }, 5800);
+}
+var birdT;
+function birdLater(){
+  clearTimeout(birdT);
+  birdT = setTimeout(function(){
+    var b = $("bird"); if(VIEW.screen === "q" && !document.hidden){ b.innerHTML = ART.bird(); b.classList.remove("fly"); void b.offsetWidth; b.classList.add("fly"); }
+    birdLater();
+  }, 240000 + Math.random() * 180000);
+}
+$("bird").addEventListener("click", function(){ toast("Tweet. (Jay would have stopped the lesson for that.)"); this.classList.remove("fly"); });
+
+/* ---------------- start up ---------------- */
+function buildDoor(){
+  $("doorScene").innerHTML = ART.bookshop();
+  var f = $("facts");
+  [["One journal to read", '<svg viewBox="0 0 26 26"><path d="M3 5h8a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H3zM23 5h-6a3 3 0 0 0-3 3" fill="none" stroke="#007291" stroke-width="2.4" stroke-linejoin="round"/></svg>'],
+   ["12 questions, 3 sections", '<svg viewBox="0 0 26 26"><circle cx="6" cy="13" r="3.4" fill="#ef7724"/><circle cx="13" cy="13" r="3.4" fill="#007291"/><circle cx="20" cy="13" r="3.4" fill="#20adca"/></svg>'],
+   ["Saves as you go", '<svg viewBox="0 0 26 26"><path d="M5 14l5 5 11-12" fill="none" stroke="#007291" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>']
+  ].forEach(function(x){ f.appendChild(h("div", { html:x[1] + esc(x[0]) })); });
+  var taps = 0;
+  $("doorScene").addEventListener("click", function(e){
+    if(!e.target.closest("#doorClock")) return;
+    taps++;
+    if(taps === 3){ taps = 0; var sc = $("doorScene"); sc.classList.add("spinback"); setTimeout(function(){ bonnieRun(); toast("Bonnie got here first. She has been time travelling for years."); }, 700); setTimeout(function(){ sc.classList.remove("spinback"); }, 4200); }
+  });
+}
+function start(){
+  if(!WHO){ toast("Pick your initials first."); return; }
+  if(!S.started) S.started = Date.now();
+  var v = S.view;
+  if(v && v.screen && v.screen !== "door" && v.screen !== "done") go(v.screen, v.q);
+  else if(S.read) go("q", 0);
+  else go("read");
+}
+function tick(){
+  var last = Date.now();
+  ["pointerdown","keydown","scroll"].forEach(function(ev){ document.addEventListener(ev, function(){ last = Date.now(); }, { passive:true, capture:true }); });
+  setInterval(function(){ if(S && VIEW.screen !== "door" && !document.hidden && Date.now() - last < 120000){ S.secs += 5; if(S.secs % 30 === 0) save(); } }, 5000);
+}
+
+buildDoor();
+$("startBtn").addEventListener("click", start);
+$("toQs").addEventListener("click", function(){ S.read = true; go("q", 0); });
+$("jbtn").addEventListener("click", function(){ if($("side").classList.contains("open")) closeSide(); else openSide(); });
+$("sideClose").addEventListener("click", closeSide);
+$("scrim").addEventListener("click", closeSide);
+document.addEventListener("keydown", function(e){
+  if(VIEW.screen !== "q" || e.target.tagName === "TEXTAREA") return;
+  var q = QS[VIEW.q];
+  if(q.o){ var k = "abcd".indexOf(e.key.toLowerCase()); if(k >= 0){ var b = document.querySelectorAll(".opt")[k]; if(b) b.click(); } }
+});
+show("sDoor");
+findWho();
+tick();
+birdLater();
+try{ if(window.B5Evidence && canSync()) window.B5Evidence.start({ slug:"practice-" + SLUG, title:"A Journey Through Time (reading assessment)", subject:"English", kind:"practice", line:function(){ return S ? summaryLine() : ""; } }); }catch(e){}
+})();
+</script>
+</body>
+</html>
