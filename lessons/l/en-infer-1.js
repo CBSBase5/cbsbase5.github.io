@@ -68,13 +68,13 @@ window.B5LESSON = {
     {
       kind: "explore", title: "Find the big idea.", mins: 12,
       slides: [
-        { type: "tiers", title: "What is it mostly about?", tiers: [
+        { type: "tiers", do: "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3.", title: "What is it mostly about?", tiers: [
             { q: "Cats sleep for up to 16 hours a day. They nap in boxes, on laps and in the sun. Some even sleep standing up. What is it mostly about?", a: "Cats sleep a lot." },
             { q: "School uniform saves time in the morning. It stops arguments about clothes. It also means nobody is judged for what they wear. What is the main idea?", a: "School uniform has good points (or: helps pupils)." },
             { q: "The new skate park opened on Saturday. Within an hour the ramps were packed, the queue for the bowl went past the gate, and the council has already asked for a second one. Sum up the main idea in under 10 words.", a: "The new skate park is a huge success." }
           ],
           say: "Give a minute. Ask one person from each level to share." },
-        { type: "tiers", title: "Which detail proves it?", tiers: [
+        { type: "tiers", do: "Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it.", title: "Which detail proves it?", tiers: [
             { q: "Main idea: Bonnie loves food. Which detail proves it? A: She has curly hair. B: She sits by the fridge every evening.", a: "B. Curly hair is true, but it does not prove anything about food." },
             { q: "Main idea: The trip was a disaster. Pick the detail that proves it best: the coach was blue / the coach broke down / we sang songs.", a: "The coach broke down." },
             { q: "Main idea: The shop is struggling. Which detail is the strongest proof, and why? A: Its sign is old. B: It has lost half its customers this year. C: The owner is tired.", a: "B. It is a number about the business itself. A and C could be true of a busy shop too." }

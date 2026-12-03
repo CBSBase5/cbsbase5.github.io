@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* an array of dots: r rows of c */
 function arr(r, c, label){
@@ -65,8 +72,8 @@ window.B5LESSON = {
       "b": "Have a calculator glued to your hand",
       "twist": "The calculator wins on hard sums, but times tables let you spot when a calculator answer is clearly wrong.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("clock", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("calc", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -147,7 +154,8 @@ window.B5LESSON = {
               "q": "12 x 9 (try 12 x 10 take away 12)",
               "a": "120 - 12 = 108"
             }
-          ]
+          ],
+          "do": "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share."
         },
         {
           "title": "The grid method: 23 x 14",
@@ -175,7 +183,8 @@ window.B5LESSON = {
               "q": "47 x 26",
               "a": "800 + 140 + 240 + 42 = 1222"
             }
-          ]
+          ],
+          "do": "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3."
         },
         {
           "type": "hot",
@@ -263,7 +272,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Multipacks, rows of seats, wages per hour, cooking for more people: multiplying is everywhere.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#e0ecf8"/>' + I("coin", 280, 330, 2.6)),
+    "art": rw("coin"),
     "do": {
       "how": "think",
       "ask": "6 packs of 4 cans. How many cans?",

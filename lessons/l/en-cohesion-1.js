@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* socks: sentences that belong together, pegged in pairs */
 function socks(build){
@@ -73,8 +80,8 @@ window.B5LESSON = {
       "b": "Read a book where every sentence is a new paragraph",
       "twist": "Both are hard work. Paragraphs are a reader's breathing space, and they show where one idea ends.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("book", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("pencil", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -143,7 +150,8 @@ window.B5LESSON = {
               "q": "A paragraph about why the trip was cancelled has a sentence about what we ate on the coach last year. Why should it go?",
               "a": "It is a different idea and time, so it confuses the reader. It belongs in its own paragraph, or not at all."
             }
-          ]
+          ],
+          "do": "Point at your level. First person to stand up with an answer gets to say it."
         },
         {
           "type": "tiers",
@@ -162,7 +170,8 @@ window.B5LESSON = {
               "q": "Name two signals that a new paragraph is due, and find one here.",
               "a": "A change of time, place, person or topic. Here: 'After lunch' is a time change."
             }
-          ]
+          ],
+          "do": "Pick a level and say your answer out loud together when Jay says go. Then switch level and try another."
         },
         {
           "type": "hot",
@@ -249,7 +258,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Emails, college applications and messages that need to be read properly. A paragraph per idea makes people actually read to the end.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#f2e4f6"/>' + I("book", 280, 330, 2.6)),
+    "art": rw("book"),
     "do": {
       "how": "think",
       "ask": "Would you read a message that is one giant block?",

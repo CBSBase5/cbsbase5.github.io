@@ -21,7 +21,7 @@ function fo(x, y, w, h, html, px, extra){
 function page(w, h, o){
   o = o || {};
   var g = '<rect x="10" y="14" width="' + (w - 20) + '" height="' + (h - 20) + '" rx="18" fill="' + INK + '"/><rect x="0" y="0" width="' + (w - 20) + '" height="' + (h - 20) + '" rx="18" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="4"/>';
-  var y = 30, px = o.font || 36;
+  var y = 30, px = o.font || 42;
   if(o.title){ g += fo(36, y - 6, w - 90, px * 2, '<b style="font-family:Archivo,Arial Black,sans-serif;font-size:' + (px + 6) + 'px">' + o.title + '</b>', px); y += px * 1.9; }
   var html = (o.paras || []).map(function(p, i){
     var c = o.hl && o.hl[i];
@@ -32,7 +32,7 @@ function page(w, h, o){
   return A.svg("0 0 " + w + " " + h, g);
 }
 function note(x, y, w, h, html, fill, rot, px){
-  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')"><rect x="6" y="8" width="' + w + '" height="' + h + '" rx="10" fill="' + INK + '" opacity=".25"/><rect width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || "#ffe58a") + '" stroke="' + INK + '" stroke-width="3"/>' + fo(14, 12, w - 28, h - 20, html, px || 28) + '</g>';
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')"><rect x="6" y="8" width="' + w + '" height="' + h + '" rx="10" fill="' + INK + '" opacity=".25"/><rect width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || "#ffe58a") + '" stroke="' + INK + '" stroke-width="3"/>' + fo(14, 12, w - 28, h - 20, html, px || 32) + '</g>';
 }
 function line(min, max, o){
   o = o || {};

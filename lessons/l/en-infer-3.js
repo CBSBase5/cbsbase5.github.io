@@ -73,13 +73,13 @@ window.B5LESSON = {
     {
       kind: "explore", title: "Build the case.", mins: 13,
       slides: [
-        { type: "tiers", title: "Pick the proof", q: "\"The wind howled. Branches cracked and fell. Mum would not let anyone go outside.\"", tiers: [
+        { type: "tiers", do: "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3.", title: "Pick the proof", q: "\"The wind howled. Branches cracked and fell. Mum would not let anyone go outside.\"", tiers: [
             { q: "Point: it is stormy. Which words prove it?", a: "\"The wind howled\" (or \"Branches cracked and fell\")." },
             { q: "Point: Mum thinks it is dangerous. Quote the proof and say why it proves it.", a: "\"Mum would not let anyone go outside\": she is keeping them safe, so she thinks it is dangerous." },
             { q: "Point: the writer makes the storm seem alive. Quote the word that does it, and explain.", a: "\"Howled\": wind cannot howl, animals do, so it sounds like a wild creature." }
           ],
           say: "Short quotes only. Underline the words on the board with D (draw)." },
-        { type: "tiers", title: "Explain it", q: "\"Ava checked the clock for the fifth time and tapped her foot.\"", tiers: [
+        { type: "tiers", do: "Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it.", title: "Explain it", q: "\"Ava checked the clock for the fifth time and tapped her foot.\"", tiers: [
             { q: "Ava is waiting for something. Which two clues show it?", a: "Checking the clock, and tapping her foot." },
             { q: "Finish the explanation: \"Checking the clock five times shows...\"", a: "...she is impatient: she keeps wanting to know how long is left." },
             { q: "Write a full point, quote and explanation about how Ava feels.", a: "Ava is impatient. \"Checked the clock for the fifth time\" shows she cannot stop thinking about the time, so she wants the wait to be over." }

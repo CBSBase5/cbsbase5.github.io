@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* an L shaped room on squared paper, split into two rectangles (u px per metre) */
 function lroom(split){
@@ -81,8 +88,8 @@ window.B5LESSON = {
       "b": "Paint a whole house",
       "twist": "Both need area: carpet for floors, paint for walls. Painters subtract windows and doors.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("house", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("bolt", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -151,7 +158,8 @@ window.B5LESSON = {
               "q": "Show two different ways to split the L shaped room into rectangles, and check both give 54.",
               "a": "Across: 6 x 4 + 10 x 3 = 54. Down: 6 x 7 + 4 x 3 = 42 + 12 = 54."
             }
-          ]
+          ],
+          "do": "Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it."
         },
         {
           "type": "tiers",
@@ -169,7 +177,8 @@ window.B5LESSON = {
               "q": "22 packs at 18.50 each, plus 10% for waste rounded up to whole packs. Total cost?",
               "a": "22 + 2.2 = 24.2, round to 25 packs: 25 x 18.50 = 462.50 pounds."
             }
-          ]
+          ],
+          "do": "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share."
         },
         {
           "type": "hot",
@@ -256,7 +265,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Decorating, flooring, turfing a garden, tiling a bathroom: every job starts with area and ends with a shopping list.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#e0ecf8"/>' + I("map", 280, 330, 2.6)),
+    "art": rw("map"),
     "do": {
       "how": "think",
       "ask": "What would you redo in your room?",

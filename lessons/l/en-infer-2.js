@@ -66,13 +66,13 @@ window.B5LESSON = {
     {
       kind: "explore", title: "Read between the lines.", mins: 13,
       slides: [
-        { type: "tiers", title: "What does it suggest?", tiers: [
+        { type: "tiers", do: "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3.", title: "What does it suggest?", tiers: [
             { q: "Sam slammed the door and threw his bag on the floor. How is Sam feeling?", a: "Angry or upset. Slamming and throwing are the clues." },
             { q: "The shop was empty. Dust sat on the shelves and the sign said Closing Down. What has happened to the shop?", a: "It has lost its customers and is shutting for good." },
             { q: "\"Lovely,\" said Mia, pushing the plate away with one finger. What does Mia really think of the food, and which two clues tell you?", a: "She does not like it. Pushing it away, and only using one finger, say the opposite of 'lovely'." }
           ],
           say: "Push for the clue every time: 'how do you know?'" },
-        { type: "tiers", title: "Join the dots", tiers: [
+        { type: "tiers", do: "Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it.", title: "Join the dots", tiers: [
             { q: "The bins were full. A fox was in the garden. What happened in the night?", a: "The fox went through the bins." },
             { q: "Line 1: Leo had been training every morning for months. Line 5: he crossed the line first and burst into tears. What do the two lines add up to?", a: "His hard work paid off and he is happy (happy tears)." },
             { q: "Early on: the captain checks the lifeboats twice. Later: the ship's lights flicker. What is the writer setting up, and what will you predict?", a: "Danger: the ship is in trouble, and the lifeboats will be needed." }

@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* four formats as four pieces of paper */
 function formats(build){
@@ -65,8 +72,8 @@ window.B5LESSON = {
       "b": "Write a diary from the bottom of the sea",
       "twist": "Either way, the format would be the same as on Earth: a postcard is short and chatty, a diary has dates and feelings.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("pencil", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("boat", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -135,7 +142,8 @@ window.B5LESSON = {
               "q": "You want strangers online to know what a city is like to visit, day by day. Which format, and name two features it needs.",
               "a": "A travelogue (or travel blog): place headings or days, and descriptions of what you saw and did."
             }
-          ]
+          ],
+          "do": "Point at your level. First person to stand up with an answer gets to say it."
         },
         {
           "type": "tiers",
@@ -153,7 +161,8 @@ window.B5LESSON = {
               "q": "How would a travelogue for your mates sound different from one for a tourist website?",
               "a": "Mates: chatty, jokes, slang. Website: clearer, more facts, still friendly but tidier."
             }
-          ]
+          ],
+          "do": "Pick a level and say your answer out loud together when Jay says go. Then switch level and try another."
         },
         {
           "type": "hot",
@@ -240,7 +249,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Emails to college, a CV, a complaint, a review: picking the right format is half the job.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#f2e4f6"/>' + I("phone", 280, 330, 2.6)),
+    "art": rw("phone"),
     "do": {
       "how": "think",
       "ask": "Which format would you use to ask for a refund?",

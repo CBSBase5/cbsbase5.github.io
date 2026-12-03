@@ -256,10 +256,19 @@ R.wordle = function(f){
     (w.done && w.won ? '<svg viewBox="-40 -50 200 110" style="width:250px">' + (SCHOOL ? A.bird(10, 20, 1.3) + A.bubble(42, -40, 120, 50, "Nailed it.", 18) : A.jay(0, 10, 1.2) + A.bubble(42, -40, 120, 50, "Outrageous.", 18)) + '</svg>' : "") + '</div></div></div>';
 };
 
+/* 3 Dec 2026: a Would you rather with no pictures gets icons that match its words */
+var ICW = [["pizza","pizza"],["food","pizza"],["eat","pizza"],["book","book"],["read","book"],["story","book"],["write","pencil"],["draw","pencil"],["clue","glass"],["secret","glass"],["say","speech"],["talk","speech"],["told","speech"],["honest","speech"],["hot","thermo"],["cold","thermo"],["time","clock"],["late","clock"],["early","clock"],["money","coin"],["pound","coin"],["house","house"],["home","house"],["room","house"],["ball","ball"],["football","ball"],["sport","ball"],["bus","bus"],["train","train"],["walk","walk"],["bike","bike"],["map","map"],["trip","map"],["phone","phone"],["text","phone"],["online","phone"],["rain","cloud"],["weather","cloud"],["sea","boat"],["boat","boat"],["friend","heart"],["love","heart"],["kind","heart"],["help","heart"],["fire","fire"],["climb","mountain"],["hill","mountain"],["tree","tree"],["forest","tree"],["win","star"],["best","star"],["number","calc"],["sum","calc"],["measure","ruler"]];
+function wyrIcon(txt, avoid){
+  var t = String(txt || "").toLowerCase();
+  for(var i = 0; i < ICW.length; i++) if(t.indexOf(ICW[i][0]) > -1 && ICW[i][1] !== avoid) return ICW[i][1];
+  var fb = ["star", "bolt", "globe", "heart", "clock", "book"], k = t.length % fb.length;
+  return fb[k] !== avoid ? fb[k] : fb[(k + 1) % fb.length];
+}
 R.wyr = function(f){
   var t = tally(f, 2), rev = S.rev[fi];
+  var ia = wyrIcon(f.d.a), ib = wyrIcon(f.d.b, ia);
   var o = function(i, key){
-    var art = f.d["art" + key] || "";
+    var art = f.d["art" + key] || (A.icon ? A.svg("-110 -120 220 150", '<g class="' + (i ? "sway" : "float") + '">' + A.icon(i ? ib : ia, 0, 0, 1.4) + '</g>') : "");
     return '<div class="opt' + (rev ? " chosen" : "") + '" data-o="' + i + '">' + E(f.path + "." + key.toLowerCase(), "div", "", "") + (art ? art : "") +
       '<div class="count">' + (t[i] || "") + '</div><button class="minus" data-minus="' + i + '" aria-label="One less">-</button></div>';
   };
@@ -412,8 +421,20 @@ R.deeper = function(f){
     (rev && s.a ? '<div class="why"><span class="who">One good answer</span>' + E(f.path + ".a", "span", "") + '</div>'
       : '<p class="hint">Think on your own, talk it over with someone, then share. Next shows one good answer. Skipping it is fine.</p>');
 };
+/* 3 Dec 2026: a long question arrives first on its own, for a free guess out loud;
+   the options come on the next click, so there is never a wall of words at once */
+function optsWait(f){
+  if(editing || f.k !== "predict" || f.exit || f.check || S.rev[fi] || (S.optShow && S.optShow[fi])) return false;
+  var s = f.d, n = plainW(s.q) + plainW(s.title) + (s.opts || []).reduce(function(a, o){ return a + plainW(typeof o === "string" ? o : o.t); }, 0);
+  return n > 30 && !(s.opts || []).some(function(o){ return o && o.art; });
+}
 R.predict = function(f){
   var s = f.d, opts = s.opts || [], t = tally(f, opts.length), rev = S.rev[fi], ord = optOrder(f, opts);
+  if(optsWait(f)){
+    return '<p class="kicker">Guess first</p>' + (s.title ? E(f.path + ".title", "h1", "ft small", "") : "") + E(f.path + ".q", "p", "lead qbig", "") +
+      '<div class="guess"><b>Free guess</b> Anyone fancy a guess out loud, before the options? Any answer is a good start.</div>' +
+      '<p class="hint">Next shows the ' + opts.length + ' options.</p>';
+  }
   var kick = f.exit ? (s.spicy ? "Spicy one, if you fancy it" : "Exit vote " + f.exit + " of " + f.of) : f.check ? "Quick check" : (s.kicker || "Guess first");
   var cls = opts.length === 3 ? "n3" : opts.length === 2 ? "n2" : opts.length >= 4 ? "n4" : "";
   var big = opts.some(function(o){ return o && o.art; });
@@ -480,8 +501,8 @@ R.tiers = function(f){
     '<div class="tiers">' + (s.tiers || []).map(function(t, i){
       return '<div class="tier" style="--tc:' + TIERC[i % 3] + '"><span class="tname">' + esc(names[i] || "") + '</span>' +
         E(f.path + ".tiers." + i + ".q", "div", "tq2", "") + (t.fig ? '<div class="tfig">' + t.fig + '</div>' : "") +
-        (rev ? '<div class="tans"><b>Answer</b> ' + E(f.path + ".tiers." + i + ".a", "span", "", "") + '</div>' : "") + '</div>';
-    }).join("") + '</div>' +
+        (rev || (S.tierRev && S.tierRev[fi + "." + i]) ? '<div class="tans"><b>Answer</b> ' + E(f.path + ".tiers." + i + ".a", "span", "", "") + '</div>' : '<button type="button" class="tshow" data-ti="' + i + '">Show this answer</button>') + '</div>';
+    }).join("") + '</div>' + (s.do && !rev ? '<div class="tdo"><b>Your turn</b> ' + esc(s.do) + '</div>' : "") +
     (rev ? (s.why ? '<div class="why"><span class="who">So</span>' + E(f.path + ".why", "span", "") + '</div>' : "")
       : '<p class="hint">Pick a level, have a go (in your head, on paper or out loud), then Next shows all three answers. Changing level is fine.</p>');
 };
@@ -540,7 +561,7 @@ R.make = function(f){
     var low = here.indexOf(st.open.who) >= 3;
     pick = '<div class="mkpick' + (low ? " top" : "") + '"><p><b>' + esc(st.open.who) + '</b>, ' + esc(String(fx.label || "").toLowerCase()) + '</p>' +
       (fx.opts || []).map(function(o, i){ return '<button type="button" data-mo="' + i + '">' + esc(o) + '</button>'; }).join("") +
-      '<input class="mkin" type="text" maxlength="60" placeholder="' + (fx.opts && fx.opts.length ? "Or type their own" : "Type it here") + '" value=""><span class="small">Enter to keep it, Esc to close</span></div>';
+      '<input class="mkin" type="text" maxlength="60" placeholder="' + (fx.opts && fx.opts.length ? "Or type their own" : "Type it here") + '" value=""><button type="button" class="mkall">Same for everyone</button><span class="small">Picks move down to the next person. Esc to close.</span></div>';
   }
   return '<p class="kicker mkk">Make it together</p>' + E(f.path + ".title", "h1", "ft small", "") +
     (s.intro ? E(f.path + ".intro", "p", "lead mkintro", "") : "") +
@@ -549,7 +570,26 @@ R.make = function(f){
 };
 function bindMake(el, f){
   var st = makeState(f);
-  function set(w, fid, v){ st.rows[w] = st.rows[w] || {}; if(v) st.rows[w][fid] = v; else delete st.rows[w][fid]; st.open = null; makeSave(f); redraw(); }
+  /* 3 Dec 2026: a pick moves straight down to the next student in the same column, so going round the room is one tap each */
+  function nextWho(w, fid){
+    var hs = $$(".mkcell", el).map(function(c){ return c.getAttribute("data-mw"); }).filter(function(x, i, a){ return a.indexOf(x) === i; }), i = hs.indexOf(w);
+    for(var k = i + 1; k < hs.length; k++){ var r = st.rows[hs[k]] || {}; if(!r[fid]) return hs[k]; }
+    return null;
+  }
+  function set(w, fid, v){
+    st.rows[w] = st.rows[w] || {}; if(v) st.rows[w][fid] = v; else delete st.rows[w][fid];
+    var nx = v ? nextWho(w, fid) : null; st.open = nx ? { who: nx, fid: fid } : null;
+    makeSave(f); redraw();
+    if(nx){ var inp2 = $(".mkin", frameEl()); if(inp2) try{ inp2.focus({ preventScroll: true }); }catch(x){} }
+  }
+  var allb = $(".mkall", el);
+  if(allb) allb.addEventListener("click", function(e){
+    e.stopPropagation(); var fid = st.open.fid, v = st.rows[st.open.who] && st.rows[st.open.who][fid];
+    var ti = $(".mkin", el), typed = ti ? ti.value.replace(/\s+/g, " ").trim() : "", val = typed || v;
+    if(!val){ if(ti){ ti.placeholder = "Type the shared answer first, then Same for everyone"; try{ ti.focus(); }catch(x){} } return; }
+    $$(".mkcell", el).forEach(function(c){ var w = c.getAttribute("data-mw"); if(c.getAttribute("data-mf") !== fid) return; st.rows[w] = st.rows[w] || {}; if(!st.rows[w][fid]) st.rows[w][fid] = val; });
+    st.open = null; makeSave(f); redraw();
+  });
   $$(".mkcell", el).forEach(function(c){
     c.addEventListener("click", function(e){
       e.stopPropagation();
@@ -805,6 +845,7 @@ function pending(){
   var f = frames[fi], el = frameEl();
   if(!f || !el) return false;
   if(f.k === "show" || f.k === "realworld") return (S.step[fi] || 0) < maxStep(el);
+  if(f.k === "predict" && optsWait(f)) return true;
   if(f.k === "predict") return !S.rev[fi] && (f.d.a != null || f.d.why);
   if(f.k === "vote") return !S.rev[fi] && !!f.d.why;
   if(f.k === "hot") return !S.rev[fi] && !!f.d.flip;
@@ -833,6 +874,7 @@ function burst(el){
 }
 function doPending(){
   var f = frames[fi];
+  if(f.k === "predict" && optsWait(f)){ S.optShow = S.optShow || {}; S.optShow[fi] = 1; redraw(); return; }
   if(f.k === "show" || f.k === "realworld"){ S.step[fi] = (S.step[fi] || 0) + 1; showSteps(frameEl()); return; }
   if(f.k === "sort"){ checkSort(); burst($(".bins", frameEl())); return; }
   if(f.k === "recap"){ var sh = S.recap[fi] = S.recap[fi] || {}; for(var i = 0; i < f.d.items.length; i++) if(!sh[i]){ sh[i] = true; break; } redraw(); return; }
@@ -932,6 +974,7 @@ function bindFrame(el, f){
   $$("[data-here]", el).forEach(function(b){ b.addEventListener("click", function(){ toggleHere(b.dataset.here); redraw(); }); });
   if(f.k === "sort") bindSort(el);
   if(f.k === "make") bindMake(el, f);
+  if(f.k === "tiers") $$(".tshow", el).forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); S.tierRev = S.tierRev || {}; S.tierRev[fi + "." + b.getAttribute("data-ti")] = 1; redraw(); }); });
   $$(".polaroid", el).forEach(function(p){ p.addEventListener("click", function(e){ if(editing) return; e.stopPropagation(); p.classList.toggle("big"); }); });
 }
 

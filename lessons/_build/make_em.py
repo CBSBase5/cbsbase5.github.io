@@ -10,7 +10,7 @@ together, real world, exit votes, the big question.
 
     python3 lessons/_build/make_em.py [spec ...]    ASCII only.
 """
-import importlib.util, json, os, sys
+import importlib.util, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "l")
@@ -46,10 +46,45 @@ HEAD = """/* ==========================================================
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 %(helpers)s
 window.B5LESSON = %(body)s;
 })();
 """
+
+
+ICON_WORDS = [("pizza", "pizza"), ("chip", "pizza"), ("food", "pizza"), ("book", "book"), ("read", "book"), ("story", "book"), ("write", "pencil"), ("letter", "pencil"),
+    ("diary", "pencil"), ("paragraph", "pencil"), ("punctuat", "pencil"), ("detective", "glass"), ("clue", "glass"), ("check", "glass"), ("say", "speech"), ("talk", "speech"),
+    ("argument", "speech"), ("question", "speech"), ("hot", "thermo"), ("cold", "thermo"), ("degree", "thermo"), ("measure", "ruler"), ("ruler", "ruler"), ("metre", "ruler"),
+    ("time", "clock"), ("hour", "clock"), ("minute", "clock"), ("late", "clock"), ("calculat", "calc"), ("sum", "calc"), ("times", "calc"), ("number", "calc"), ("house", "house"),
+    ("room", "house"), ("home", "house"), ("carpet", "house"), ("paint", "house"), ("football", "ball"), ("ball", "ball"), ("sport", "ball"), ("money", "coin"), ("pound", "coin"),
+    ("price", "coin"), ("wage", "coin"), ("bill", "coin"), ("bus", "bus"), ("train", "train"), ("walk", "walk"), ("bike", "bike"), ("cycl", "bike"), ("map", "map"), ("trip", "map"),
+    ("road", "map"), ("journey", "map"), ("phone", "phone"), ("text", "phone"), ("online", "phone"), ("rain", "cloud"), ("weather", "cloud"), ("sea", "boat"), ("boat", "boat"),
+    ("love", "heart"), ("friend", "heart"), ("win", "star"), ("best", "star"), ("calculator", "calc"), ("know", "glass"), ("trick", "star")]
+FALLBACK = ["star", "bolt", "globe", "book", "heart", "clock"]
+
+
+def pick_icon(text, avoid=None):
+    t = (text or "").lower()
+    for k, ic in ICON_WORDS:
+        if k in t and ic != avoid:
+            return ic
+    for ic in FALLBACK[(len(t) % len(FALLBACK)):] + FALLBACK:
+        if ic != avoid:
+            return ic
+
+
+TIER_DO = ["Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it.",
+           "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share.",
+           "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3.",
+           "Point at your level. First person to stand up with an answer gets to say it.",
+           "Pick a level and say your answer out loud together when Jay says go. Then switch level and try another."]
 
 
 def build(spec_name):
@@ -76,7 +111,17 @@ def build(spec_name):
         body["sections"] = secs
         w = body["warm"].get("wyr")
         if w and "artA" not in w:
-            w["artA"] = J('opt(I("star", 0, 0, 1.3))'); w["artB"] = J('opt(I("bolt", 0, 0, 1.3))')
+            ia = pick_icon(w["a"]); ib = pick_icon(w["b"], ia)
+            w["artA"] = J('opt(\'<g class="float">\' + I("%s", 0, 0, 1.4) + \'</g>\')' % ia); w["artB"] = J('opt(\'<g class="sway">\' + I("%s", 0, 0, 1.4) + \'</g>\')' % ib)
+        k = 0
+        for sec in secs:
+            for sl in sec["slides"]:
+                if isinstance(sl, dict) and sl.get("type") == "tiers" and "do" not in sl:
+                    sl["do"] = TIER_DO[(k + len(L["id"])) % len(TIER_DO)]; k += 1
+        rwd = L["realworld"]
+        m = re.search(r'I\("([a-z]+)", 280, 3[0-9]0, 2\.[0-9]\)', str(rwd.get("art", "")))
+        if m:
+            rwd["art"] = J('rw("%s")' % m.group(1))
         mk = dict(L["make"])
         mk.setdefault("say", "Go round. Passing is fine.")
         body["make"] = mk

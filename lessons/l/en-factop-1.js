@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* two bins: things you can check, things someone thinks */
 function bins(items, build){
@@ -64,8 +71,8 @@ window.B5LESSON = {
       "b": "Only ever hear opinions",
       "twist": "Facts with no opinions would be very boring: no reviews, no arguments about films. Opinions with no facts would be chaos.",
       "say": "Hands up for a side.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("globe", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("clock", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -145,7 +152,8 @@ window.B5LESSON = {
               "q": "\"Most people say the new film is boring.\" Fact or opinion? Careful.",
               "a": "It is a fact that people said it (you could survey them), but 'boring' is their opinion."
             }
-          ]
+          ],
+          "do": "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share."
         },
         {
           "type": "tiers",
@@ -163,7 +171,8 @@ window.B5LESSON = {
               "q": "The first bus ran in Britain in 1824. How would you check, and which source would you trust?",
               "a": "Look it up: a museum or history site is more trustworthy than a random post."
             }
-          ]
+          ],
+          "do": "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3."
         },
         {
           "type": "hot",
@@ -249,7 +258,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Adverts, reviews, the news and online posts mix facts and opinions all the time. Knowing which is which means nobody can fool you.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#f2e4f6"/>' + I("phone", 280, 330, 2.6)),
+    "art": rw("phone"),
     "do": {
       "how": "think",
       "ask": "An advert says 'the best trainers ever made'. Fact or opinion?",

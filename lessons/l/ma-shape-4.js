@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* an L shaped room on squared paper, split into two rectangles (u px per metre) */
 function lroom(split){
@@ -81,8 +88,8 @@ window.B5LESSON = {
       "b": "Walk somewhere new with no map scale",
       "twist": "Both go wrong fast. Guessing 300 ml instead of 200 ml, or 2 km instead of 20.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("book", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("walk", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -151,7 +158,8 @@ window.B5LESSON = {
               "q": "A scale goes 0 to 1 kg in 4 steps. The arrow is halfway between the 2nd and 3rd step. Reading?",
               "a": "Steps are 250 g: between 500 and 750, so 625 g."
             }
-          ]
+          ],
+          "do": "Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it."
         },
         {
           "title": "The map scale",
@@ -180,7 +188,8 @@ window.B5LESSON = {
               "q": "Scale 1 : 25,000. 8 cm on the map. Real distance in km?",
               "a": "8 x 25,000 = 200,000 cm = 2 km."
             }
-          ]
+          ],
+          "do": "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share."
         }
       ],
       "check": {
@@ -264,7 +273,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Cooking, medicine spoons, petrol gauges, and walking routes: reading the scale right keeps things safe.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#e0ecf8"/>' + I("map", 280, 330, 2.6)),
+    "art": rw("map"),
     "do": {
       "how": "think",
       "ask": "Where would a wrong reading be dangerous?",

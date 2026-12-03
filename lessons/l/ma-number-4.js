@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* an array of dots: r rows of c */
 function arr(r, c, label){
@@ -65,8 +72,8 @@ window.B5LESSON = {
       "b": "Be exactly right half the time",
       "twist": "Engineers and shoppers mostly pick the first. Exactly right half the time means you never know which half.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("clock", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("star", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -162,7 +169,8 @@ window.B5LESSON = {
               "q": "Estimate 0.48 x 612 / 0.29.",
               "a": "0.5 x 600 / 0.3 = 300 / 0.3 = 1,000."
             }
-          ]
+          ],
+          "do": "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share."
         },
         {
           "type": "tiers",
@@ -180,7 +188,8 @@ window.B5LESSON = {
               "q": "A bill says 7 meals at 12.85 cost 189.95. Check it two ways.",
               "a": "Estimate 7 x 13 = 91, so 189.95 is about double: wrong. Exact: 7 x 12.85 = 89.95."
             }
-          ]
+          ],
+          "do": "Have a go on paper or a mini whiteboard. Hold it up when Jay counts down from 3."
         },
         {
           "type": "hot",
@@ -266,7 +275,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "GCSE and Functional Skills papers give marks for estimates, and every till receipt and bank statement deserves a quick estimate.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#e0ecf8"/>' + I("coin", 280, 330, 2.6)),
+    "art": rw("coin"),
     "do": {
       "how": "think",
       "ask": "When did you last check a receipt?",

@@ -68,9 +68,14 @@ def check_make(page, errors, lid):
         errors.append("%s: make row has no cell" % lid)
         return
     cell.click()
-    opt = page.query_selector("#stage .mkpick button")
+    opt = page.query_selector("#stage .mkpick button[data-mo]")
     if opt:
         opt.click()
+        if len(rows) > 1:
+            nxt = page.evaluate("() => { const p = document.querySelector('#stage .mkpick b'); return p ? p.textContent : ''; }")
+            second = page.evaluate("() => document.querySelectorAll('#stage .mkrow .mkwho')[1].textContent")
+            if nxt != second:
+                errors.append("%s: after a pick the picker did not move down to %s (got %r)" % (lid, second, nxt))
     else:
         inp = page.query_selector("#stage .mkin")
         if inp is None:

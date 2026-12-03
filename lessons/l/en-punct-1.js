@@ -9,6 +9,13 @@
 var A = window.LART, E = window.EMART, S = A.svg, T = A.T, P = A.person, I = A.icon;
 var INK = "#0a2f38", TEAL = "#007291", ORANGE = "#ef7724", YELLOW = "#ffc247", PINK = "#e2557a", PURPLE = "#8a3fa0", BLUE = "#1f6fb8", GREEN = "#1e9e5a", CREAM = "#fffdf8", HL = "#ffe58a", HL2 = "#cdeefa", HL3 = "#f9d2dd";
 function opt(inner, vb){ return S(vb || "-110 -120 220 150", inner); }
+/* a real world scene: a street, someone using it, Bonnie, and the thing itself on a big tile */
+function rw(ic){
+  var g = A.scene(560, 420, { ground: 360, time: "day", sun: [490, 70] });
+  g += '<g class="float"><circle cx="360" cy="190" r="96" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/>' + I(ic, 360, 250, 1.5) + '</g>';
+  g += P(150, 370, 1.35, { pose: "point", top: ORANGE, hat: "cap", hatCol: TEAL, mood: "happy" }) + A.bonnie(250, 366, 0.5, "happy");
+  return S("0 0 560 420", g);
+}
 
 /* punctuation as road signs: full stop = stop sign, comma = give way, ? and ! */
 function roadsigns(build){
@@ -62,8 +69,8 @@ window.B5LESSON = {
       "b": "Read a menu IN CAPITALS ONLY",
       "twist": "Capitals everywhere feels like shouting. No full stops feels like someone talking without breathing. Both are tiring.",
       "say": "Hands up.",
-      "artA": opt(I("star", 0, 0, 1.3)),
-      "artB": opt(I("bolt", 0, 0, 1.3))
+      "artA": opt('<g class="float">' + I("book", 0, 0, 1.4) + '</g>'),
+      "artB": opt('<g class="sway">' + I("heart", 0, 0, 1.4) + '</g>')
     }
   },
   "opener": [
@@ -172,7 +179,8 @@ window.B5LESSON = {
               "q": "we went to cardiff it rained all day bonnie did not care",
               "a": "We went to Cardiff. It rained all day. Bonnie did not care."
             }
-          ]
+          ],
+          "do": "Hold up 1, 2 or 3 fingers for your level, then have a go in your head. Thumbs up when you have it."
         },
         {
           "type": "tiers",
@@ -190,7 +198,8 @@ window.B5LESSON = {
               "q": "\"Bonnie ran, she grabbed the ball, she ran home.\" What is wrong, and fix it.",
               "a": "Commas are joining full sentences (a comma splice). Bonnie ran. She grabbed the ball. She ran home. (Or use and.)"
             }
-          ]
+          ],
+          "do": "Pick a level, whisper your answer to the person next to you, then Jay picks someone to share."
         },
         {
           "type": "hot",
@@ -277,7 +286,7 @@ window.B5LESSON = {
   "realworld": {
     "title": "Where you'd use this",
     "text": "Forms, job applications and emails to college: capitals and full stops are the first thing people notice.",
-    "art": S("0 0 560 420", '<rect width="560" height="420" fill="#f2e4f6"/>' + I("briefcase", 280, 330, 2.6)),
+    "art": rw("briefcase"),
     "do": {
       "how": "think",
       "ask": "Where do you need perfect capitals this year?",
