@@ -180,6 +180,11 @@ ICONS = {
         '<rect x="26.5" y="26" width="11" height="26" rx="3" fill="%s"/>' % T +
         '<rect x="42" y="13" width="11" height="39" rx="3" fill="%s"/>' % O +
         '<path d="M8 55H56" stroke="%s" stroke-width="3.5" stroke-linecap="round"/>' % K),
+    "icons/assessments": (P,
+        '<rect x="13" y="12" width="38" height="45" rx="6" fill="%s"/>' % T +
+        '<rect x="23" y="7" width="18" height="10" rx="4" fill="%s"/>' % O +
+        '<path d="M21 32l7 7 14-15" fill="none" stroke="%s" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' % P +
+        '<path d="M21 48H43" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % C),
     "icons/trips": (P,
         '<path d="M8 54q9-7 18-2t18 0 12-4" fill="none" stroke="%s" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 6.5"/>' % T +
         '<path d="M32 50C21 37 17 31 17 24a15 15 0 0 1 30 0c0 7-4 13-15 26Z" fill="%s"/>' % O +

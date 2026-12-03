@@ -68,6 +68,7 @@ ICON_MAP = [
     ("/parents/", "/icons/parents.svg"),
     ("/guest/", "/icons/parents.svg"),
     ("/baselines/", "/icons/baselines.svg"),
+    ("/assessments/", "/icons/assessments.svg"),
     ("/trips/", "/icons/trips.svg"),
     ("/studio5/", "/icons/studio5.svg"),
     ("/tools/", "/icons/tools.svg"),

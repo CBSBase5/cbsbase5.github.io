@@ -101,7 +101,7 @@ var B5ICON_MAP = [
   ["/practice/chip-run.html", "chip-run"], ["/practice/chess.html", "chess"],
   ["/lp/type-rex", "type-rex"], ["/jt/", "dugout"], ["/lw/boxman-2.html", "boxman-2"], ["/lw/boxman/", "boxman"], ["/games/boxman/", "boxman"],
   ["/games/", "vault"], ["/practice/", "practice"], ["/projects/", "projects"], ["/lessons/", "lessons"], ["/teacher/", "staff"], ["/paper/", "paper"], ["/nojay/", "nojay"],
-  ["/cc/", "cc"], ["/parents/", "parents"], ["/guest/", "parents"], ["/baselines/", "baselines"],
+  ["/cc/", "cc"], ["/parents/", "parents"], ["/guest/", "parents"], ["/baselines/", "baselines"], ["/assessments/", "assessments"],
   ["/trips/", "trips"], ["/studio5/", "studio5"], ["/tools/", "tools"], ["/wall/", "wall"], ["/ideas/", "ideas"],
   ["/my-targets.html", "targets"]
 ];

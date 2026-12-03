@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maths check: Foundation 3, calculators, estimates and angles</title>
+<title>Maths check: Foundation 2, number and measure</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/icons/baselines.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/assessments.svg" type="image/svg+xml">
 <script src="/data/b5site.js?v=8"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1285,156 +1285,195 @@ document.addEventListener('DOMContentLoaded', boot);
 
 </script>
 <script>
-/* Foundation 3: calculators, estimating and angles */
+/* Foundation 2: number facts, multiples, factors and measure */
 (function(){
-var SV=A2.svg, INK='#0a2f38', X='\u00d7', D='\u00f7', M='\u2212', DEG='\u00b0';
-/* The paper says 24 packs of 12 (288 pencils) with 540 used, which cannot happen.
-   54 packs keeps the 540: 648 - 540 = 108. Change PACKS here if Jay prefers another fix. */
-var PACKS=54, PENCILS_USED=540;
+var SV=A2.svg, INK='#0a2f38', FONT='font-family="Atkinson Hyperlegible, Arial" font-weight="700"';
+var X='\u00d7', D='\u00f7', M='\u2212';
+function rng(a,b,s){ var o=[]; for(var i=a;i<=b;i+=s) o.push(i); return o; }
 
-function rad(d){ return d*Math.PI/180; }
-function P2(vx,vy,deg,len){ return [vx+len*Math.cos(rad(deg)), vy-len*Math.sin(rad(deg))]; }
-function dirTo(a,b){ return Math.atan2(-(b[1]-a[1]), b[0]-a[0])*180/Math.PI; }
-function n360(d){ d%=360; return d<0?d+360:d; }
-function lbl(x,y,t,fs){ return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-family="Archivo, Arial" font-weight="800" font-size="'+(fs||34)+'" fill="'+INK+'">'+t+'</text>'; }
-function mark(v,a1,a2,r,fill,text,lr,fs){ var mid=a1+n360(a2-a1)/2, p=P2(v[0],v[1],mid,lr||r+28);
-  return '<path d="'+A2.arcPath(v[0],v[1],r,a1,a1+n360(a2-a1))+'" fill="'+fill+'" stroke="'+INK+'" stroke-width="1.6" stroke-opacity=".6"/>'+lbl(p[0],p[1],text,fs); }
-function seg(a,b,w){ return '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+INK+'" stroke-width="'+(w||4)+'" stroke-linecap="round"/>'; }
-function dot(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="8" fill="#e3e3e3"/>'; }
-function cornerMark(v, toA, toB, r, fill, text){ return mark(v, dirTo(v,toA), dirTo(v,toB), r, fill, text, r+34, 32); }
-var BLUE='rgba(32,173,202,.45)', PINK='rgba(239,119,36,.35)', GREEN='rgba(76,154,106,.4)', PURP='rgba(142,90,155,.35)';
-
-/* 4a: straight line */
-function straight(){ var v=[400,290], s='';
-  s+=mark(v,125,235,62,PINK,'110'+DEG,104)+mark(v,55,125,62,BLUE,'b',96);
-  var e1=P2(v[0],v[1],55,300), e2=P2(v[0],v[1],235,300), e3=P2(v[0],v[1],125,260);
-  s+=seg(e2,e1)+seg(v,e3)+dot(e1)+dot(e2)+dot(e3);
-  return SV('0 0 800 560', s); }
-/* 4a: angles round a point */
-function point(){ var v=[420,290], dirs=[23,88,163,253], s='';
-  s+=mark(v,23,88,70,PURP,'a',104)+mark(v,88,163,70,GREEN,'75'+DEG,110)+mark(v,163,253,70,BLUE,'90'+DEG,110)+mark(v,253,383,70,PINK,'130'+DEG,112);
-  dirs.forEach(function(d){ var e=P2(v[0],v[1],d,250); s+=seg(v,e)+dot(e); });
-  return SV('0 0 840 580', s); }
-function inter(p,a1,q,a2){ var d1=[Math.cos(rad(a1)),-Math.sin(rad(a1))], d2=[Math.cos(rad(a2)),-Math.sin(rad(a2))];
-  var den=d1[0]*d2[1]-d1[1]*d2[0], t=((q[0]-p[0])*d2[1]-(q[1]-p[1])*d2[0])/den; return [p[0]+t*d1[0], p[1]+t*d1[1]]; }
-function polyFill(pts){ return '<polygon points="'+pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')+'" fill="#d7f1f7" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>'; }
-function triangle(){ var A=[90,460], B=[650,460], C=inter(A,62,B,180-48);
-  return SV('0 0 740 520', polyFill([A,B,C])+cornerMark(A,B,C,46,BLUE,'62'+DEG)+cornerMark(B,C,A,46,BLUE,'48'+DEG)+cornerMark(C,A,B,40,BLUE,'a')); }
-function quad(){ var L=[120,330], T=P2(L[0],L[1],45,390), Bm=P2(L[0],L[1],-45,330), R=inter(T,-45,Bm,60);
-  var s=polyFill([L,T,R,Bm])+cornerMark(L,Bm,T,40,BLUE,'90'+DEG)+cornerMark(T,L,R,40,BLUE,'90'+DEG)+cornerMark(Bm,R,L,40,BLUE,'75'+DEG)+cornerMark(R,T,Bm,40,BLUE,'a');
-  return SV('0 0 720 620', s); }
-function isos(){ var A=[90,420], B=[690,420], C=inter(A,40,B,140);
-  function tick(p,q){ var m=[(p[0]+q[0])/2,(p[1]+q[1])/2], d=dirTo(p,q)+90, a=P2(m[0],m[1],d,12), b=P2(m[0],m[1],d+180,12); return seg(a,b,3); }
-  return SV('0 0 780 480', polyFill([A,B,C])+cornerMark(A,B,C,52,BLUE,'40'+DEG)+cornerMark(B,C,A,52,BLUE,'40'+DEG)+cornerMark(C,A,B,40,BLUE,'a')+tick(A,C)+tick(B,C)); }
-function fracCard(){ return SV('0 0 220 220','<rect x="20" y="20" width="180" height="180" rx="22" fill="#fff6c9" stroke="'+INK+'" stroke-width="4" transform="rotate(-3 110 110)"/>'+lbl(110,72,'3',64)+'<line x1="70" y1="112" x2="150" y2="112" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>'+lbl(110,156,'4',64)); }
-function pencilsBig(){ var s=''; for(var i=0;i<6;i++){ s+='<g transform="translate('+(30+i*70)+' '+(i%2?18:8)+')"><rect width="60" height="80" rx="8" fill="#007291" stroke="'+INK+'" stroke-width="3"/>'+[0,1,2,3].map(function(k){ return '<rect x="'+(7+k*12)+'" y="-16" width="9" height="30" fill="'+['#f2b83b','#ef7724','#20adca','#4c9a6a'][k]+'" stroke="'+INK+'" stroke-width="1.5"/>'; }).join('')+lbl(30,48,'12',22).replace(INK,'#fff')+'</g>'; }
-  return SV('0 0 480 120', s); }
-
-/* protractor angle cards (match the angles on Jay's angle cards) */
-var ANG = {
-  a35:{deg:35, r1:0, vx:230, vy:330, len:380, home:[620,600]},
-  a90:{deg:90, r1:50, vx:300, vy:380, len:300, home:[620,600]},
-  a120:{deg:120, r1:10, vx:260, vy:360, len:330, home:[620,600]},
-  a250:{deg:250, r1:290, vx:330, vy:200, len:250, home:[620,600]}
-};
-function measureStep(id, key, type, estRange){
-  var a=ANG[key];
-  var other = a.deg<180 ? 180-a.deg : null;
-  return { id:id, prompt:'Angle a. What type of angle is it? Estimate it, then measure it.', sub:'Estimate first, then use the protractor.',
-    parts:[
-      {k:'row', parts:[
-        {k:'choice', id:'type', r:'Type of angle', label:'Type of angle', opts:[{v:'acute',t:'acute'},{v:'right',t:'right angle'},{v:'obtuse',t:'obtuse'},{v:'reflex',t:'reflex'}], ans:type},
-        {k:'num', id:'est', r:'Estimate', pre:'Estimate', preCls:'lbl', post:DEG, range:estRange}]},
-      {k:'protractor', id:'prot', r:'Protractor use', angle:{deg:a.deg, r1:a.r1, vx:a.vx, vy:a.vy, len:a.len, home:a.home, label:'a'}},
-      {k:'num', id:'meas', r:'Measured', pre:'Measured', preCls:'lbl', post:DEG, ans:a.deg, tol:2,
-        notes:function(n){ if(other!=null && Math.abs(n-other)<=2) return 'may have read the other scale'; if(a.deg>180 && Math.abs(n-(360-a.deg))<=2) return 'gave the angle inside, not the reflex angle'; return ''; }}
-    ]};
+/* pictures */
+function pencilPack(){
+  var s='<rect x="60" y="80" width="200" height="130" rx="12" fill="#007291" stroke="'+INK+'" stroke-width="4"/>';
+  for(var i=0;i<12;i++){ var x=72+i*15.5, c=['#f2b83b','#ef7724','#20adca','#4c9a6a','#8e5a9b'][i%5];
+    s='<g><rect x="'+x+'" y="'+(22+(i%3)*6)+'" width="12" height="80" fill="'+c+'" stroke="'+INK+'" stroke-width="2"/><path d="M'+x+' '+(22+(i%3)*6)+' L'+(x+6)+' '+(6+(i%3)*6)+' L'+(x+12)+' '+(22+(i%3)*6)+' Z" fill="#f6dcb8" stroke="'+INK+'" stroke-width="2"/></g>'+s;
+  }
+  s+='<rect x="90" y="120" width="140" height="56" rx="10" fill="#fffdf8" stroke="'+INK+'" stroke-width="3"/><text x="160" y="158" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="22" fill="'+INK+'">12 pencils</text>';
+  return SV('0 0 320 230', s);
 }
-function drawStep(id, deg){
-  return { id:id, prompt:'Draw an angle of '+deg+DEG+'.', sub:'The orange shading shows the angle you are drawing.',
-    parts:[{k:'draw', id:'draw', r:'Angle drawn', target:deg}] };
+function ribbonPic(){ return SV('0 0 200 120','<path d="M96 70 Q140 96 186 66 L192 86 Q144 118 92 92 Z" fill="url(#ribbonpat)" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><circle cx="66" cy="60" r="46" fill="url(#ribbonpat)" stroke="'+INK+'" stroke-width="3"/><circle cx="66" cy="60" r="30" fill="none" stroke="'+INK+'" stroke-width="1.5" opacity=".5"/><circle cx="66" cy="60" r="15" fill="#fffdf8" stroke="'+INK+'" stroke-width="3"/>'); }
+function ricePic(label){ return SV('0 0 200 150','<path d="M50 30 Q100 10 150 30 L165 130 Q100 145 35 130 Z" fill="#f3e9df" stroke="'+INK+'" stroke-width="4"/><path d="M50 30 Q60 50 72 34 Q86 52 100 32 Q114 52 128 34 Q140 50 150 30" fill="none" stroke="'+INK+'" stroke-width="3"/><rect x="58" y="62" width="84" height="44" rx="8" fill="#fff" stroke="'+INK+'" stroke-width="3"/><text x="100" y="84" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="17" fill="#007291">RICE</text>'+(label?'<text x="100" y="101" text-anchor="middle" '+FONT+' font-size="14" fill="'+INK+'">'+label+'</text>':'')); }
+function cupPic(){ return SV('0 0 200 150','<path d="M50 20 L150 20 L138 130 L62 130 Z" fill="url(#glass)" stroke="'+INK+'" stroke-width="4"/><path d="M54 50 L146 50 L138 130 L62 130 Z" fill="url(#water)"/><path d="M150 40 Q185 46 178 80 Q172 100 144 98" fill="none" stroke="'+INK+'" stroke-width="4"/>'); }
+function stopwatch(lbl){ return SV('0 0 160 170','<rect x="68" y="6" width="24" height="16" rx="4" fill="#ef7724" stroke="'+INK+'" stroke-width="3"/><circle cx="80" cy="96" r="64" fill="#fff" stroke="'+INK+'" stroke-width="5"/><circle cx="80" cy="96" r="54" fill="#e6f5f8"/>'+rng(0,11,1).map(function(i){ var a=i*30*Math.PI/180; return '<line x1="'+(80+48*Math.sin(a))+'" y1="'+(96-48*Math.cos(a))+'" x2="'+(80+54*Math.sin(a))+'" y2="'+(96-54*Math.cos(a))+'" stroke="'+INK+'" stroke-width="3"/>'; }).join('')+'<line x1="80" y1="96" x2="'+(80+40*Math.sin(2.2))+'" y2="'+(96-40*Math.cos(2.2))+'" stroke="#ef7724" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="96" r="6" fill="'+INK+'"/>'); }
+function digital(t){ return '<rect x="0" y="0" width="230" height="120" rx="20" fill="'+INK+'"/><rect x="14" y="14" width="202" height="92" rx="12" fill="#123f4a"/><text x="115" y="88" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="66" fill="#8ff0c0">'+t+'</text>'; }
+function clocks(){ return SV('0 0 640 160','<g transform="translate(20 20)">'+digital('3:15')+'</g><path d="M280 80 H360" stroke="#ef7724" stroke-width="8" stroke-linecap="round"/><path d="M345 62 L368 80 L345 98" fill="none" stroke="#ef7724" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(390 20)">'+digital('4:00')+'</g>'); }
+function dial(val){
+  var cx=230, cy=215, R=165, s='<rect x="40" y="355" width="380" height="40" rx="14" fill="#007291" stroke="'+INK+'" stroke-width="4"/><path d="M70 60 Q230 -10 390 60" fill="none" stroke="'+INK+'" stroke-width="0"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+18)+'" fill="#007291" stroke="'+INK+'" stroke-width="5"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#fff" stroke="'+INK+'" stroke-width="3"/>';
+  for(var g=0;g<1000;g+=25){ var a=g/1000*2*Math.PI, L=g%100===0?24:(g%50===0?16:9), sn=Math.sin(a), cs=Math.cos(a);
+    s+='<line x1="'+(cx+R*sn).toFixed(1)+'" y1="'+(cy-R*cs).toFixed(1)+'" x2="'+(cx+(R-L)*sn).toFixed(1)+'" y2="'+(cy-(R-L)*cs).toFixed(1)+'" stroke="'+INK+'" stroke-width="'+(g%100===0?3:1.8)+'"/>';
+    if(g%100===0) s+='<text x="'+(cx+(R-46)*sn).toFixed(1)+'" y="'+(cy-(R-46)*cs+8).toFixed(1)+'" text-anchor="middle" '+FONT+' font-size="22" fill="'+INK+'">'+g+'</text>'; }
+  var a=val/1000*2*Math.PI;
+  s+='<text x="'+cx+'" y="'+(cy+62)+'" text-anchor="middle" '+FONT+' font-size="22" fill="#5d7178">grams</text>';
+  s+='<line x1="'+(cx-28*Math.sin(a)).toFixed(1)+'" y1="'+(cy+28*Math.cos(a)).toFixed(1)+'" x2="'+(cx+(R-8)*Math.sin(a)).toFixed(1)+'" y2="'+(cy-(R-8)*Math.cos(a)).toFixed(1)+'" stroke="#ef7724" stroke-width="6" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#ef7724" stroke="'+INK+'" stroke-width="3"/>';
+  return SV('0 0 460 410', s);
 }
+function thermo(val){
+  var x=150, top=60, bot=470, lo=0, hi=40, sc=(bot-top)/(hi-lo), s='';
+  s+='<rect x="'+(x-34)+'" y="'+(top-30)+'" width="68" height="'+(bot-top+60)+'" rx="34" fill="#fff" stroke="'+INK+'" stroke-width="4"/>';
+  s+='<circle cx="'+x+'" cy="'+(bot+58)+'" r="34" fill="#ef7724" stroke="'+INK+'" stroke-width="4"/>';
+  s+='<rect x="'+(x-10)+'" y="'+(bot-(val-lo)*sc)+'" width="20" height="'+((val-lo)*sc+40)+'" fill="#ef7724"/>';
+  s+='<rect x="'+(x-10)+'" y="'+(top-10)+'" width="20" height="'+(bot-top+50)+'" rx="10" fill="none" stroke="'+INK+'" stroke-width="3"/>';
+  for(var t=lo;t<=hi;t++){ var y=bot-(t-lo)*sc, L=t%10===0?30:(t%5===0?22:12);
+    s+='<line x1="'+(x+14)+'" y1="'+y+'" x2="'+(x+14+L)+'" y2="'+y+'" stroke="'+INK+'" stroke-width="'+(t%10===0?3:1.6)+'"/>';
+    if(t%10===0) s+='<text x="'+(x+52)+'" y="'+(y+8)+'" '+FONT+' font-size="24" fill="'+INK+'">'+t+'</text>'; }
+  s+='<text x="'+(x+48)+'" y="'+(top-38)+'" '+FONT+' font-size="22" fill="'+INK+'">\u00b0C</text>';
+  return SV('0 0 300 610', s);
+}
+function scaleLine(lo,hi,lab,div,arrow){
+  var x0=70, x1=850, sc=(x1-x0)/(hi-lo), s='<line x1="'+x0+'" y1="120" x2="'+x1+'" y2="120" stroke="'+INK+'" stroke-width="4"/>';
+  for(var v=lo; v<=hi+1e-9; v+=div){ var x=x0+(v-lo)*sc, big=Math.abs(v/lab-Math.round(v/lab))<1e-9;
+    s+='<line x1="'+x.toFixed(1)+'" y1="120" x2="'+x.toFixed(1)+'" y2="'+(big?150:138)+'" stroke="'+INK+'" stroke-width="'+(big?3.5:2)+'"/>';
+    if(big) s+='<text x="'+x.toFixed(1)+'" y="182" text-anchor="middle" '+FONT+' font-size="26" fill="'+INK+'">'+Math.round(v)+'</text>'; }
+  var ax=x0+(arrow-lo)*sc;
+  s+='<path d="M'+ax+' 112 L'+(ax-16)+' 72 L'+(ax-6)+' 72 L'+(ax-6)+' 30 L'+(ax+6)+' 30 L'+(ax+6)+' 72 L'+(ax+16)+' 72 Z" fill="#ef7724" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>';
+  return SV('0 0 920 200', s);
+}
+function jugLeft(){ return SV('0 0 520 260',
+  '<g transform="translate(40 20)"><path d="M0 10 L0 200 Q0 214 14 214 L136 214 Q150 214 150 200 L150 10" fill="url(#glass)" stroke="'+INK+'" stroke-width="4"/><rect x="3" y="20" width="144" height="191" fill="url(#water)"/><text x="75" y="120" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="30" fill="#fff">1 litre</text></g>'+
+  [0,1,2].map(function(i){ return '<g transform="translate('+(250+i*88)+' 90)"><path d="M0 0 L66 0 L58 96 L8 96 Z" fill="url(#glass)" stroke="'+INK+'" stroke-width="3"/><path d="M4 30 L62 30 L58 96 L8 96 Z" fill="url(#water)"/><text x="33" y="124" text-anchor="middle" '+FONT+' font-size="20" fill="'+INK+'">250 ml</text></g>'; }).join('')+
+  '<path d="M205 60 Q225 40 250 60" fill="none" stroke="#ef7724" stroke-width="5" stroke-linecap="round"/><path d="M240 50 L252 62 L236 66" fill="none" stroke="#ef7724" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'); }
+function riceScoop(){ return SV('0 0 520 200','<g transform="translate(20 20)">'+ricePic('1.5 kg').replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</g>'+
+  '<path d="M250 100 H330" stroke="#ef7724" stroke-width="7" stroke-linecap="round"/><path d="M318 84 L336 100 L318 116" fill="none" stroke="#ef7724" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<g transform="translate(360 50)"><path d="M0 30 Q60 120 120 30 Z" fill="#f3e9df" stroke="'+INK+'" stroke-width="4"/><circle cx="60" cy="34" r="30" fill="#fffdf8" stroke="'+INK+'" stroke-width="0"/><text x="60" y="54" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="26" fill="'+INK+'">400 g</text><path d="M120 30 L150 6" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/></g>'); }
 
 var hero = SV('0 0 460 380',
   '<circle cx="230" cy="190" r="170" fill="#fff" stroke="#0a2f38" stroke-width="3" stroke-dasharray="10 12"/>'+
-  '<g transform="translate(220 250)"><path d="M-160 0 A160 160 0 0 1 160 0 Z" fill="rgba(181,236,246,.7)" stroke="#007291" stroke-width="4"/>'+
-  (function(){ var s=''; for(var i=0;i<=180;i+=10){ var c=Math.cos(rad(i)), sn=Math.sin(rad(i)); s+='<line x1="'+(160*c)+'" y1="'+(-160*sn)+'" x2="'+(140*c)+'" y2="'+(-140*sn)+'" stroke="#0a2f38" stroke-width="2"/>'; } return s; })()+
-  '<line x1="0" y1="0" x2="'+(150*Math.cos(rad(62)))+'" y2="'+(-150*Math.sin(rad(62)))+'" stroke="#ef7724" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="150" y2="0" stroke="#ef7724" stroke-width="6" stroke-linecap="round"/><circle r="7" fill="#0a2f38"/></g>'+
-  '<g transform="translate(300 60) rotate(10)"><rect width="110" height="150" rx="16" fill="#0a2f38"/><rect x="12" y="12" width="86" height="34" rx="6" fill="#b4d9ad"/><text x="90" y="38" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="22" fill="#0a2f38">1370</text>'+
-  (function(){ var s=''; for(var r=0;r<3;r++) for(var c=0;c<3;c++) s+='<rect x="'+(14+c*29)+'" y="'+(58+r*28)+'" width="22" height="20" rx="5" fill="'+(c===2?'#ef7724':'#e8f1f2')+'"/>'; return s; })()+'</g>');
+  (function(){ var s=''; for(var r=0;r<5;r++) for(var c=0;c<5;c++){ var n=r*10+c+1; var on=n%5===0; s+='<rect x="'+(70+c*40)+'" y="'+(80+r*40)+'" width="36" height="36" rx="7" fill="'+(on?'#ef7724':'#fff')+'" stroke="#0a2f38" stroke-width="2.5"/><text x="'+(88+c*40)+'" y="'+(104+r*40)+'" text-anchor="middle" font-family="Archivo, Arial" font-weight="800" font-size="15" fill="'+(on?'#fff':'#0a2f38')+'">'+n+'</text>'; } return s; })()+
+  '<g transform="translate(290 120) rotate(8)"><rect width="110" height="70" rx="14" fill="#007291" stroke="#0a2f38" stroke-width="3"/><text x="55" y="47" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="30" fill="#fff">7'+X+'8</text></g>'+
+  '<g transform="translate(300 230)"><path d="M0 0 L0 90 Q0 98 8 98 L72 98 Q80 98 80 90 L80 0" fill="url(#glass)" stroke="#0a2f38" stroke-width="3"/><rect x="2" y="40" width="76" height="56" fill="url(#water)"/></g>');
+
+function famCheck(lines){
+  var good=lines.filter(function(s){ var r=A2.sentence(s); if(!r.ok) return false; var n=A2.nums(s); var norm=s.replace(/\s/g,''); if(/^6[\u00d7x*]7=42$/.test(norm)) return false; return n.some(function(x){ return [6,7,42,60,70,420,0.6,0.7,4.2].indexOf(x)>=0; }); });
+  return good.length>=3?'ok':'look';
+}
 
 A2.paper({
-  id:'mf3', tool:'Maths check: Foundation 3', title:'Maths check', sub:'Foundation 3: calculators, estimates and angles', back:'/baselines/',
-  kicker:'Autumn 2 maths check', headline:'Calculate, estimate, <em>angle</em>',
-  intro:'Eight stops. There is a calculator built in for the stops that need one, and a protractor you can drag and turn. Pass any you fancy skipping, and park it whenever you like.',
-  facts:['About 35 minutes','8 stops','Saves as you go'], hero:hero,
-  passTitle:'Angle Ace', passLine:'Calculators, estimates and angles, checked in with Jay.',
+  id:'mf2', tool:'Maths check: Foundation 2', title:'Maths check', sub:'Foundation 2: number and measure', back:'/assessments/',
+  kicker:'Autumn term assessment', headline:'Number and <em>measure</em>',
+  intro:'Eleven stops: times tables, multiples, factors, measuring, time and scales. Pass any you fancy skipping, and park it whenever you like. It all saves as you go.',
+  facts:['About 30 minutes','11 stops','Saves as you go'], hero:hero,
+  passTitle:'Number Navigator', passLine:'Number and measure, checked in with Jay.',
   cheers:['Nice one.','Sorted.','Stop done.','Tidy work.','Smooth.','Lovely stuff.'],
-  world:'Engineers estimate first, then check with a calculator, and they measure angles to the degree. If we could time travel, any time machine worth stepping into would have been built exactly that way.',
+  world:'Times tables, measuring and reading scales come up every time you cook, shop or build something. If we could time travel, the fuel gauge on the time machine would just be a scale with an arrow, so reading it right matters.',
   targets:[
-  { id:'t1a', n:'1a', name:'Use a calculator for the four operations', steps:[
-    { id:'s1a1', calc:true, prompt:'Use the calculator to work these out.', sub:'There is a calculator on this page. It has a Basic and a Scientific mode.',
+  { id:'t1a', n:'1a', name:'Recall multiplication and division facts to 12 '+X+' 12', steps:[
+    { id:'s1a1', prompt:'Quick ones. Fancy these?',
       parts:[{k:'row', parts:[
-        {k:'num', id:'a', pre:'456 + 289 =', ans:745},{k:'num', id:'b', pre:'1,200 '+M+' 475 =', ans:725},
-        {k:'num', id:'c', pre:'36 '+X+' 12 =', ans:432},{k:'num', id:'d', pre:'144 '+D+' 12 =', ans:12}]}] },
-    { id:'s1a2', calc:true, prompt:'Is each answer sensible? How do you know?',
-      parts:[{k:'text', id:'sens', r:'Is each answer sensible?'}] },
-    { id:'s1a3', calc:true, prompt:'Two more.', sub:'Use brackets for the second one.',
-      parts:[{k:'num', id:'a', pre:'245 '+X+' 6 '+M+' 100 =', ans:1370, w:4},{k:'num', id:'b', pre:'(12 + 8) '+X+' 5 =', ans:100, w:4}] }
+        {k:'num', id:'a', pre:'6 '+X+' 5 =', ans:30, w:2},{k:'num', id:'b', pre:'4 '+X+' 3 =', ans:12, w:2},
+        {k:'num', id:'c', pre:'70 '+D+' 10 =', ans:7, w:2},{k:'num', id:'d', pre:'12 '+D+' 4 =', ans:3, w:2}]}] },
+    { id:'s1a2', prompt:'Write the number sentence for three 5s.', sub:'Use the keys, or type on your keyboard.',
+      parts:[{k:'sentence', id:'sent', r:'Number sentence for three 5s', lines:1, check:function(L){ var s=L[0]||''; var r=A2.sentence(s); return (r.ok && r.sides.indexOf(15)>=0 && A2.nums(s).indexOf(5)>=0)?'ok':'look'; }}] }
   ]},
-  { id:'t1b', n:'1b', name:'Use a calculator for the four operations', steps:[
-    { id:'s1b1', calc:true, prompt:'A shop sells '+PACKS+' packs of 12 pencils and '+PENCILS_USED+' are used. How many are left?',
-      parts:[{k:'fig', svg:pencilsBig(), max:480},{k:'num', id:'left', r:'Pencils left', post:'pencils', ans:PACKS*12-PENCILS_USED, postCls:'lbl'}] },
-    { id:'s1b2', calc:true, prompt:'Use the calculator to change 3/4 into a decimal.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:fracCard(), max:200},{k:'col', parts:[{k:'num', id:'dec', r:'3/4 as a decimal', pre:'3/4 =', ans:0.75}]}]}] },
-    { id:'s1b3', calc:true, prompt:'Someone typed 450 '+D+' 0.5 and got 225. Do you agree?',
-      parts:[{k:'choice', id:'agree', r:'Agree that 450 '+D+' 0.5 = 225?', opts:[{v:'yes',t:'I agree'},{v:'no',t:'I don\u2019t agree'}], ans:'no'},
-        {k:'num', id:'right', r:'What 450 '+D+' 0.5 should be', pre:'What do you get?', preCls:'lbl', ans:900},
-        {k:'text', id:'why', r:'Why?', label:'How do you know?', small:true}] }
-  ]},
-  { id:'t2a', n:'2a', name:'Estimate to judge whether answers are reasonable', steps:[
-    { id:'s2a1', noCalc:true, prompt:'Estimate each one by rounding.',
+  { id:'t1b', n:'1b', name:'Recall multiplication and division facts to 12 '+X+' 12', steps:[
+    { id:'s1b1', prompt:'A few trickier ones.',
       parts:[{k:'row', parts:[
-        {k:'num', id:'a', r:'Estimate 478 + 216', pre:'478 + 216 \u2248', range:[650,750], notes:function(n){ return n===694?'exact answer, may have calculated rather than estimated':''; }},
-        {k:'num', id:'b', r:'Estimate 43 '+X+' 8', pre:'43 '+X+' 8 \u2248', range:[300,360], notes:function(n){ return n===344?'exact answer, may have calculated rather than estimated':''; }},
-        {k:'num', id:'c', r:'Estimate 612 '+D+' 9', pre:'612 '+D+' 9 \u2248', range:[55,75], notes:function(n){ return n===68?'exact answer, may have calculated rather than estimated':''; }}]},
-        {k:'text', id:'how', r:'How they rounded', label:'How did you round them?', small:true}] },
-    { id:'s2a2', noCalc:true, prompt:'Which is a better estimate for 4 '+X+' 78?',
-      parts:[{k:'choice', id:'pick', r:'Better estimate for 4 '+X+' 78', opts:[{v:'70',t:'4 '+X+' 70'},{v:'80',t:'4 '+X+' 80'}], ans:'80'},
-        {k:'text', id:'why', r:'Why?', label:'Why?', small:true, keys:/clos|near|round|78.{0,20}80|80.{0,20}78|only 2|2 away|two away/i}] }
+        {k:'num', id:'a', pre:'7 '+X+' 8 =', ans:56, w:2},{k:'num', id:'b', pre:'9 '+X+' 6 =', ans:54, w:2},{k:'num', id:'c', pre:'12 '+X+' 11 =', ans:132, w:2},
+        {k:'num', id:'d', pre:'56 '+D+' 7 =', ans:8, w:2},{k:'num', id:'e', pre:'108 '+D+' 9 =', ans:12, w:2}]}] },
+    { id:'s1b2', prompt:'6 '+X+' 7 = 42. What other facts do you know from this one?', sub:'Write as many as you can, one on each line.',
+      parts:[{k:'sentence', id:'facts', r:'Facts from 6 '+X+' 7 = 42', lines:4, check:famCheck}] }
   ]},
-  { id:'t2b', n:'2b', name:'Estimate to judge whether answers are reasonable', steps:[
-    { id:'s2b1', noCalc:true, prompt:'Priya says 297 '+X+' 41 = 1,217.7',
-      parts:[{k:'choice', id:'ok', r:'Is Priya\u2019s answer reasonable?', label:'Is that reasonable?', opts:[{v:'yes',t:'Reasonable'},{v:'no',t:'Not reasonable'}], ans:'no'},
-        {k:'text', id:'how', r:'How do you know?', label:'How do you know, without working it out?', small:true, keys:/300|12[, ]?000|decimal|point|whole|too small|bigger|thousand/i}] },
-    { id:'s2b2', noCalc:true, prompt:'Estimate the cost of 19 items at \u00a34.95 each.',
-      parts:[{k:'num', id:'cost', r:'Estimated cost of 19 at \u00a34.95', pre:'About \u00a3', range:[94,100], notes:function(n){ return Math.abs(n-94.05)<0.001?'exact answer, may have calculated rather than estimated':''; }}] }
+  { id:'t1c', n:'1c', name:'Recall multiplication and division facts to 12 '+X+' 12', steps:[
+    { id:'s1c1', prompt:'What goes in the gap?',
+      parts:[{k:'num', id:'gap', r:'__ '+X+' 8 = 72', pre:'', post:X+' 8 = 72', ans:9, w:2}] },
+    { id:'s1c2', prompt:'Pencil packs.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:pencilPack(), max:300},
+        {k:'col', parts:[{k:'num', id:'a', r:'Pencils in 7 packs', pre:'A pack has 12 pencils. How many in 7 packs?', preCls:'lbl', ans:84},
+          {k:'num', id:'b', r:'Packs for 96 pencils', pre:'96 pencils go in packs of 8. How many packs?', preCls:'lbl', ans:12}]}]}] }
   ]},
-  { id:'t3a', n:'3a', name:'Measure and draw angles; classify them', look:'Do they use the correct scale on the protractor? The protractor rows show where its centre and baseline were.', steps:[
-    measureStep('s3a1','a35','acute',[20,50]),
-    measureStep('s3a2','a90','right',[75,105]),
-    measureStep('s3a3','a120','obtuse',[100,140]),
-    measureStep('s3a4','a250','reflex',[225,275])
+  { id:'t2', n:'2', name:'Divisibility tests for 2, 5 and 10', steps:[
+    { id:'s2a', prompt:'Which are divisible by 2? By 5? By 10?', sub:'Tick each box that is true.',
+      parts:[{k:'grid', id:'g', r:'Divisible by', rows:[{v:'3465',t:'3,465'},{v:'2430',t:'2,430'},{v:'128',t:'128'},{v:'235',t:'235'}], cols:[{v:'2',t:'by 2'},{v:'5',t:'by 5'},{v:'10',t:'by 10'}],
+        ans:['3465|5','2430|2','2430|5','2430|10','128|2','235|5']}] },
+    { id:'s2b', prompt:'How do you know? Tell me the rule for each.',
+      parts:[{k:'text', id:'r2', r:'Rule for 2', label:'Divisible by 2', small:true, keys:/even|last|end|ones|units|0.*2.*4|2.*4.*6/i},
+        {k:'text', id:'r5', r:'Rule for 5', label:'Divisible by 5', small:true, keys:/(0|zero).{0,12}5|5.{0,12}(0|zero)|last|end/i},
+        {k:'text', id:'r10', r:'Rule for 10', label:'Divisible by 10', small:true, keys:/(0|zero|nought)/i}] }
   ]},
-  { id:'t3b', n:'3b', name:'Measure and draw angles; classify them', look:'Drawn angles are accepted within 2 degrees.', steps:[
-    drawStep('s3b1',65), drawStep('s3b2',110), drawStep('s3b3',250)
+  { id:'t3', n:'3', name:'Multiples', steps:[
+    { id:'s3a', prompt:'Colour the multiples of 5.', sub:'Tap or drag across the squares. Tap again to take the colour off.',
+      parts:[{k:'hundred', id:'m5', r:'Multiples of 5 coloured', paint:'#ef7724', ans:rng(5,100,5)}] },
+    { id:'s3b', prompt:'Now colour the multiples of 10.', sub:'Your fives are still marked in the corners.',
+      parts:[{k:'hundred', id:'m10', r:'Multiples of 10 coloured', paint:'#007291', under:'s3a.m5', underPaint:'#ef7724', ans:rng(10,100,10)}] },
+    { id:'s3c', prompt:'Is 35 a multiple of 5?',
+      parts:[{k:'choice', id:'yn', r:'35 a multiple of 5?', opts:[{v:'yes',t:'Yes'},{v:'no',t:'No'}], ans:'yes'},
+        {k:'num', id:'which', r:'Which multiple', text:true, pre:'Which multiple of 5 is it?', preCls:'lbl', check:function(v){ return /^\s*(7|7th|seventh|5\s*[x\u00d7*]\s*7|7\s*[x\u00d7*]\s*5)\s*$/i.test(v||'')?'ok':'look'; }}] },
+    { id:'s3d', prompt:'First three multiples.',
+      parts:[{k:'row', parts:[
+        {k:'group', title:'Multiples of 4', parts:[{k:'row', parts:[{k:'num', id:'f1', r:'Multiples of 4 (1st)', ans:4, w:2},{k:'num', id:'f2', r:'Multiples of 4 (2nd)', ans:8, w:2},{k:'num', id:'f3', r:'Multiples of 4 (3rd)', ans:12, w:2}]}]},
+        {k:'group', title:'Multiples of 6', parts:[{k:'row', parts:[{k:'num', id:'s1', r:'Multiples of 6 (1st)', ans:6, w:2},{k:'num', id:'s2', r:'Multiples of 6 (2nd)', ans:12, w:2},{k:'num', id:'s3', r:'Multiples of 6 (3rd)', ans:18, w:2}]}]}]},
+        {k:'num', id:'both', r:'Number in both lists', pre:'Is there a number in both lists? Which one?', preCls:'lbl', ans:12}] }
   ]},
-  { id:'t4a', n:'4a', name:'Calculate unknown angles', steps:[
-    { id:'s4a1', prompt:'Find the missing angle b.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:straight(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'b', r:'b on a straight line', pre:'b =', post:DEG, ans:70}]}]}] },
-    { id:'s4a2', prompt:'Find the missing angle a.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:point(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'a round a point', pre:'a =', post:DEG, ans:65}]}]},
-        {k:'text', id:'facts', r:'Which facts did you use?', label:'Which facts did you use for these two?', small:true, keys:/180|360|straight|around|round a point|full turn|whole turn/i}] }
+  { id:'t4', n:'4', name:'Factors', steps:[
+    { id:'s4a', prompt:'What is a factor?',
+      parts:[{k:'text', id:'def', r:'What is a factor?', keys:/divid|goes into|go into|multipl|times|exact|no remainder|left over|fits/i}] },
+    { id:'s4b', prompt:'Show a factor pair of 12 using an array.', sub:'Set the rows and columns to arrange the 12 counters.',
+      parts:[{k:'array', id:'arr', r:'Array for 12', n:12}] },
+    { id:'s4c', prompt:'List all the factors of 36.', sub:'Tap every factor.',
+      parts:[{k:'tiles', id:'f36', r:'Factors of 36', from:1, to:36, ans:[1,2,3,4,6,9,12,18,36]}] },
+    { id:'s4d', prompt:'Which numbers are factors of both 12 and 18?', sub:'Tap each one.',
+      parts:[{k:'tiles', id:'common', r:'Factors of both 12 and 18', from:1, to:18, ans:[1,2,3,6]}] }
   ]},
-  { id:'t4b', n:'4b', name:'Calculate unknown angles', steps:[
-    { id:'s4b1', prompt:'Find the missing angle a in the triangle.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:triangle(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'Triangle with 62 and 48', pre:'a =', post:DEG, ans:70}]}]}] },
-    { id:'s4b2', prompt:'Find the missing angle a in the quadrilateral.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:quad(), max:440},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'Quadrilateral with 90, 90, 75', pre:'a =', post:DEG, ans:105}]}]}] },
-    { id:'s4b3', prompt:'This triangle is isosceles. Find the missing angle a.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:isos(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'Isosceles, base angles 40', pre:'a =', post:DEG, ans:100}]}]}] },
-    { id:'s4b4', prompt:'Why can\u2019t a triangle have two obtuse angles?',
-      parts:[{k:'text', id:'why', r:'Why not two obtuse angles?', keys:/180|more than|over|bigger than|too (big|much)|add up/i}] }
+  { id:'t5', n:'5', name:'Measure length, mass and capacity', steps:[
+    { id:'s5a', prompt:'Which tool and which unit would you use to measure each one?',
+      parts:[{k:'row', parts:[
+        {k:'group', title:'Ribbon', svg:ribbonPic(), parts:[
+          {k:'choice', id:'rt', r:'Ribbon: tool', label:'Tool', opts:[{v:'ruler',t:'ruler'},{v:'scales',t:'kitchen scales'},{v:'jug',t:'measuring jug'},{v:'stopwatch',t:'stopwatch'},{v:'thermometer',t:'thermometer'}], ans:'ruler'},
+          {k:'choice', id:'ru', r:'Ribbon: unit', label:'Unit', opts:[{v:'cm',t:'cm'},{v:'g',t:'g'},{v:'ml',t:'ml'},{v:'s',t:'seconds'},{v:'c',t:'\u00b0C'}], ans:'cm'}]},
+        {k:'group', title:'Bag of rice', svg:ricePic(''), parts:[
+          {k:'choice', id:'bt', r:'Rice: tool', label:'Tool', opts:[{v:'ruler',t:'ruler'},{v:'scales',t:'kitchen scales'},{v:'jug',t:'measuring jug'},{v:'stopwatch',t:'stopwatch'},{v:'thermometer',t:'thermometer'}], ans:'scales'},
+          {k:'choice', id:'bu', r:'Rice: unit', label:'Unit', opts:[{v:'cm',t:'cm'},{v:'g',t:'g'},{v:'ml',t:'ml'},{v:'s',t:'seconds'},{v:'c',t:'\u00b0C'}], ans:'g'}]},
+        {k:'group', title:'Cup of water', svg:cupPic(), parts:[
+          {k:'choice', id:'wt', r:'Water: tool', label:'Tool', opts:[{v:'ruler',t:'ruler'},{v:'scales',t:'kitchen scales'},{v:'jug',t:'measuring jug'},{v:'stopwatch',t:'stopwatch'},{v:'thermometer',t:'thermometer'}], ans:'jug'},
+          {k:'choice', id:'wu', r:'Water: unit', label:'Unit', opts:[{v:'cm',t:'cm'},{v:'g',t:'g'},{v:'ml',t:'ml'},{v:'s',t:'seconds'},{v:'c',t:'\u00b0C'}], ans:'ml'}]}]}] },
+    { id:'s5b', prompt:'Measure this ribbon.',
+      parts:[{k:'ruler', id:'rul', r:'How the ribbon was lined up', mm:94},
+        {k:'row', parts:[{k:'num', id:'cm', r:'Ribbon in cm', pre:'In centimetres', preCls:'lbl', post:'cm', ans:9.4, tol:0.1},{k:'num', id:'mm', r:'Ribbon in mm', pre:'In millimetres', preCls:'lbl', post:'mm', ans:94, tol:1}]}] },
+    { id:'s5c', prompt:'Read the mass on the scales.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:dial(350), max:380},{k:'col', parts:[{k:'num', id:'g', r:'Mass on the scales', post:'g', ans:350, tol:5}]}]}] },
+    { id:'s5d', prompt:'Pour 250 ml into the jug.', sub:'Hold the button to pour. Let go to stop.',
+      parts:[{k:'pour', id:'jug', r:'Pour 250 ml', target:250, tol:10, max:620}] },
+    { id:'s5e', prompt:'2 m is how many cm?',
+      parts:[{k:'num', id:'m', r:'2 m in cm', pre:'2 m =', post:'cm', ans:200}] }
+  ]},
+  { id:'t6', n:'6', name:'Measure, convert and use time', steps:[
+    { id:'s6a', prompt:'Time.',
+      parts:[{k:'num', id:'mins', r:'Minutes in an hour', pre:'How many minutes are in an hour?', preCls:'lbl', ans:60},
+        {k:'fig', svg:clocks(), max:520},
+        {k:'num', id:'gap', r:'3:15 to 4:00', pre:'How long is it from 3:15 to 4:00?', preCls:'lbl', post:'minutes', ans:45}] },
+    { id:'s6b', prompt:'Which is longer?',
+      parts:[{k:'choice', id:'long', r:'Longer: 90 s or 1 min 20 s', opts:[{v:'90',t:'90 seconds',svg:stopwatch()},{v:'80',t:'1 minute 20 seconds',svg:stopwatch()}], ans:'90'}] }
+  ]},
+  { id:'t7', n:'7', name:'Real life measure problems', steps:[
+    { id:'s7a', prompt:'A bag holds 1.5 kg of rice and I use 400 g. How much is left, in grams?',
+      parts:[{k:'fig', svg:riceScoop(), max:520},
+        {k:'num', id:'left', r:'Rice left', post:'g', ans:1100},
+        {k:'sentence', id:'calc', r:'Calculation used', label:'What calculation do I use?', lines:1, check:function(L){ var s=L[0]||''; if(!/[\u2212-]/.test(s)) return 'look'; var v = s.indexOf('=')>=0 ? (A2.sentence(s).ok ? A2.sentence(s).sides : []) : [A2.evalExpr(s)]; return v.some(function(x){ return Math.abs(x-1100)<1e-6 || Math.abs(x-1.1)<1e-6; })?'ok':'look'; }}] },
+    { id:'s7b', prompt:'I pour 250 ml from a 1 litre jug, three times. How much is left?',
+      parts:[{k:'fig', svg:jugLeft(), max:520},{k:'num', id:'left', r:'Water left', post:'ml', ans:250}] }
+  ]},
+  { id:'t8', n:'8', name:'Read and compare positive temperatures', steps:[
+    { id:'s8a', prompt:'Can you read this temperature?',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:thermo(23), max:220},{k:'col', parts:[{k:'num', id:'t', r:'Thermometer reading', post:'\u00b0C', ans:23}]}]}] },
+    { id:'s8b', prompt:'Colder and warmer.',
+      parts:[{k:'choice', id:'cold', r:'Colder: 8\u00b0C or 15\u00b0C', label:'Which is colder?', opts:[{v:'8',t:'8\u00b0C'},{v:'15',t:'15\u00b0C'}], ans:'8'},
+        {k:'num', id:'drop', r:'Drop from 17\u00b0C to 9\u00b0C', pre:'It was 17\u00b0C in the morning and 9\u00b0C at night. How much did the temperature drop?', preCls:'lbl', post:'\u00b0C', ans:8}] }
+  ]},
+  { id:'t9', n:'9', name:'Read and use simple scales', steps:[
+    { id:'s9a', prompt:'What number is the arrow at?',
+      parts:[{k:'fig', svg:scaleLine(0,60,10,2,34)},
+        {k:'row', parts:[{k:'num', id:'at', r:'Arrow reading (0 to 60)', pre:'The arrow is at', preCls:'lbl', ans:34},{k:'num', id:'div', r:'Each small division', pre:'Each small division shows', preCls:'lbl', ans:2}]}] },
+    { id:'s9b', prompt:'Read this one to the nearest labelled division.',
+      parts:[{k:'fig', svg:scaleLine(0,200,50,5,135)},{k:'num', id:'near', r:'Nearest labelled division (arrow at 135)', ans:150}] }
   ]}
   ]
 });

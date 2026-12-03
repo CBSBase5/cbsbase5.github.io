@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maths check: Foundation 1, shapes and patterns</title>
+<title>Maths check: Foundation 3, calculators, estimates and angles</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/icons/baselines.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/assessments.svg" type="image/svg+xml">
 <script src="/data/b5site.js?v=8"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1285,140 +1285,156 @@ document.addEventListener('DOMContentLoaded', boot);
 
 </script>
 <script>
-/* Foundation 1: shapes and patterns */
+/* Foundation 3: calculators, estimating and angles */
 (function(){
-var s2=A2.shape2d, s3=A2.shape3d, I2=A2.icon2d, I3=A2.icon3d, SV=A2.svg;
-var NAMES2=[{v:'circle',t:'circle'},{v:'square',t:'square'},{v:'rectangle',t:'rectangle'},{v:'triangle',t:'triangle'},{v:'pentagon',t:'pentagon'},{v:'hexagon',t:'hexagon'}];
-var NAMES3=[{v:'cube',t:'cube'},{v:'cuboid',t:'cuboid'},{v:'sphere',t:'sphere'},{v:'cylinder',t:'cylinder'},{v:'cone',t:'cone'},{v:'pyramid',t:'pyramid'}];
-function dropAt(id){ return 'data-drop="'+id+'"'; }
+var SV=A2.svg, INK='#0a2f38', X='\u00d7', D='\u00f7', M='\u2212', DEG='\u00b0';
+/* The paper says 24 packs of 12 (288 pencils) with 540 used, which cannot happen.
+   54 packs keeps the 540: 648 - 540 = 108. Change PACKS here if Jay prefers another fix. */
+var PACKS=54, PENCILS_USED=540;
 
-var scene2 = SV('0 0 900 430',
-  s2('circle',120,120,130,'orange',0,dropAt('A'))+
-  s2('oval',335,115,140,'cyan',0,dropAt('B'))+
-  s2('square',565,125,140,'teal',15,dropAt('C'))+
-  s2('hexagon',785,120,130,'yellow',0,dropAt('D'))+
-  s2('rectangle',145,305,120,'plum',0,dropAt('E'))+
-  s2('triangle',395,300,150,'leaf',22,dropAt('F'))+
-  s2('pentagon',610,305,125,'orange',0,dropAt('G'))+
-  s2('semicircle',800,310,135,'teal',0,dropAt('H')));
-var dn2={A:'circle',B:'oval',C:'square (turned)',D:'hexagon',E:'rectangle',F:'triangle (turned)',G:'pentagon',H:'semicircle'};
+function rad(d){ return d*Math.PI/180; }
+function P2(vx,vy,deg,len){ return [vx+len*Math.cos(rad(deg)), vy-len*Math.sin(rad(deg))]; }
+function dirTo(a,b){ return Math.atan2(-(b[1]-a[1]), b[0]-a[0])*180/Math.PI; }
+function n360(d){ d%=360; return d<0?d+360:d; }
+function lbl(x,y,t,fs){ return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-family="Archivo, Arial" font-weight="800" font-size="'+(fs||34)+'" fill="'+INK+'">'+t+'</text>'; }
+function mark(v,a1,a2,r,fill,text,lr,fs){ var mid=a1+n360(a2-a1)/2, p=P2(v[0],v[1],mid,lr||r+28);
+  return '<path d="'+A2.arcPath(v[0],v[1],r,a1,a1+n360(a2-a1))+'" fill="'+fill+'" stroke="'+INK+'" stroke-width="1.6" stroke-opacity=".6"/>'+lbl(p[0],p[1],text,fs); }
+function seg(a,b,w){ return '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+INK+'" stroke-width="'+(w||4)+'" stroke-linecap="round"/>'; }
+function dot(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="8" fill="#e3e3e3"/>'; }
+function cornerMark(v, toA, toB, r, fill, text){ return mark(v, dirTo(v,toA), dirTo(v,toB), r, fill, text, r+34, 32); }
+var BLUE='rgba(32,173,202,.45)', PINK='rgba(239,119,36,.35)', GREEN='rgba(76,154,106,.4)', PURP='rgba(142,90,155,.35)';
 
-var scene3 = SV('0 0 960 420',
-  s3('cone',120,110,150,'plum',dropAt('A'))+
-  s3('cube',360,115,150,'orange',dropAt('B'))+
-  s3('sphere',600,110,140,'cyan',dropAt('C'))+
-  s3('prism',830,120,170,'orange',dropAt('D'))+
-  s3('pyramid',190,305,150,'leaf',dropAt('E'))+
-  s3('cylinder',480,300,150,'yellow',dropAt('F'))+
-  s3('cuboid',760,310,170,'teal',dropAt('G')));
-var dn3={A:'cone',B:'cube',C:'sphere',D:'triangular prism',E:'pyramid',F:'cylinder',G:'cuboid'};
+/* 4a: straight line */
+function straight(){ var v=[400,290], s='';
+  s+=mark(v,125,235,62,PINK,'110'+DEG,104)+mark(v,55,125,62,BLUE,'b',96);
+  var e1=P2(v[0],v[1],55,300), e2=P2(v[0],v[1],235,300), e3=P2(v[0],v[1],125,260);
+  s+=seg(e2,e1)+seg(v,e3)+dot(e1)+dot(e2)+dot(e3);
+  return SV('0 0 800 560', s); }
+/* 4a: angles round a point */
+function point(){ var v=[420,290], dirs=[23,88,163,253], s='';
+  s+=mark(v,23,88,70,PURP,'a',104)+mark(v,88,163,70,GREEN,'75'+DEG,110)+mark(v,163,253,70,BLUE,'90'+DEG,110)+mark(v,253,383,70,PINK,'130'+DEG,112);
+  dirs.forEach(function(d){ var e=P2(v[0],v[1],d,250); s+=seg(v,e)+dot(e); });
+  return SV('0 0 840 580', s); }
+function inter(p,a1,q,a2){ var d1=[Math.cos(rad(a1)),-Math.sin(rad(a1))], d2=[Math.cos(rad(a2)),-Math.sin(rad(a2))];
+  var den=d1[0]*d2[1]-d1[1]*d2[0], t=((q[0]-p[0])*d2[1]-(q[1]-p[1])*d2[0])/den; return [p[0]+t*d1[0], p[1]+t*d1[1]]; }
+function polyFill(pts){ return '<polygon points="'+pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')+'" fill="#d7f1f7" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>'; }
+function triangle(){ var A=[90,460], B=[650,460], C=inter(A,62,B,180-48);
+  return SV('0 0 740 520', polyFill([A,B,C])+cornerMark(A,B,C,46,BLUE,'62'+DEG)+cornerMark(B,C,A,46,BLUE,'48'+DEG)+cornerMark(C,A,B,40,BLUE,'a')); }
+function quad(){ var L=[120,330], T=P2(L[0],L[1],45,390), Bm=P2(L[0],L[1],-45,330), R=inter(T,-45,Bm,60);
+  var s=polyFill([L,T,R,Bm])+cornerMark(L,Bm,T,40,BLUE,'90'+DEG)+cornerMark(T,L,R,40,BLUE,'90'+DEG)+cornerMark(Bm,R,L,40,BLUE,'75'+DEG)+cornerMark(R,T,Bm,40,BLUE,'a');
+  return SV('0 0 720 620', s); }
+function isos(){ var A=[90,420], B=[690,420], C=inter(A,40,B,140);
+  function tick(p,q){ var m=[(p[0]+q[0])/2,(p[1]+q[1])/2], d=dirTo(p,q)+90, a=P2(m[0],m[1],d,12), b=P2(m[0],m[1],d+180,12); return seg(a,b,3); }
+  return SV('0 0 780 480', polyFill([A,B,C])+cornerMark(A,B,C,52,BLUE,'40'+DEG)+cornerMark(B,C,A,52,BLUE,'40'+DEG)+cornerMark(C,A,B,40,BLUE,'a')+tick(A,C)+tick(B,C)); }
+function fracCard(){ return SV('0 0 220 220','<rect x="20" y="20" width="180" height="180" rx="22" fill="#fff6c9" stroke="'+INK+'" stroke-width="4" transform="rotate(-3 110 110)"/>'+lbl(110,72,'3',64)+'<line x1="70" y1="112" x2="150" y2="112" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>'+lbl(110,156,'4',64)); }
+function pencilsBig(){ var s=''; for(var i=0;i<6;i++){ s+='<g transform="translate('+(30+i*70)+' '+(i%2?18:8)+')"><rect width="60" height="80" rx="8" fill="#007291" stroke="'+INK+'" stroke-width="3"/>'+[0,1,2,3].map(function(k){ return '<rect x="'+(7+k*12)+'" y="-16" width="9" height="30" fill="'+['#f2b83b','#ef7724','#20adca','#4c9a6a'][k]+'" stroke="'+INK+'" stroke-width="1.5"/>'; }).join('')+lbl(30,48,'12',22).replace(INK,'#fff')+'</g>'; }
+  return SV('0 0 480 120', s); }
 
-var SORTITEMS=[
-  {v:'circle',t:'circle',svg:I2('circle','orange')},{v:'square',t:'square',svg:I2('square','teal')},{v:'triangle',t:'triangle',svg:I2('triangle','yellow')},
-  {v:'rectangle',t:'rectangle',svg:I2('rectangle','plum')},{v:'cube',t:'cube',svg:I3('cube','orange')},{v:'sphere',t:'sphere',svg:I3('sphere','cyan')},
-  {v:'cylinder',t:'cylinder',svg:I3('cylinder','teal')},{v:'cone',t:'cone',svg:I3('cone','yellow')},{v:'pyramid',t:'pyramid',svg:I3('pyramid','leaf')}];
-var HOOPS=[{v:'one',t:'Hoop 1'},{v:'two',t:'Hoop 2'}];
+/* protractor angle cards (match the angles on Jay's angle cards) */
+var ANG = {
+  a35:{deg:35, r1:0, vx:230, vy:330, len:380, home:[620,600]},
+  a90:{deg:90, r1:50, vx:300, vy:380, len:300, home:[620,600]},
+  a120:{deg:120, r1:10, vx:260, vy:360, len:330, home:[620,600]},
+  a250:{deg:250, r1:290, vx:330, vy:200, len:250, home:[620,600]}
+};
+function measureStep(id, key, type, estRange){
+  var a=ANG[key];
+  var other = a.deg<180 ? 180-a.deg : null;
+  return { id:id, prompt:'Angle a. What type of angle is it? Estimate it, then measure it.', sub:'Estimate first, then use the protractor.',
+    parts:[
+      {k:'row', parts:[
+        {k:'choice', id:'type', r:'Type of angle', label:'Type of angle', opts:[{v:'acute',t:'acute'},{v:'right',t:'right angle'},{v:'obtuse',t:'obtuse'},{v:'reflex',t:'reflex'}], ans:type},
+        {k:'num', id:'est', r:'Estimate', pre:'Estimate', preCls:'lbl', post:DEG, range:estRange}]},
+      {k:'protractor', id:'prot', r:'Protractor use', angle:{deg:a.deg, r1:a.r1, vx:a.vx, vy:a.vy, len:a.len, home:a.home, label:'a'}},
+      {k:'num', id:'meas', r:'Measured', pre:'Measured', preCls:'lbl', post:DEG, ans:a.deg, tol:2,
+        notes:function(n){ if(other!=null && Math.abs(n-other)<=2) return 'may have read the other scale'; if(a.deg>180 && Math.abs(n-(360-a.deg))<=2) return 'gave the angle inside, not the reflex angle'; return ''; }}
+    ]};
+}
+function drawStep(id, deg){
+  return { id:id, prompt:'Draw an angle of '+deg+DEG+'.', sub:'The orange shading shows the angle you are drawing.',
+    parts:[{k:'draw', id:'draw', r:'Angle drawn', target:deg}] };
+}
 
 var hero = SV('0 0 460 380',
   '<circle cx="230" cy="190" r="170" fill="#fff" stroke="#0a2f38" stroke-width="3" stroke-dasharray="10 12"/>'+
-  s3('cube',150,130,130,'orange')+s3('sphere',320,120,110,'cyan')+s3('cone',330,270,120,'plum')+s3('cylinder',140,280,110,'teal')+
-  s2('triangle',235,200,80,'yellow',12)+s2('hexagon',60,210,50,'leaf')+s2('circle',415,215,40,'orange')+
-  '<g transform="translate(170 340)">'+[0,1,2,3,4].map(function(i){ return '<g transform="translate('+(i*26)+' 0)">'+s3('cube',0,0,40,i%2?'teal':'orange')+'</g>'; }).join('')+'</g>');
-
-var board = SV('0 0 820 260',
-  '<rect x="10" y="10" width="800" height="220" rx="16" fill="#ffffff" stroke="#0a2f38" stroke-width="4"/><rect x="10" y="230" width="800" height="16" rx="6" fill="#d8c8b8" stroke="#0a2f38" stroke-width="3"/>'+
-  '<rect x="640" y="214" width="70" height="14" rx="5" fill="#007291"/>'+
-  [2,4,6,8].map(function(n,i){ return '<g transform="rotate('+[-3,2,-2,3][i]+' '+(120+i*150)+' 120)"><rect x="'+(70+i*150)+'" y="55" width="100" height="120" rx="12" fill="#fff6c9" stroke="#0a2f38" stroke-width="3"/><text x="'+(120+i*150)+'" y="140" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="72" fill="#0a2f38">'+n+'</text></g>'; }).join('')+
-  '<rect x="670" y="55" width="100" height="120" rx="12" fill="none" stroke="#ef7724" stroke-width="4" stroke-dasharray="10 8"/><text x="720" y="140" text-anchor="middle" font-family="Archivo, Arial" font-weight="900" font-size="72" fill="#ef7724">?</text>');
-
-function pair(a,b){ return SV('0 0 640 230', a+b); }
+  '<g transform="translate(220 250)"><path d="M-160 0 A160 160 0 0 1 160 0 Z" fill="rgba(181,236,246,.7)" stroke="#007291" stroke-width="4"/>'+
+  (function(){ var s=''; for(var i=0;i<=180;i+=10){ var c=Math.cos(rad(i)), sn=Math.sin(rad(i)); s+='<line x1="'+(160*c)+'" y1="'+(-160*sn)+'" x2="'+(140*c)+'" y2="'+(-140*sn)+'" stroke="#0a2f38" stroke-width="2"/>'; } return s; })()+
+  '<line x1="0" y1="0" x2="'+(150*Math.cos(rad(62)))+'" y2="'+(-150*Math.sin(rad(62)))+'" stroke="#ef7724" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="150" y2="0" stroke="#ef7724" stroke-width="6" stroke-linecap="round"/><circle r="7" fill="#0a2f38"/></g>'+
+  '<g transform="translate(300 60) rotate(10)"><rect width="110" height="150" rx="16" fill="#0a2f38"/><rect x="12" y="12" width="86" height="34" rx="6" fill="#b4d9ad"/><text x="90" y="38" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="22" fill="#0a2f38">1370</text>'+
+  (function(){ var s=''; for(var r=0;r<3;r++) for(var c=0;c<3;c++) s+='<rect x="'+(14+c*29)+'" y="'+(58+r*28)+'" width="22" height="20" rx="5" fill="'+(c===2?'#ef7724':'#e8f1f2')+'"/>'; return s; })()+'</g>');
 
 A2.paper({
-  id:'mf1', tool:'Maths check: Foundation 1', title:'Maths check', sub:'Foundation 1: shapes and patterns', back:'/baselines/',
-  kicker:'Autumn 2 maths check', headline:'Shapes and <em>patterns</em>',
-  intro:'Nine stops. Tap, drag and build your answers. Pass any you fancy skipping, and stop whenever you like. It all saves as you go.',
-  facts:['About 20 minutes','9 stops','Saves as you go'], hero:hero,
-  passTitle:'Shape Spotter', passLine:'Shapes and patterns, checked in with Jay.',
+  id:'mf3', tool:'Maths check: Foundation 3', title:'Maths check', sub:'Foundation 3: calculators, estimates and angles', back:'/assessments/',
+  kicker:'Autumn term assessment', headline:'Calculate, estimate, <em>angle</em>',
+  intro:'Eight stops. There is a calculator built in for the stops that need one, and a protractor you can drag and turn. Pass any you fancy skipping, and park it whenever you like.',
+  facts:['About 35 minutes','8 stops','Saves as you go'], hero:hero,
+  passTitle:'Angle Ace', passLine:'Calculators, estimates and angles, checked in with Jay.',
   cheers:['Nice one.','Sorted.','Stop done.','Tidy work.','Smooth.','Lovely stuff.'],
-  world:'Patterns help you guess what comes next. If we could time travel, the person who spots the pattern in what happened before would have a head start on what happens after.',
+  world:'Engineers estimate first, then check with a calculator, and they measure angles to the degree. If we could time travel, any time machine worth stepping into would have been built exactly that way.',
   targets:[
-  { id:'t1', n:'1', name:'Identify simple 2D shapes', steps:[
-    { id:'s1a', prompt:'Drag each name onto its shape.', sub:'Or tap a name, then tap a shape.',
-      parts:[{k:'label', id:'lab', r:'Names placed', svg:scene2, names:NAMES2.slice(0,4), dn:dn2, ans:{circle:'A',square:'C',rectangle:'E',triangle:'F'}}] },
-    { id:'s1b', prompt:'What is this one called?',
+  { id:'t1a', n:'1a', name:'Use a calculator for the four operations', steps:[
+    { id:'s1a1', calc:true, prompt:'Use the calculator to work these out.', sub:'There is a calculator on this page. It has a Basic and a Scientific mode.',
       parts:[{k:'row', parts:[
-        {k:'fig', svg:SV('0 0 300 260', s2('rtri',150,130,220,'orange',200)), max:300},
-        {k:'col', parts:[{k:'choice', id:'name', r:'Name', opts:NAMES2, ans:'triangle'},{k:'text', id:'why', r:'How do you know?', label:'How do you know?', small:true}]}]}] }
+        {k:'num', id:'a', pre:'456 + 289 =', ans:745},{k:'num', id:'b', pre:'1,200 '+M+' 475 =', ans:725},
+        {k:'num', id:'c', pre:'36 '+X+' 12 =', ans:432},{k:'num', id:'d', pre:'144 '+D+' 12 =', ans:12}]}] },
+    { id:'s1a2', calc:true, prompt:'Is each answer sensible? How do you know?',
+      parts:[{k:'text', id:'sens', r:'Is each answer sensible?'}] },
+    { id:'s1a3', calc:true, prompt:'Two more.', sub:'Use brackets for the second one.',
+      parts:[{k:'num', id:'a', pre:'245 '+X+' 6 '+M+' 100 =', ans:1370, w:4},{k:'num', id:'b', pre:'(12 + 8) '+X+' 5 =', ans:100, w:4}] }
   ]},
-  { id:'t2', n:'2', name:'Identify simple 3D shapes', steps:[
-    { id:'s2a', prompt:'Can you name this one?',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:SV('0 0 260 240', s3('cylinder',130,120,220,'teal')), max:260},{k:'col', parts:[{k:'choice', id:'name', r:'Name', opts:NAMES3, ans:'cylinder'}]}]}] },
-    { id:'s2b', prompt:'Find each shape. Drag its name onto it.', sub:'One shape is not on the list. Leave that one.',
-      parts:[{k:'label', id:'lab', r:'Names placed', svg:scene3, names:NAMES3, dn:dn3, ans:{cone:'A',cube:'B',sphere:'C',pyramid:'E',cylinder:'F',cuboid:'G'}}] }
+  { id:'t1b', n:'1b', name:'Use a calculator for the four operations', steps:[
+    { id:'s1b1', calc:true, prompt:'A shop sells '+PACKS+' packs of 12 pencils and '+PENCILS_USED+' are used. How many are left?',
+      parts:[{k:'fig', svg:pencilsBig(), max:480},{k:'num', id:'left', r:'Pencils left', post:'pencils', ans:PACKS*12-PENCILS_USED, postCls:'lbl'}] },
+    { id:'s1b2', calc:true, prompt:'Use the calculator to change 3/4 into a decimal.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:fracCard(), max:200},{k:'col', parts:[{k:'num', id:'dec', r:'3/4 as a decimal', pre:'3/4 =', ans:0.75}]}]}] },
+    { id:'s1b3', calc:true, prompt:'Someone typed 450 '+D+' 0.5 and got 225. Do you agree?',
+      parts:[{k:'choice', id:'agree', r:'Agree that 450 '+D+' 0.5 = 225?', opts:[{v:'yes',t:'I agree'},{v:'no',t:'I don\u2019t agree'}], ans:'no'},
+        {k:'num', id:'right', r:'What 450 '+D+' 0.5 should be', pre:'What do you get?', preCls:'lbl', ans:900},
+        {k:'text', id:'why', r:'Why?', label:'How do you know?', small:true}] }
   ]},
-  { id:'t3', n:'3', name:'Describe properties of 2D shapes', steps:[
-    { id:'s3a', prompt:'How many sides and corners does each one have?',
+  { id:'t2a', n:'2a', name:'Estimate to judge whether answers are reasonable', steps:[
+    { id:'s2a1', noCalc:true, prompt:'Estimate each one by rounding.',
       parts:[{k:'row', parts:[
-        {k:'group', title:'Square', svg:I2('square','teal'), parts:[{k:'stepper', id:'sqs', label:'Sides', r:'Square sides', ans:4},{k:'stepper', id:'sqc', label:'Corners', r:'Square corners', ans:4}]},
-        {k:'group', title:'Rectangle', svg:I2('rectangle','orange'), parts:[{k:'stepper', id:'res', label:'Sides', r:'Rectangle sides', ans:4},{k:'stepper', id:'rec', label:'Corners', r:'Rectangle corners', ans:4}]},
-        {k:'group', title:'Triangle', svg:I2('triangle','yellow'), parts:[{k:'stepper', id:'trs', label:'Sides', r:'Triangle sides', ans:3},{k:'stepper', id:'trc', label:'Corners', r:'Triangle corners', ans:3}]}]}] },
-    { id:'s3b', prompt:'Are the sides all the same length?',
-      parts:[{k:'row', parts:[
-        {k:'group', title:'Square', svg:I2('square','teal'), parts:[{k:'choice', id:'sq', r:'Square: sides all the same?', opts:[{v:'yes',t:'Yes'},{v:'no',t:'No'}], ans:'yes'}]},
-        {k:'group', title:'Rectangle', svg:I2('rectangle','orange'), parts:[{k:'choice', id:'re', r:'Rectangle: sides all the same?', opts:[{v:'yes',t:'Yes'},{v:'no',t:'No'}], ans:'no'}]},
-        {k:'group', title:'Triangle', svg:I2('triangle','yellow'), parts:[{k:'choice', id:'tr', r:'Triangle: sides all the same?', opts:[{v:'yes',t:'Yes'},{v:'no',t:'No'}], ans:'yes'}]}]}] },
-    { id:'s3c', prompt:'How is a square different from a rectangle?',
-      parts:[{k:'fig', svg:pair(s2('square',170,115,200,'teal'), s2('rectangle',450,115,170,'orange')), max:620},{k:'text', id:'diff', r:'Square vs rectangle'}] }
+        {k:'num', id:'a', r:'Estimate 478 + 216', pre:'478 + 216 \u2248', range:[650,750], notes:function(n){ return n===694?'exact answer, may have calculated rather than estimated':''; }},
+        {k:'num', id:'b', r:'Estimate 43 '+X+' 8', pre:'43 '+X+' 8 \u2248', range:[300,360], notes:function(n){ return n===344?'exact answer, may have calculated rather than estimated':''; }},
+        {k:'num', id:'c', r:'Estimate 612 '+D+' 9', pre:'612 '+D+' 9 \u2248', range:[55,75], notes:function(n){ return n===68?'exact answer, may have calculated rather than estimated':''; }}]},
+        {k:'text', id:'how', r:'How they rounded', label:'How did you round them?', small:true}] },
+    { id:'s2a2', noCalc:true, prompt:'Which is a better estimate for 4 '+X+' 78?',
+      parts:[{k:'choice', id:'pick', r:'Better estimate for 4 '+X+' 78', opts:[{v:'70',t:'4 '+X+' 70'},{v:'80',t:'4 '+X+' 80'}], ans:'80'},
+        {k:'text', id:'why', r:'Why?', label:'Why?', small:true, keys:/clos|near|round|78.{0,20}80|80.{0,20}78|only 2|2 away|two away/i}] }
   ]},
-  { id:'t4', n:'4', name:'Describe properties of 3D shapes', steps:[
-    { id:'s4a', prompt:'Which of these can roll?', sub:'Tap all the ones that can.',
-      parts:[{k:'choice', id:'roll', r:'Can roll', multi:true, opts:[{v:'cube',t:'cube',svg:I3('cube','orange')},{v:'cylinder',t:'cylinder',svg:I3('cylinder','teal')},{v:'sphere',t:'sphere',svg:I3('sphere','cyan')}], ans:['cylinder','sphere']}] },
-    { id:'s4b', prompt:'Which of these can stack?', sub:'Tap all the ones you could pile up.',
-      parts:[{k:'choice', id:'stack', r:'Can stack', multi:true, opts:[{v:'cube',t:'cube',svg:I3('cube','orange')},{v:'cylinder',t:'cylinder',svg:I3('cylinder','teal')},{v:'sphere',t:'sphere',svg:I3('sphere','cyan')}], ans:['cube','cylinder']}] },
-    { id:'s4c', prompt:'Look at the cube.',
-      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:SV('0 0 260 240', s3('cube',130,125,240,'orange')), max:260},
-        {k:'col', parts:[{k:'stepper', id:'faces', label:'How many faces?', r:'Faces on a cube', ans:6},
-          {k:'choice', id:'fshape', label:'What shape are its faces?', r:'Shape of the faces', opts:[{v:'circle',t:'circle',svg:I2('circle','cyan')},{v:'square',t:'square',svg:I2('square','cyan')},{v:'rectangle',t:'rectangle',svg:I2('rectangle','cyan')},{v:'triangle',t:'triangle',svg:I2('triangle','cyan')}], ans:'square'}]}]}] }
+  { id:'t2b', n:'2b', name:'Estimate to judge whether answers are reasonable', steps:[
+    { id:'s2b1', noCalc:true, prompt:'Priya says 297 '+X+' 41 = 1,217.7',
+      parts:[{k:'choice', id:'ok', r:'Is Priya\u2019s answer reasonable?', label:'Is that reasonable?', opts:[{v:'yes',t:'Reasonable'},{v:'no',t:'Not reasonable'}], ans:'no'},
+        {k:'text', id:'how', r:'How do you know?', label:'How do you know, without working it out?', small:true, keys:/300|12[, ]?000|decimal|point|whole|too small|bigger|thousand/i}] },
+    { id:'s2b2', noCalc:true, prompt:'Estimate the cost of 19 items at \u00a34.95 each.',
+      parts:[{k:'num', id:'cost', r:'Estimated cost of 19 at \u00a34.95', pre:'About \u00a3', range:[94,100], notes:function(n){ return Math.abs(n-94.05)<0.001?'exact answer, may have calculated rather than estimated':''; }}] }
   ]},
-  { id:'t5', n:'5', name:'Sort and classify shapes', steps:[
-    { id:'s5a', prompt:'Sort these into the two hoops, any way you like.', sub:'Drag them, or tap a shape and then tap a hoop.',
-      parts:[{k:'sort', id:'sort', r:'First sort', items:SORTITEMS, zones:HOOPS},{k:'text', id:'why', r:'Why did you put them there?', label:'Why did you put them there?', small:true}] },
-    { id:'s5b', prompt:'Now sort them a different way.',
-      parts:[{k:'sort', id:'sort', r:'Second sort', items:SORTITEMS, zones:HOOPS},{k:'text', id:'why', r:'Why did you put them there?', label:'What was your rule this time?', small:true}] },
-    { id:'s5c', prompt:'Jay sorted some. Can you guess his rule?',
-      parts:[{k:'sort', id:'jay', locked:true, items:SORTITEMS, zones:HOOPS, preset:{circle:'one',sphere:'one',cylinder:'one',cone:'one',square:'two',triangle:'two',rectangle:'two',cube:'two',pyramid:'two'}},
-        {k:'text', id:'rule', r:'Jay\u2019s rule (curved or straight)', label:'What is Jay\u2019s rule?', small:true, keys:/curv|round|roll|circl|straight|flat|point|corner|edge/i}] }
+  { id:'t3a', n:'3a', name:'Measure and draw angles; classify them', look:'Do they use the correct scale on the protractor? The protractor rows show where its centre and baseline were.', steps:[
+    measureStep('s3a1','a35','acute',[20,50]),
+    measureStep('s3a2','a90','right',[75,105]),
+    measureStep('s3a3','a120','obtuse',[100,140]),
+    measureStep('s3a4','a250','reflex',[225,275])
   ]},
-  { id:'t6', n:'6', name:'Compare shapes', steps:[
-    { id:'s6a', prompt:'A square and a rectangle. What is the same? What is different?',
-      parts:[{k:'fig', svg:pair(s2('square',170,115,200,'teal'), s2('rectangle',450,115,170,'orange')), max:560},{k:'row', parts:[{k:'col', parts:[{k:'text', id:'same', r:'Same', label:'Same', small:true}]},{k:'col', parts:[{k:'text', id:'diff', r:'Different', label:'Different', small:true}]}]}] },
-    { id:'s6b', prompt:'A cube and a cuboid. What is the same? What is different?',
-      parts:[{k:'fig', svg:pair(s3('cube',170,120,200,'orange'), s3('cuboid',450,125,240,'teal')), max:560},{k:'row', parts:[{k:'col', parts:[{k:'text', id:'same', r:'Same', label:'Same', small:true}]},{k:'col', parts:[{k:'text', id:'diff', r:'Different', label:'Different', small:true}]}]}] },
-    { id:'s6c', prompt:'Which shape doesn\u2019t belong here?',
-      parts:[{k:'choice', id:'odd', r:'Odd one out', opts:[{v:'square',t:'square',svg:I2('square','teal')},{v:'rectangle',t:'rectangle',svg:I2('rectangle','orange')},{v:'cube',t:'cube',svg:I3('cube','yellow')},{v:'circle',t:'circle',svg:I2('circle','plum')}]},
-        {k:'text', id:'why', r:'Why?', label:'Why?', small:true}] }
+  { id:'t3b', n:'3b', name:'Measure and draw angles; classify them', look:'Drawn angles are accepted within 2 degrees.', steps:[
+    drawStep('s3b1',65), drawStep('s3b2',110), drawStep('s3b3',250)
   ]},
-  { id:'t7', n:'7', name:'Recognise and describe patterns', steps:[
-    { id:'s7a', prompt:'What comes next?',
-      parts:[{k:'pattern', id:'next', r:'Next in orange, teal pattern', given:['c:orange','c:teal','c:orange','c:teal','c:orange','c:teal'], slots:1, palette:['c:orange','c:teal','c:yellow'], ans:['c:orange']},
-        {k:'text', id:'about', r:'Tell me about the pattern', label:'Tell me about the pattern.', small:true}] },
-    { id:'s7b', prompt:'Here is a new pattern. Can you carry it on?',
-      parts:[{k:'pattern', id:'aab', r:'Carry on orange, orange, teal', given:['c:orange','c:orange','c:teal','c:orange','c:orange','c:teal'], slots:3, palette:['c:orange','c:teal','c:yellow'], ans:['c:orange','c:orange','c:teal']}] }
+  { id:'t4a', n:'4a', name:'Calculate unknown angles', steps:[
+    { id:'s4a1', prompt:'Find the missing angle b.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:straight(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'b', r:'b on a straight line', pre:'b =', post:DEG, ans:70}]}]}] },
+    { id:'s4a2', prompt:'Find the missing angle a.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:point(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'a round a point', pre:'a =', post:DEG, ans:65}]}]},
+        {k:'text', id:'facts', r:'Which facts did you use?', label:'Which facts did you use for these two?', small:true, keys:/180|360|straight|around|round a point|full turn|whole turn/i}] }
   ]},
-  { id:'t8', n:'8', name:'Create and extend patterns', steps:[
-    { id:'s8a', prompt:'Make your own pattern.', sub:'Use as many of the spaces as you like.',
-      parts:[{k:'pattern', id:'own', r:'Own pattern', slots:8, free:'two', palette:['c:orange','c:teal','c:yellow','c:plum']}] },
-    { id:'s8b', prompt:'Can you carry on Jay\u2019s pattern?',
-      parts:[{k:'pattern', id:'ext', r:'Carry on triangle, circle, circle', given:['s:triangle:leaf','s:circle:orange','s:circle:orange','s:triangle:leaf','s:circle:orange','s:circle:orange'], slots:3, palette:['s:triangle:leaf','s:circle:orange','s:square:teal'], ans:['s:triangle:leaf','s:circle:orange','s:circle:orange']},
-        {k:'text', id:'what', r:'What did you do?', label:'Tell Jay what you did.', small:true}] },
-    { id:'s8c', prompt:'Make a pattern with three colours.',
-      parts:[{k:'pattern', id:'three', r:'Three colour pattern', slots:9, free:'three', palette:['c:orange','c:teal','c:yellow','c:plum']}] }
-  ]},
-  { id:'t9', n:'9', name:'Explain the rule of a pattern', steps:[
-    { id:'s9a', prompt:'Look at the number pattern on the board.',
-      parts:[{k:'fig', svg:board, max:720},
-        {k:'text', id:'rule', r:'The rule', label:'What is the rule?', small:true, keys:/(add|plus|\+|up|jump|count|go).{0,12}(2|two)|(2|two)s?\b.{0,12}(more|each|every|time|on|up)|even|twos/i},
-        {k:'num', id:'next', r:'Next number', pre:'The next number is', ans:10, preCls:'lbl'}] }
+  { id:'t4b', n:'4b', name:'Calculate unknown angles', steps:[
+    { id:'s4b1', prompt:'Find the missing angle a in the triangle.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:triangle(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'Triangle with 62 and 48', pre:'a =', post:DEG, ans:70}]}]}] },
+    { id:'s4b2', prompt:'Find the missing angle a in the quadrilateral.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:quad(), max:440},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'Quadrilateral with 90, 90, 75', pre:'a =', post:DEG, ans:105}]}]}] },
+    { id:'s4b3', prompt:'This triangle is isosceles. Find the missing angle a.',
+      parts:[{k:'row', align:'center', parts:[{k:'fig', svg:isos(), max:620},{k:'col', flex:'0 1 260px', parts:[{k:'num', id:'a', r:'Isosceles, base angles 40', pre:'a =', post:DEG, ans:100}]}]}] },
+    { id:'s4b4', prompt:'Why can\u2019t a triangle have two obtuse angles?',
+      parts:[{k:'text', id:'why', r:'Why not two obtuse angles?', keys:/180|more than|over|bigger than|too (big|much)|add up/i}] }
   ]}
   ]
 });
