@@ -16,6 +16,8 @@
   Marking desk for the Autumn term summative assessments:
     /practice/journey-through-time.html  (reading, 20 marks)
     /practice/travelogue.html            (writing, rubric out of 20)
+    /baselines/maths-a2-foundation-1/2/3.html  (Autumn 2 maths checks;
+      hand ins carry their own statuses, Jay adds commentary here)
   Hand ins come from the Sends tab of the Base 5 sheet (staff key from
   whoami), from a pasted hand in, or from this device. Each hand in
   carries a "#B5A1 " line of base64 JSON. The answer key and the
@@ -142,7 +144,7 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--tin
 <header class="pagehead">
   <div class="wrap">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fffdf8"/><rect x="14" y="13" width="36" height="44" rx="6" fill="#007291"/><rect x="23" y="8" width="18" height="10" rx="4" fill="#ef7724"/><path d="M22 36l7 7 13-15" fill="none" stroke="#fffdf8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><h1>Autumn assessments</h1><p>Reading (A Journey Through Time) and the travelogue, marked on this device.</p></div>
+    <div><h1>Autumn assessments</h1><p>Reading, the travelogue and the Autumn 2 maths checks, marked on this device.</p></div>
     <span class="sp"></span>
     <a class="back" href="/teacher/">Staff room</a>
   </div>
@@ -150,7 +152,7 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--tin
 
 <div class="wrap">
   <div class="bar">
-    <div class="seg" id="kind"><button type="button" data-k="reading" class="on">Reading</button><button type="button" data-k="writing">Writing</button></div>
+    <div class="seg" id="kind"><button type="button" data-k="reading" class="on">Reading</button><button type="button" data-k="writing">Writing</button><button type="button" data-k="mf1">Maths F1</button><button type="button" data-k="mf2">Maths F2</button><button type="button" data-k="mf3">Maths F3</button></div>
     <div class="whos" id="whos"></div>
     <span class="sp"></span>
     <span class="msg" id="msg"></span>
@@ -170,7 +172,11 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--tin
 (function(){
 "use strict";
 var COHORT = ["EGW","LP","LW","LC","HK","JT"];
-var TOOLS = { "Reading assessment: A Journey Through Time":"reading", "Writing assessment: Time travel travelogue":"writing" };
+var TOOLS = { "Reading assessment: A Journey Through Time":"reading", "Writing assessment: Time travel travelogue":"writing", "Maths check: Foundation 1":"mf1", "Maths check: Foundation 2":"mf2", "Maths check: Foundation 3":"mf3" };
+var KLABEL = { reading:"A Journey Through Time", writing:"Travelogue", mf1:"Maths check F1: shapes and patterns", mf2:"Maths check F2: number and measure", mf3:"Maths check F3: calculators, estimates and angles" };
+var KSHORT = { reading:"reading", writing:"writing", mf1:"Maths F1", mf2:"Maths F2", mf3:"Maths F3" };
+var MST = { ok:"matches", look:"have a look", jay:"for Jay", pass:"passed" };
+function isMaths(k){ return /^mf\d$/.test(k); }
 var SLUGS = { reading:"journey-through-time", writing:"travelogue" };
 
 /* ---------- reading: key and guide (from the paper's quick marking guide) ---------- */
@@ -271,9 +277,9 @@ function addRec(d, source){
 var MKEY = "b5.assessmarks.v1", MARKS = {};
 try{ MARKS = JSON.parse(localStorage.getItem(MKEY) || "{}") || {}; }catch(e){ MARKS = {}; }
 function mkey(d){ return d.kind + ":" + String(d.who).toUpperCase() + ":" + d.at; }
-function marksFor(d){ var k = mkey(d); if(!MARKS[k]) MARKS[k] = d.kind === "reading" ? { c:{} } : { r:{}, iea:[false,false,false], strength:"", next:"" }; return MARKS[k]; }
+function marksFor(d){ var k = mkey(d); if(!MARKS[k]) MARKS[k] = isMaths(d.kind) ? { ov:{}, notes:{}, sum:"" } : d.kind === "reading" ? { c:{} } : { r:{}, iea:[false,false,false], strength:"", next:"" }; return MARKS[k]; }
 function saveMarks(){ try{ localStorage.setItem(MKEY, JSON.stringify(MARKS)); }catch(e){} }
-function isMarked(d){ var m = MARKS[mkey(d)]; if(!m) return false; return d.kind === "reading" ? Object.keys(m.c || {}).length > 0 : Object.keys(m.r || {}).length > 0; }
+function isMarked(d){ var m = MARKS[mkey(d)]; if(!m) return false; if(isMaths(d.kind)) return Object.keys(m.ov || {}).length > 0 || Object.keys(m.notes || {}).some(function(k){ return has(m.notes[k]); }) || has(m.sum); return d.kind === "reading" ? Object.keys(m.c || {}).length > 0 : Object.keys(m.r || {}).length > 0; }
 
 function readingScore(d, m){
   var mc = 0; R.mc.forEach(function(q){ if(d.a && d.a[q.n] === q.k) mc++; });
@@ -294,6 +300,14 @@ function fromDevice(){
         : { v:1, kind:kind, who:mm[2], at:"device", secs:s.secs, paste:s.paste || 0, hl:s.hl || {}, hlText:s.hlText || {}, q1:s.q1, breaks:s.breaks || [], q2:s.q2, era:s.era, dest:s.dest, when:s.when, plan:s.plan || {}, title:s.title, text:s.text, checks:s.checks || [] };
       d.device = true;
       if(addRec(d, "this device")) n++;
+    }
+  }catch(e){}
+  try{
+    for(var j = 0; j < localStorage.length; j++){
+      var kk = localStorage.key(j);
+      if(!/^b5\.assess\.maths-a2\.v1:mf\d:[A-Z]+$/.test(kk || "")) continue;
+      var dm = JSON.parse(localStorage.getItem(kk) || "null");
+      if(dm && dm.kind && dm.who){ dm.device = true; if(addRec(dm, "this device")) n++; }
     }
   }catch(e){}
   return n;
@@ -336,13 +350,13 @@ function draw(){
   var recs = WHO && RECS[KIND] && RECS[KIND][WHO];
   if(!recs || !recs.length){
     var any = RECS[KIND] && Object.keys(RECS[KIND]).length;
-    main.appendChild(h("div", { class:"empty", text: any ? "Pick a student above." : "No " + KIND + " hand ins yet. Load from the sheet, paste one in, or open this page on the device the student used." }));
+    main.appendChild(h("div", { class:"empty", text: any ? "Pick a student above." : "No " + KSHORT[KIND] + " hand ins yet. Load from the sheet, paste one in, or open this page on the device the student used." }));
     return;
   }
   var rec = recs[Math.min(IDX, recs.length - 1)], d = rec.d;
   var head = h("div", { class:"head" });
   var left = h("div");
-  left.appendChild(h("h2", { text:WHO + (KIND === "reading" ? " \u00b7 A Journey Through Time" : " \u00b7 Travelogue") }));
+  left.appendChild(h("h2", { text:WHO + " \u00b7 " + KLABEL[KIND] }));
   left.appendChild(h("div", { class:"meta", text:(d.device ? "Saved on this device" + (d.at === "device" ? " (not a hand in)" : "") : "Handed in " + when(d.at)) + " \u00b7 about " + Math.max(1, Math.round((d.secs || 0) / 60)) + " min on it \u00b7 from " + rec.source }));
   head.appendChild(left);
   if(recs.length > 1){
@@ -353,7 +367,7 @@ function draw(){
     head.appendChild(sel);
   }
   main.appendChild(head);
-  if(KIND === "reading") drawReading(main, d); else drawWriting(main, d);
+  if(isMaths(KIND)) drawMaths(main, d); else if(KIND === "reading") drawReading(main, d); else drawWriting(main, d);
 }
 
 /* ---------- reading ---------- */
@@ -523,6 +537,63 @@ function drawWriting(main, d){
   saveMarks(); upd();
 }
 
+/* ---------- maths checks ---------- */
+function mathsCounts(d, m){
+  var c = { ok:0, look:0, jay:0, pass:0, n:0 };
+  (d.stops || []).forEach(function(st, si){ (st.items || []).forEach(function(it, ii){ var k = si + "." + ii, v = (m.ov && m.ov[k]) || it[2]; if(c[v] != null) c[v]++; c.n++; }); });
+  return c;
+}
+function drawMaths(main, d){
+  var m = marksFor(d); if(!m.ov) m.ov = {}; if(!m.notes) m.notes = {};
+  var actions = h("div", { class:"actions" }), totalBox = h("div", { class:"total" });
+  function upd(){
+    var c = mathsCounts(d, m);
+    totalBox.innerHTML = '<div class="n">' + (d.tried || 0) + '<small> / ' + (d.of || (d.stops || []).length) + ' stops tried</small></div><div><div class="lv">' + c.ok + ' match the mark scheme, ' + c.look + ' to have a look at, ' + c.jay + ' for your judgement, ' + c.pass + ' passed</div>' +
+      '<div class="small" style="color:#5d6f74">Tap a status to change it once you have looked. Your changes and commentary stay on this device.</div></div>';
+    drawWhos();
+  }
+  function summaryText(){
+    var c = mathsCounts(d, m), out = [KLABEL[KIND] + ", " + WHO + ": " + (d.tried || 0) + " of " + (d.of || "") + " stops tried; " + c.ok + " matching, " + c.look + " to look at, " + c.jay + " for judgement, " + c.pass + " passed."];
+    (d.stops || []).forEach(function(st){ var nt = m.notes[st.id] || st.note; if(has(nt)) out.push((st.n ? st.n + ". " : "") + st.name + ": " + nt.trim()); });
+    if(has(m.sum)) out.push("Overall: " + m.sum.trim());
+    return out.join(" ");
+  }
+  actions.appendChild(h("button", { class:"btn", type:"button", text:"Copy a summary", onclick:function(){ copy(summaryText()); } }));
+  actions.appendChild(h("button", { class:"btn q", type:"button", text:"Print", onclick:function(){ window.print(); } }));
+  main.appendChild(actions);
+  main.appendChild(totalBox);
+  var cols = h("div", { style:"margin-top:16px" });
+  (d.stops || []).forEach(function(st, si){
+    var p = h("div", { class:"panel" });
+    var mins = Math.max(0, Math.round((st.secs || 0) / 60));
+    p.appendChild(h("h3", { html:esc((st.n ? st.n + ". " : "") + st.name) + ' <span class="small" style="font-weight:400;color:#5d6f74">' + (st.conf ? "\u00b7 felt " + esc(st.conf) + " " : "") + "\u00b7 " + (mins < 1 ? "under a minute" : mins + " min") + "</span>" }));
+    if(st.look) p.appendChild(h("p", { class:"small", style:"margin:-4px 0 8px;color:#5d6f74", text:"Look for: " + st.look }));
+    var t = h("table"); t.appendChild(h("tr", { html:"<th>Question</th><th>Their answer</th><th></th>" }));
+    (st.items || []).forEach(function(it, ii){
+      var key = si + "." + ii, tr = h("tr"), b = h("button", { type:"button", class:"btn q", style:"padding:3px 10px;font-size:.82rem;white-space:nowrap" });
+      function show(){ var v = m.ov[key] || it[2]; b.textContent = MST[v] + (m.ov[key] ? " *" : ""); b.style.color = v === "ok" ? "#007291" : v === "look" ? "#b86e1f" : "#5d6f74"; b.title = m.ov[key] ? "Changed by you (was " + MST[it[2]] + ")" : "Tap to change"; }
+      b.addEventListener("click", function(){ var order = ["ok","look","jay"], cur = m.ov[key] || it[2], nx = order[(order.indexOf(cur) + 1) % 3]; if(nx === it[2]) delete m.ov[key]; else m.ov[key] = nx; saveMarks(); show(); upd(); });
+      show();
+      tr.appendChild(h("td", { style:"width:34%;color:#5d6f74", text:it[0] }));
+      tr.appendChild(h("td", { text:it[1] || "-" }));
+      var td = h("td", { style:"width:120px;text-align:right" }); td.appendChild(b); tr.appendChild(td);
+      t.appendChild(tr);
+    });
+    p.appendChild(t);
+    var f = h("div", { class:"fields" });
+    f.appendChild(h("label", { text:"Commentary" }));
+    var ta = h("textarea"); ta.value = m.notes[st.id] != null ? m.notes[st.id] : (st.note || "");
+    ta.addEventListener("input", function(){ m.notes[st.id] = ta.value; saveMarks(); drawWhos(); });
+    f.appendChild(ta); p.appendChild(f);
+    cols.appendChild(p);
+  });
+  var pz = h("div", { class:"panel" }), fz = h("div", { class:"fields" });
+  fz.appendChild(h("label", { text:"Overall next step" }));
+  var tz = h("textarea"); tz.value = m.sum || ""; tz.addEventListener("input", function(){ m.sum = tz.value; saveMarks(); drawWhos(); });
+  fz.appendChild(tz); pz.appendChild(fz); cols.appendChild(pz);
+  main.appendChild(cols);
+  saveMarks(); upd();
+}
 /* ---------- CSV ---------- */
 function csv(){
   var rows = [["Assessment","Who","Handed in","Total","Indicative level","MC /8","Q8 /2","Q10 /3","Q11 /3","Q12 /4","Purpose","Detail","Organisation","Vocabulary","SPaG","Words","Strength","Next step"]];
@@ -532,6 +603,15 @@ function csv(){
         var d = r.d; if(!isMarked(d)) return; var m = MARKS[mkey(d)];
         if(k === "reading"){ var s = readingScore(d, m); rows.push(["Reading", w, d.at, s.total, bandFor(s.total, R.bounds), s.mc].concat(R.w.map(function(q){ return (m.c[q.n] || []).filter(Boolean).length; })).concat(["","","","","","","",""])); }
         else { var t = writingScore(m); rows.push(["Writing", w, d.at, t, bandFor(t, W.bounds), "", "", "", "", ""].concat(W.strands.map(function(s){ return m.r[s.id] || 0; })).concat([words(d.text), m.strength || "", m.next || ""])); }
+      });
+    });
+  });
+  ["mf1","mf2","mf3"].forEach(function(k){
+    Object.keys(RECS[k] || {}).forEach(function(w){
+      RECS[k][w].forEach(function(r){
+        var d = r.d; if(!isMarked(d)) return; var m = MARKS[mkey(d)], c = mathsCounts(d, m);
+        var notes = (d.stops || []).map(function(st){ var nt = (m.notes || {})[st.id] || st.note; return has(nt) ? (st.n || "") + " " + nt.trim() : ""; }).filter(Boolean).join(" | ");
+        rows.push([KSHORT[k], w, d.at, c.ok + " matching of " + c.n, (d.tried || 0) + " of " + (d.of || "") + " stops tried", "", "", "", "", "", "", "", "", "", "", "", notes, m.sum || ""]);
       });
     });
   });

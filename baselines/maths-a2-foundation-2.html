@@ -1014,7 +1014,7 @@ A2.paper = function(def){ P=def; };
 function keyFor(who){ return 'b5.baseline.a2.'+P.id+'.'+(who||'me')+'.v1'; }
 function fresh(who){ return {v:1, who:who||'', idx:0, ans:{}, conf:{}, notes:{}, time:{}, vis:{}, started:null, finished:null}; }
 function load(who){ KEY=keyFor(who); S=lsGet(KEY)||fresh(who); S.who=who||''; }
-function save(){ if(S) lsSet(KEY,S); }
+function save(){ if(S){ lsSet(KEY,S); snapshot(); } }
 function resp(st){ return S.ans[st.id]||(S.ans[st.id]={v:{}}); }
 function answered(st){ var r=S.ans[st.id]; if(!r) return false; return leafParts(st.parts).some(function(p){ return partHas(p, r.v[p.id]); }); }
 function targetDone(ti){ return P.targets[ti].steps.every(function(st){ return S.vis[st.id]; }); }
@@ -1157,6 +1157,15 @@ function stepRows(st){
 }
 var STL={ok:'matches', look:'have a look', jay:'for Jay', pass:'passed'};
 var CONFL={sure:'felt sure', bit:'bit sure', not:'not sure'};
+function b64(x){ try{ return btoa(unescape(encodeURIComponent(x))); }catch(e){ return ''; } }
+function handData(at){
+  var tot=0; Object.keys(S.time).forEach(function(k){ tot+=S.time[k]; });
+  return { v:1, kind:P.id, who:S.who||'', at:at||new Date().toISOString(), secs:Math.round(tot/1000), title:P.tool, tried:triedCount(), of:P.targets.length,
+    stops:P.targets.map(function(t){ var tt=0, items=[]; t.steps.forEach(function(st){ tt+=S.time[st.id]||0; stepRows(st).forEach(function(r){ items.push([r.lab, r.val||'', r.st]); }); });
+      return { id:t.id, n:t.n||'', name:t.name, look:t.look||'', conf:S.conf[t.id]?CONFL[S.conf[t.id]]:'', secs:Math.round(tt/1000), note:S.notes[t.id]||'', items:items }; }) };
+}
+var snapT=null;
+function snapshot(){ if(!S || !S.who) return; clearTimeout(snapT); snapT=setTimeout(function(){ try{ var d=handData('device'); d.device=true; localStorage.setItem('b5.assess.maths-a2.v1:'+P.id+':'+S.who, JSON.stringify(d)); }catch(e){} }, 800); }
 function reportText(){
   var L=[], tot=0; Object.keys(S.time).forEach(function(k){ tot+=S.time[k]; });
   L.push(P.title+' ('+P.sub+')'); L.push('Who: '+(S.who||'not given')+'   Date: '+new Date().toLocaleDateString('en-GB')+'   Time on task: '+fmtTime(tot));
@@ -1167,10 +1176,12 @@ function reportText(){
     if(S.notes[t.id]) L.push('  Commentary: '+S.notes[t.id]);
     L.push('');
   });
+  L.push('Marking: /teacher/assessments.html');
+  L.push('#B5A1 '+b64(JSON.stringify(handData())));
   return L.join('\n');
 }
 function sendButtons(host, full){
-  var text=reportText(), subj='Maths check: '+P.sub+(S.who?' ('+S.who+')':'');
+  var text=reportText(), subj=P.tool+(S.who?' - '+S.who:'');
   var msg=h('div','msg hidden');
   var b1=h('button','btn go','Send to Jay');
   b1.onclick=function(){
@@ -1178,7 +1189,7 @@ function sendButtons(host, full){
     var B=window.B5Site;
     if(B && B.guest){ msg.classList.remove('hidden'); msg.textContent='Sending is switched off in guest mode.'; return; }
     try{ if(B && B.call && B.syncUrl && !(B.bridgeDown && B.bridgeDown())){ b1.disabled=true; msg.classList.remove('hidden'); msg.textContent='Sending...';
-      B.call('send', {who:S.who||B.hq||'', tool:subj, text:text, page:location.pathname}).then(function(o){ b1.disabled=false; if(!o||!o.ok) throw 0; done(true); SFX.stop(); }).catch(function(){ b1.disabled=false; done(false); }); return; } }catch(e){}
+      B.call('send', {who:S.who||B.hq||'', tool:P.tool, text:text, page:location.pathname}).then(function(o){ b1.disabled=false; if(!o||!o.ok) throw 0; done(true); SFX.stop(); }).catch(function(){ b1.disabled=false; done(false); }); return; } }catch(e){}
     done(false);
   };
   var gm=h('button','btn','Gmail');
@@ -1347,7 +1358,7 @@ function famCheck(lines){
 }
 
 A2.paper({
-  id:'mf2', title:'Maths check', sub:'Foundation 2: number and measure', back:'/baselines/',
+  id:'mf2', tool:'Maths check: Foundation 2', title:'Maths check', sub:'Foundation 2: number and measure', back:'/baselines/',
   kicker:'Autumn 2 maths check', headline:'Number and <em>measure</em>',
   intro:'Eleven stops: times tables, multiples, factors, measuring, time and scales. Pass any you fancy skipping, and park it whenever you like. It all saves as you go.',
   facts:['About 30 minutes','11 stops','Saves as you go'], hero:hero,
