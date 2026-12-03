@@ -234,6 +234,7 @@ textarea.ans:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rg
           <div class="chips" id="whoChips"></div>
         </div>
         <button class="big" id="startBtn" type="button">Start when you're ready</button>
+        <button class="soft" id="lookBtn" type="button" style="margin-left:8px" title="Try it out. Nothing is saved or sent.">Just looking</button>
       </div>
       <div class="scene" id="doorScene" role="img" aria-label="An old bookshop with a silver clock"></div>
     </div>
@@ -448,7 +449,15 @@ function answered(q){ var v = S && S.a[q.n]; return !!(v && String(v).trim()); }
 function triedCount(){ return QS.filter(answered).length; }
 
 /* ---------------- who ---------------- */
+/* Just looking: a try out with nothing saved or sent (no KEY, so save() does nothing) */
+var LOOK = false;
+function justLook(){
+  LOOK = true; WHO = "LOOK"; KEY = null; S = fresh();
+  var pill = $("whoPill"); pill.hidden = false; pill.innerHTML = "<b>Just looking</b>, nothing saved";
+  drawChips(); start();
+}
 function setWho(w){
+  LOOK = false;
   WHO = String(w || "").toUpperCase();
   KEY = "b5.assess." + SLUG + ".v1:" + WHO;
   S = load();
@@ -618,7 +627,7 @@ function drawPit(){
   host.appendChild(h("p", { text:"A good place for a breather. Everything is saved, so this is a fine spot to stop and come back later." }));
   var row = h("div", { class:"row" });
   row.appendChild(h("button", { type:"button", class:"big", text:"On to Section " + nextSec, onclick:function(){ go("q", i + 1); } }));
-  row.appendChild(h("button", { type:"button", class:"soft", text:"Stop here for now", onclick:function(){ toast("Saved. Open this page again whenever you're ready."); go("door"); } }));
+  row.appendChild(h("button", { type:"button", class:"soft", text:"Stop here for now", onclick:function(){ toast(LOOK ? "Nothing was saved. You were just looking." : "Saved. Open this page again whenever you're ready."); go("door"); } }));
   host.appendChild(row);
 }
 
@@ -667,6 +676,7 @@ function report(){
 }
 function summaryLine(){ return "Reading assessment (A Journey Through Time): " + triedCount() + " of 12 questions answered"; }
 function handIn(btn, status){
+  if(LOOK){ status.innerHTML = ""; status.appendChild(h("p", { text:"You're just looking, so nothing is sent to Jay. Pick your initials on the first screen when you want to do it for real." })); return; }
   if(!WHO){ toast("Pick your initials first."); go("door"); return; }
   var text = report();
   status.innerHTML = ""; btn.disabled = true;
@@ -715,7 +725,7 @@ function drawPass(cv){
     ctx.fillStyle = "#ef7724"; ctx.fillRect(0, 150, W, 10);
     ctx.fillStyle = "#fff"; ctx.font = "900 56px Archivo, Arial, sans-serif"; ctx.fillText("TIME TRAVELLER'S PASS", 56, 96);
     ctx.font = "700 24px 'Atkinson Hyperlegible', Arial, sans-serif"; ctx.globalAlpha = .85; ctx.fillText("Base 5 \u00b7 Chilton Bridge \u00b7 valid in all centuries", 58, 132); ctx.globalAlpha = 1;
-    ctx.fillStyle = "#0a2f38"; ctx.font = "900 120px Archivo, Arial, sans-serif"; ctx.fillText(WHO, 56, 300);
+    ctx.fillStyle = "#0a2f38"; ctx.font = "900 120px Archivo, Arial, sans-serif"; ctx.fillText(LOOK ? "" : WHO, 56, 300);
     ctx.font = "700 26px 'Atkinson Hyperlegible', Arial, sans-serif"; ctx.fillStyle = "#5d6f74";
     ctx.fillText("Read the whole journal and handed it in", 60, 346);
     ctx.fillText(new Date().toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }), 60, 384);
@@ -803,6 +813,7 @@ function tick(){
 
 buildDoor();
 $("startBtn").addEventListener("click", start);
+$("lookBtn").addEventListener("click", justLook);
 $("toQs").addEventListener("click", function(){ S.read = true; go("q", 0); });
 $("jbtn").addEventListener("click", function(){ if($("side").classList.contains("open")) closeSide(); else openSide(); });
 $("sideClose").addEventListener("click", closeSide);

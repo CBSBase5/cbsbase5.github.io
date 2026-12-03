@@ -1009,12 +1009,13 @@ function calcPress(x){
 }
 
 /* ---------- engine ---------- */
-var P=null, FLAT=[], S=null, KEY='', stepStart=0;
+var P=null, FLAT=[], S=null, KEY='', stepStart=0, LOOK=false;
 A2.paper = function(def){ P=def; };
 function keyFor(who){ return 'b5.baseline.a2.'+P.id+'.'+(who||'me')+'.v1'; }
 function fresh(who){ return {v:1, who:who||'', idx:0, ans:{}, conf:{}, notes:{}, time:{}, vis:{}, started:null, finished:null}; }
-function load(who){ KEY=keyFor(who); S=lsGet(KEY)||fresh(who); S.who=who||''; }
-function save(){ if(S){ lsSet(KEY,S); snapshot(); } }
+function load(who){ LOOK=false; KEY=keyFor(who); S=lsGet(KEY)||fresh(who); S.who=who||''; }
+function justLook(){ LOOK=true; KEY=''; S=fresh(''); }
+function save(){ if(S && !LOOK){ lsSet(KEY,S); snapshot(); } }
 function resp(st){ return S.ans[st.id]||(S.ans[st.id]={v:{}}); }
 function answered(st){ var r=S.ans[st.id]; if(!r) return false; return leafParts(st.parts).some(function(p){ return partHas(p, r.v[p.id]); }); }
 function targetDone(ti){ return P.targets[ti].steps.every(function(st){ return S.vis[st.id]; }); }
@@ -1056,7 +1057,7 @@ function trackUpd(){
   if(b){ var x=b.offsetLeft+b.offsetWidth/2; $('.pod',tr).style.left=(x-22)+'px'; $('.fill',tr).style.width=Math.max(0,x-22)+'px'; }
   $('#trackNow').innerHTML = S.idx<FLAT.length ? 'Stop <b>'+(cur+1)+'</b> of '+P.targets.length : '<b>All stops visited</b>';
 }
-function chrome(on){ $('#track').classList.toggle('hidden',!on); $('#pauseBtn').classList.toggle('hidden',!on); var w=$('#whoBtn'); w.classList.toggle('hidden', !on || !S || !S.who); w.textContent=(S&&S.who)||''; }
+function chrome(on){ $('#track').classList.toggle('hidden',!on); $('#pauseBtn').classList.toggle('hidden',!on); var w=$('#whoBtn'); w.classList.toggle('hidden', !on || !S || (!S.who && !LOOK)); w.textContent=LOOK?'Just looking':((S&&S.who)||''); }
 function markTime(){ if(!stepStart || !S || S.idx>=FLAT.length) return; var id=FLAT[S.idx].st.id, d=Math.min(Date.now()-stepStart, 15*60000); S.time[id]=(S.time[id]||0)+d; stepStart=Date.now(); save(); }
 function stage(html){ var s=$('#stage'); s.innerHTML=''; var c=h('div','card',html||''); s.appendChild(c); window.scrollTo({top:0,behavior:'smooth'}); return c; }
 function calcVisible(on){ var t=$('#calcTog'), c=$('#calc'); t.classList.toggle('show', !!on); document.body.classList.toggle('calcon', !!on); if(on){ c.classList.remove('hide'); calcClear(); } else c.classList.add('hide'); }
@@ -1070,9 +1071,12 @@ function startScreen(changing){
     '<div class="facts">'+P.facts.map(function(f){ return '<span>'+f+'</span>'; }).join('')+'</div>'+
     '<span class="plabel">Who&#39;s having a go?</span><div class="whos" id="whos"></div><div id="go"></div></div><div class="art">'+P.hero+'</div></div>');
   var wh=$('#whos',c);
-  WHO_LIST.concat(['']).forEach(function(w){ var b=h('button','chip'+(S.who===w?' on':''), w||'Someone else'); b.onclick=function(){ SFX.tap(); lsSet('b5.baseline.a2.'+P.id+'.who', w); load(w); $$('.chip',wh).forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); goRow(); }; wh.appendChild(b); });
+  WHO_LIST.concat(['']).forEach(function(w){ var b=h('button','chip'+(!LOOK&&S.who===w?' on':''), w||'Someone else'); b.onclick=function(){ SFX.tap(); lsSet('b5.baseline.a2.'+P.id+'.who', w); load(w); $$('.chip',wh).forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); goRow(); }; wh.appendChild(b); });
+  var lk=h('button','chip'+(LOOK?' on':''), 'Just looking'); lk.style.borderStyle='dashed'; lk.title='Try it out. Nothing is saved or sent.';
+  lk.onclick=function(){ SFX.tap(); justLook(); $$('.chip',wh).forEach(function(x){ x.classList.remove('on'); }); lk.classList.add('on'); goRow(); }; wh.appendChild(lk);
   function goRow(){
     var g=$('#go',c); g.innerHTML='';
+    if(LOOK){ var bl=h('button','btn go','Have a look'); bl.onclick=begin; g.appendChild(bl); g.appendChild(h('p','sub','Just looking: nothing you do is saved or sent, and it all clears when you leave.')); return; }
     var any=Object.keys(S.ans).length>0 || S.started;
     if(any && !S.finished){
       var b=h('button','btn go','Carry on from stop '+(Math.min(S.idx,FLAT.length-1)>=0?FLAT[Math.min(S.idx,FLAT.length-1)].ti+1:1)); b.onclick=begin; g.appendChild(b);
@@ -1084,7 +1088,7 @@ function startScreen(changing){
   }
   goRow();
 }
-function begin(){ if(!S.started) S.started=Date.now(); if(S.idx>=FLAT.length) S.idx=0; save(); SFX.whoosh(); showStep(); }
+function begin(){ if(LOOK && !S) justLook(); if(!S.started) S.started=Date.now(); if(S.idx>=FLAT.length) S.idx=0; save(); SFX.whoosh(); showStep(); }
 
 /* step */
 function showStep(){
@@ -1122,7 +1126,7 @@ function stopDone(ti){
   chrome(true); calcVisible(false); stepStart=0;
   var t=P.targets[ti], isLast = S.idx>=FLAT.length;
   var c=stage('<div class="inter"><div class="big">'+ART.pod+'</div><span class="kick o">Stop '+(ti+1)+' of '+P.targets.length+'</span><h2>'+(P.cheers[ti%P.cheers.length])+'</h2>'+
-    '<p class="sub">Saved. How did that stop feel? (You can skip this.)</p><div class="conf" id="conf"></div>'+
+    '<p class="sub">'+(LOOK?'':'Saved. ')+'How did that stop feel? (You can skip this.)</p><div class="conf" id="conf"></div>'+
     '<div class="nav" style="justify-content:center"><button class="btn ghost" id="later">Done for now</button><button class="btn go" id="on">'+(isLast?'See my time pass':'Next stop')+'</button></div></div>');
   var conf=$('#conf',c), opts=[['sure','Felt sure',ART.faceSure],['bit','Bit sure',ART.faceBit],['not','Not sure',ART.faceNot]];
   opts.forEach(function(o){ var b=h('button','chip'+(S.conf[t.id]===o[0]?' on':''), o[2]+'<span>'+o[1]+'</span>'); b.onclick=function(){ S.conf[t.id] = S.conf[t.id]===o[0]?null:o[0]; save(); SFX.tap(); $$('.chip',conf).forEach(function(x){ x.classList.remove('on'); }); if(S.conf[t.id]) b.classList.add('on'); }; conf.appendChild(b); });
@@ -1133,11 +1137,11 @@ function stopDone(ti){
 }
 function pauseScreen(){
   markTime(); calcVisible(false); chrome(false); stepStart=0;
-  var c=stage('<div class="inter"><div class="big">'+ART.pod+'</div><h2>Parked safely</h2><p class="sub">Everything you have done so far is saved on this device. Come back any time and carry on from where you stopped.</p>'+
+  var c=stage('<div class="inter"><div class="big">'+ART.pod+'</div>'+(LOOK?'<h2>Paused</h2><p class="sub">You are just looking, so nothing has been saved. Carry on now, or pick your initials on the first screen when you want to do it for real.</p>':'<h2>Parked safely</h2><p class="sub">Everything you have done so far is saved on this device. Come back any time and carry on from where you stopped.</p>')+
     '<div class="nav" style="justify-content:center"><button class="btn go" id="carry">Carry on now</button></div>'+
-    '<p class="sub" style="margin-top:22px">If you like, you can send Jay what you have done so far.</p><div class="sendbox" id="sendbox"></div></div>');
+    (LOOK?'':'<p class="sub" style="margin-top:22px">If you like, you can send Jay what you have done so far.</p><div class="sendbox" id="sendbox"></div>')+'</div>');
   $('#carry',c).onclick=function(){ SFX.whoosh(); showStep(); };
-  sendButtons($('#sendbox',c), false);
+  if(!LOOK) sendButtons($('#sendbox',c), false);
 }
 
 /* report */
@@ -1181,6 +1185,7 @@ function reportText(){
   return L.join('\n');
 }
 function sendButtons(host, full){
+  if(LOOK){ var p=h('p','msg','You are just looking, so nothing is sent to Jay. Pick your initials on the first screen when you want to do it for real.'); host.appendChild(p); var prev=host.previousElementSibling; if(prev && prev.classList.contains('sub')) prev.classList.add('hidden'); return; }
   var text=reportText(), subj=P.tool+(S.who?' - '+S.who:'');
   var msg=h('div','msg hidden');
   var b1=h('button','btn go','Send to Jay');
@@ -1242,7 +1247,7 @@ function drawPass(cv){
   [[40,66],[58,68],[76,68],[90,64]].forEach(function(l){ x.beginPath(); x.roundRect ? x.roundRect(l[0]*1.4,l[1]*1.4,14,32,7) : x.rect(l[0]*1.4,l[1]*1.4,14,32); x.fill(); x.stroke(); });
   x.fillStyle='#0a2f38'; x.beginPath(); x.arc(102*1.4,38*1.4,4,0,7); x.arc(111*1.4,38*1.4,4,0,7); x.fill();
   x.restore();
-  x.fillStyle='#007291'; x.font='700 20px "Atkinson Hyperlegible", Arial'; x.fillText('Bonnie checked it was all saved.', 60, H-56);
+  x.fillStyle='#007291'; x.font='700 20px "Atkinson Hyperlegible", Arial'; x.fillText(LOOK?'Just looking, so nothing was saved.':'Bonnie checked it was all saved.', 60, H-56);
 }
 
 /* Jay's view */

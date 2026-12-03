@@ -275,6 +275,7 @@ input.line{width:100%;font-size:1.08rem;padding:10px 14px;border:2px solid rgba(
         <p class="asif">Write as though YOU really made the journey.</p>
         <div class="whopick" id="whoPick" hidden><p>Who's travelling today?</p><div class="chips" id="whoChips"></div></div>
         <button class="big" id="startBtn" type="button">Start when you're ready</button>
+        <button class="soft" id="lookBtn" type="button" style="margin-left:8px" title="Try it out. Nothing is saved or sent.">Just looking</button>
       </div>
       <div class="scene" id="doorScene" role="img" aria-label="A time machine pod with Jay at the window"></div>
     </div>
@@ -524,7 +525,15 @@ function stepDone(id){
 }
 
 /* ---------------- who ---------------- */
+/* Just looking: a try out with nothing saved or sent (no KEY, so save() does nothing) */
+var LOOK = false;
+function justLook(){
+  LOOK = true; WHO = "LOOK"; KEY = null; S = fresh();
+  var pill = $("whoPill"); pill.hidden = false; pill.innerHTML = "<b>Just looking</b>, nothing saved";
+  drawChips(); start();
+}
 function setWho(w){
+  LOOK = false;
   WHO = String(w || "").toUpperCase(); KEY = "b5.assess." + SLUG + ".v1:" + WHO; S = load();
   try{ localStorage.setItem("base5.who.v1", WHO); }catch(e){}
   var pill = $("whoPill"); pill.hidden = false; pill.innerHTML = "Travelling: <b>" + esc(WHO) + "</b>";
@@ -876,6 +885,7 @@ function drawHand(){
   host.appendChild(box);
 }
 function handIn(btn, status){
+  if(LOOK){ status.innerHTML = ""; status.appendChild(h("p", { text:"You're just looking, so nothing is sent to Jay. Pick your initials on the first screen when you want to do it for real." })); return; }
   if(!WHO){ toast("Pick your initials first."); go("door"); return; }
   var text = report(); status.innerHTML = ""; btn.disabled = true;
   if(!canSync()){ btn.disabled = false; offline(status, text); return; }
@@ -934,7 +944,7 @@ function drawPage(cv){
     ctx.fillStyle = "#14262b"; ctx.font = "400 30px 'Atkinson Hyperlegible', Arial, sans-serif";
     lines.forEach(function(l, i){ ctx.fillText(l, pad, top + i * lh); });
     ctx.fillStyle = "#5d6f74"; ctx.font = "700 24px 'Atkinson Hyperlegible', Arial, sans-serif";
-    ctx.fillText("By " + WHO + " \u00b7 Base 5 \u00b7 " + new Date().toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }), pad, H - 70);
+    ctx.fillText("By " + (LOOK ? "a visitor" : WHO) + " \u00b7 Base 5 \u00b7 " + new Date().toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }), pad, H - 70);
     if(imgs[1]){ ctx.globalAlpha = .9; ctx.drawImage(imgs[1], W - pad - 70, H - 140, 70, 77); ctx.globalAlpha = 1; }
     return cv.toDataURL("image/png");
   });
@@ -993,6 +1003,7 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape" && pendi
 
 buildDoor();
 $("startBtn").addEventListener("click", start);
+$("lookBtn").addEventListener("click", justLook);
 Object.keys(SCREENS).forEach(function(k){ $(SCREENS[k]).classList.toggle("on", k === "door"); });
 findWho(); tick(); birdLater();
 try{ if(window.B5Evidence && canSync()) window.B5Evidence.start({ slug:"practice-" + SLUG, title:"Time travel travelogue (writing assessment)", subject:"English", kind:"practice", line:function(){ return S ? summaryLine() : ""; } }); }catch(e){}
