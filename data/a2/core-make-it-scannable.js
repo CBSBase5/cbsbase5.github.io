@@ -720,3 +720,16 @@ X("Speed reader", "Speed reader: a step past Spicy, GCSE pitch. Only if you fanc
   hint: "Look at the first word of each point.", why: "Booking, Paying, Collecting: every point starts the same way, so the eye glides down the list." }
 });
 })((window.A2PACKS || {})["core-make-it-scannable"], ["LP"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [5, "Headings", { pin: true, pinTitle: "The notice" }],
+    [15, "Your turn to scan", { pin: true }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["core-make-it-scannable"]);

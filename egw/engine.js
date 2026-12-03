@@ -423,9 +423,12 @@ function psgTasks(s){
   return [].map.call(box.querySelectorAll(".a2task"), function(el){ return el.outerHTML; }).join("");
 }
 function psgOwn(s){ return /class="a2task/.test(String(s.html || "") + String(s.q || "")); }
+var psgPinned = {};
 function psgLookup(ref){
-  var all = cfg.passages || {}, ids = Array.isArray(ref) ? ref : [typeof ref === "object" ? ref.id : ref];
-  var found = ids.map(function(id){ return all[id] ? { title: all[id].title || "The text", html: tok(psgLevel(all[id].html)) } : null; })
+  var all = {}, ids = Array.isArray(ref) ? ref : [typeof ref === "object" ? ref.id : ref];
+  Object.keys(psgPinned).forEach(function(k){ all[k] = psgPinned[k]; });
+  Object.keys(cfg.passages || {}).forEach(function(k){ all[k] = { title: cfg.passages[k].title, html: tok(psgLevel(cfg.passages[k].html)) }; });
+  var found = ids.map(function(id){ return all[id] ? { title: all[id].title || "The text", html: all[id].html } : null; })
     .filter(function(x){ return x; });
   if(!found.length) return null;
   var html = found.length === 1 ? found[0].html :
@@ -433,21 +436,29 @@ function psgLookup(ref){
   return { title: found.length === 1 ? found[0].title : "Both texts",
     html: html, p: (ref && ref.p) ? ref.p.slice() : [] };
 }
+function psgPin(t){
+  var html = t.pin === "fig" ? String(t.fig || "") : psgTasks(t);
+  return html ? { title: t.pinTitle || "The text", html: html, p: [] } : null;
+}
+/* keepText: the step's own box is a prompt, not a text, so the pinned text stays.
+   Widgets draw their own text, so they only get a panel when asked (passage). */
 function psgFor(list, i){
   var s = list[i];
   if(s.passage === false) return null;
   if(s.passage) return psgLookup(s.passage);
+  if(s.type === "widget") return null;
   for(var j = i; j >= 0 && list[j].topic === s.topic; j--){
     var t = list[j];
-    if(t.pin){
-      var html = t.pin === "fig" ? String(t.fig || "") : psgTasks(t);
-      return html ? { title: t.pinTitle || "The text", html: html, p: [] } : null;
-    }
-    if(psgOwn(t)) return null;
+    /* a pinned step with no text at this level hands on to the pin before it */
+    if(t.pin){ var x = psgPin(t); if(x) return x; continue; }
+    if(psgOwn(t) && !t.keepText) return null;
   }
   return null;
 }
+/* pinId: a pinned text other topics can ask for by name (passage: "id") */
 function attachPassages(list){
+  psgPinned = {};
+  list.forEach(function(t){ if(t.pin && t.pinId){ var x = psgPin(t); if(x) psgPinned[t.pinId] = x; } });
   for(var i = 0; i < list.length; i++) list[i]._psg = psgFor(list, i);
   return list;
 }

@@ -514,3 +514,15 @@ S[18].slips = [[["rain"],"Good, you used the fact. Now add how someone glad abou
 S[7].lv.spicy.slips = [[["opinion"], "Look again: it sounds persuasive, but which part could someone actually check?"]];
 S[18].lv.spicy.slips = [[["amazing", "great", "best", "terrible"], "Good, a feeling word. Make sure both sentences use the same fact: 40 people came."]];
 })((window.A2PACKS || {})["fact-or-opinion"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [9, "Find both", { pin: true, pinTitle: "The review" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["fact-or-opinion"]);

@@ -702,3 +702,15 @@ var HOWTO = '<svg viewBox="0 0 520 250" role="img" aria-label="Instructions with
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [7, "Letters", { passage: false }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["core-format-match"]);

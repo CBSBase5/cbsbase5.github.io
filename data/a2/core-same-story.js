@@ -519,3 +519,17 @@ function qHead(d){
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [1, "Themes", { pin: true, pinTitle: "The story" }],
+    [5, "Story clues", { pin: true, pinTitle: "The story" }],
+    [9, "Text clues", { pin: true, pinTitle: "The news story" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["core-same-story"]);

@@ -410,3 +410,17 @@ var KITPARA = "<p class=\"a2task\">There are a few things you will need to bring
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [2, "Bones you can see", { pin: "fig", pinId: "leaflet", pinTitle: "The leaflet" }],
+    [12, "Openings and endings", { passage: "leaflet" }],
+    [13, "Openings and endings", { passage: "leaflet" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["text-skeleton"]);

@@ -672,3 +672,16 @@ X("Spin master", "Spin master: GCSE Higher pitch. Only if you fancy it: name the
   hint: "Quote \"fool\", say what it implies, then what it does to the reader.", why: "A top answer quotes precisely, names what the word implies, and explains the pressure it puts on the reader." }
 });
 })((window.A2PACKS || {})["core-spin-detector"], ["EGW"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [0, "Follow the line", { pin: true, pinTitle: "The article" }],
+    [4, "Points of view", { pin: true, pinTitle: "The news piece" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["core-spin-detector"]);

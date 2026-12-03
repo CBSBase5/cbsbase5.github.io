@@ -498,3 +498,17 @@ var ARTICLE = "<p class=\"a2task\"><b>Should we visit the past?</b><br><br>" +
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [9, "Following the links", { pin: true, pinId: "links" }],
+    [10, "Following the links", { pin: true }],
+    [17, "Words that point back", { passage: "links" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["link-words"]);

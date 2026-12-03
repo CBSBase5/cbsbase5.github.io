@@ -452,3 +452,17 @@ var HL = {
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [0, "Main point and details", { pin: true }],
+    [4, "Key detail or padding?", { pin: true, pinTitle: "Jay's message" }],
+    [14, "Details in a review", { pin: true, pinTitle: "The review" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["detail-hunt"]);

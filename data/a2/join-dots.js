@@ -393,3 +393,22 @@ var GROW = {
   }
 };
 })();
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [2, "Two dots make a line", { pin: true }],
+    [4, "Dots far apart", { pin: true, pinId: "far" }],
+    [5, "Dots far apart", { pin: true }],
+    [6, "Dots far apart", { pin: true }],
+    [7, "Dots far apart", { pin: true }],
+    [10, "Too big a leap", { passage: "far" }],
+    [12, "Too big a leap", { passage: "far" }],
+    [15, "First dot, last dot", { pin: true }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["join-dots"]);

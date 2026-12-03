@@ -530,3 +530,19 @@ var BONNIE_DOOR = '<svg viewBox="0 0 440 180" role="img" aria-label="Bonnie by t
  },
  "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
 }; })((window.A2PACKS || {})["case-file"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [2, "Clues add up", { pin: true }],
+    [5, "Build the case", { pin: true, pinTitle: "The case" }],
+    [7, "Build the case", { keepText: true }],
+    [11, "Two readings", { pin: true }],
+    [15, "Case closed", { pin: true, pinTitle: "The last case" }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["case-file"]);

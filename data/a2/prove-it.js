@@ -438,3 +438,17 @@ var EDGE = {
  },
  "intro": "Only if you want more. These go past the top level. Nothing here counts against you."
 }; })((window.A2PACKS || {})["prove-it"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [1, "Clue and idea", { pin: true }],
+    [4, "Pick the best proof", { pin: true }],
+    [13, "Prove it yourself", { pin: true }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["prove-it"]);

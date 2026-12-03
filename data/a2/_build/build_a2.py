@@ -25,11 +25,11 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 import plan
 
-ENGINE_V = "27"
+ENGINE_V = "28"
 A2CSS_V = "4"
 ART_V = "1"
 # pillar activities say which whole group lesson leads into them (/lessons/tie.js)
-LESSON_TIE = '<script src="/lessons/plan.js?v=8"></script>\n<script src="/lessons/tie.js?v=2"></script>\n'
+LESSON_TIE = '<script src="/lessons/plan.js?v=18"></script>\n<script src="/lessons/tie.js?v=2"></script>\n'
 
 
 HQS = {

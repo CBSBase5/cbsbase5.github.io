@@ -686,3 +686,15 @@ X("Mind reader", "Mind reader: a step past Spicy, GCSE pitch. Only if you fancy 
   hint: "Gist first, then: which shows she is...", why: "The gist is the rainy holiday she is still enjoying. The jokes show her good humour." }
 });
 })((window.A2PACKS || {})["core-get-the-gist"], ["LP"]);
+
+/* The text beside the question (Dec 2026): which steps hold the text, so the
+   questions after them show it in the panel (see /egw/engine.js). Checked by topic. */
+(function(P){
+  if(!P) return;
+  [
+    [11, "Under the surface", { pin: true }]
+  ].forEach(function(x){
+    var s = P.steps[x[0]];
+    if(s && s.topic === x[1]) for(var k in x[2]) s[k] = x[2][k];
+  });
+})((window.A2PACKS || {})["core-get-the-gist"]);
