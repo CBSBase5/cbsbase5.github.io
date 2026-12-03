@@ -451,6 +451,82 @@ function attachPassages(list){
   for(var i = 0; i < list.length; i++) list[i]._psg = psgFor(list, i);
   return list;
 }
+/* The panel: beside the question from 900px wide, a slide in "Text" tab below that.
+   It lives in #psgRow with #qCard, so the play layer's scenes inside the card are untouched. */
+var PSG_CSS =
+  "#psgRow{grid-column:1/-1;min-width:0}#psgRow>#qCard{grid-column:auto;min-width:0}" +
+  ".psg{display:flex;flex-direction:column;padding:0;overflow:hidden}" +
+  ".psg-top{display:flex;align-items:center;gap:8px;padding:14px 18px 8px}" +
+  ".psg-title{font-family:var(--display);font-size:1.05rem;flex:1;display:flex;align-items:center;gap:8px}" +
+  ".psg-title svg{flex:none}" +
+  ".psg-close{display:none;font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:var(--accent-soft);color:var(--ink);cursor:pointer}" +
+  ".psg-body{position:relative;overflow:auto;padding:4px 18px 18px;line-height:1.6;overscroll-behavior:contain}" +
+  ".psg-body p{margin:0 0 10px}.psg-body .psg-sub{margin:12px 0 6px;font-family:var(--display)}" +
+  ".psg-body .a2task{border:0;background:none;padding:0;margin:0 0 10px}" +
+  ".psg-body .psg-hi{background:var(--accent-soft);box-shadow:-8px 0 0 var(--accent-soft),8px 0 0 var(--accent-soft);border-left:4px solid var(--accent);border-radius:3px;padding-left:6px}" +
+  ".psgtab{position:fixed;left:12px;bottom:12px;z-index:60;display:none;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:1rem;" +
+    "border:0;border-radius:999px;padding:11px 16px 11px 13px;background:var(--accent);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}" +
+  "@media (min-width:900px){" +
+    "html.psg-on .qwrap{max-width:1180px}" +
+    "html.psg-on #psgRow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}" +
+    ".psg{position:sticky;top:12px;max-height:calc(100vh - 24px)}" +
+  "}" +
+  "@media (max-width:899.98px){" +
+    ".psg{position:fixed;top:0;left:0;bottom:0;z-index:70;width:min(88vw,440px);border-radius:0 var(--r) var(--r) 0;transform:translateX(-105%);transition:transform .25s ease;animation:none;max-height:none}" +
+    ".psg.open{transform:none}.psg-close{display:inline-block}" +
+    "html.psg-on .psgtab{display:inline-flex}html.psg-on .psgtab.hide{display:none}" +
+  "}" +
+  "@media (prefers-reduced-motion:reduce){.psg{transition:none}}";
+var PSG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+var psgNow = "";
+function psgSetup(){
+  if(!$("psgCss")){ var st = h("style"); st.id = "psgCss"; st.textContent = PSG_CSS; document.head.appendChild(st); }
+  var card = $("qCard"), row = h("div", "psgrow");
+  row.id = "psgRow";
+  card.parentNode.insertBefore(row, card);
+  var aside = h("aside", "card psg hidden",
+    '<div class="psg-top"><b class="psg-title" id="psgTitle"></b><button type="button" class="psg-close">Close</button></div>' +
+    '<div class="psg-body" id="psgBody"></div>');
+  aside.id = "psgPanel";
+  aside.setAttribute("aria-label", "The text");
+  row.appendChild(aside);
+  row.appendChild(card);
+  var tab = h("button", "psgtab hidden", PSG_ICON + "<span>Text</span>");
+  tab.type = "button"; tab.id = "psgTab";
+  tab.setAttribute("aria-controls", "psgPanel");
+  row.appendChild(tab);
+  tab.onclick = function(){ psgOpen(true); };
+  aside.querySelector(".psg-close").onclick = function(){ psgOpen(false); };
+}
+function psgOpen(on){
+  var a = $("psgPanel"), t = $("psgTab");
+  if(!a) return;
+  a.classList.toggle("open", !!on);
+  if(t){ t.classList.toggle("hide", !!on); t.setAttribute("aria-expanded", on ? "true" : "false"); }
+  if(on) try{ a.querySelector(".psg-close").focus({ preventScroll: true }); }catch(e){}
+}
+function showPassage(ps){
+  var a = $("psgPanel"), t = $("psgTab");
+  if(!a) return;
+  var on = !!(ps && ps.html);
+  document.documentElement.classList.toggle("psg-on", on);
+  a.classList.toggle("hidden", !on);
+  t.classList.toggle("hidden", !on);
+  if(!on){ psgOpen(false); psgNow = ""; return; }
+  var same = psgNow === ps.html, b = $("psgBody");
+  if(!same){
+    psgOpen(false);
+    $("psgTitle").innerHTML = PSG_ICON + "<span>" + ps.title + "</span>";
+    b.innerHTML = ps.html;
+    if(reads()) addReader(a.querySelector(".psg-top"), b);
+    b.scrollTop = 0;
+  }
+  psgNow = ps.html;
+  var paras = [].filter.call(b.children, function(el){ return el.tagName === "P"; });
+  paras.forEach(function(el, n){ el.classList.toggle("psg-hi", ps.p.indexOf(n + 1) >= 0); });
+  var hi = b.querySelector(".psg-hi");
+  if(hi) b.scrollTop = Math.max(0, hi.offsetTop - 12);
+}
 
 /* Sparks: everything you do earns some. Learning from Show me still counts. */
 var SPARK = { right1: 10, right2: 6, shown: 3, done: 8 };
@@ -672,6 +748,7 @@ function build(){
     go(0);
   };
   $("resumeBtn").onclick = function(){ go(Math.min(state.pos || 0, steps.length - 1)); };
+  psgSetup();
   $("backBtn").onclick = function(){ if(state.pos > 0) go(state.pos - 1); else showStart(); };
   $("skipBtn").onclick = function(){
     var s = steps[state.pos];
@@ -738,6 +815,7 @@ function showOnly(id){
   ["startCard", "qCard", "chunkCard", "resultCard"].forEach(function(x){
     $(x).classList.toggle("hidden", x !== id);
   });
+  if(id !== "qCard") showPassage(null);
   window.scrollTo(0, 0);
 }
 
@@ -1152,6 +1230,8 @@ function go(i){
   /* step types from the fun layer (/egw/fun.js): draw, find */
   if(!renderer && F() && F().types && F().types[s.type]) cur = F().types[s.type](s, body, i, funApi());
   else if(renderer) renderer(s, body, i);
+  if(s.pin && s._psg) [].forEach.call(body.querySelectorAll(s.pin === "fig" ? ".fig" : ".a2task"), function(el){ el.remove(); });
+  showPassage(s._psg);
   if(reads()) addReader(body, body);
   if(EASY) autoRead(body);
   if(a2() && cfg.sure && scored(s) && s.type !== "widget" && !resolved(i) && !(state.answers[i] && state.answers[i].tries)){
@@ -2506,5 +2586,5 @@ function run(c){
 return { run: run, parseNum: parseNum, norm: norm,
   /* for the checks in tests only */
   _psgOf: function(i){ return steps[i] ? steps[i]._psg : undefined; },
-  _level: function(){ return A2LV; }, _setLevel: function(l){ a2Set(l); } };
+  _level: function(){ return A2LV; }, _setLevel: function(l){ a2Set(l); }, _go: function(i){ go(i); } };
 })();
