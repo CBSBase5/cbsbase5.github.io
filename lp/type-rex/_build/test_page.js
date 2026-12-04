@@ -421,6 +421,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.strictEqual(await rw.textContent("#resPlace"), "1st");
     await rw.waitForTimeout(400);
     assert.strictEqual(await rw.evaluate("TR.rawrCount"), 1, "one rawr for the win");
+    assert.ok(await rw.evaluate("TR.RAWR_GAIN") <= 0.3, "rawr was too loud");
   });
 
   await step("no rawr when he does not win", async function(){
