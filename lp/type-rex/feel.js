@@ -9,6 +9,10 @@
    TypeRexFeel.lastCall(ops, t, secs)  { left, over }: once a rival finishes the
                                        rest get secs to get home, then it is over
    TypeRexFeel.photoFinish(shown, ops, gap) a rival crossed within gap secs of him
+   TypeRexFeel.camera(mine, chars, W)  follow camera x (he stays at ANCHOR of the screen)
+   TypeRexFeel.offscreen(ops, mine, cam, W, chars) rivals out of shot: { op, side, gap (metres) }
+   TypeRexFeel.liveWpm(times, now, ms) wpm from clean keys in the last ms
+   TypeRexFeel.draft(mine, ops, gap)   the rival he is slipstreaming, or null
    TypeRexFeel.enginePitch(wpm, heat)  hum frequency in Hz, capped
    TypeRexFeel.stepRival(op, lpProg, dt, t, rng)  rival pacing and boss tricks (see below)
    ops: [{ kind, prog }] with prog 0..1. ASCII only.
@@ -27,6 +31,30 @@ function overtook(before, mine, ops){
   return (ops || []).filter(function(o, i){ return !was[i] && (o.prog || 0) > mine; });
 }
 function overtakeWord(o){ return (o && NAMES[o.kind] ? NAMES[o.kind] : "Someone") + " passed you!"; }
+/* the follow camera: the track is PX_PER_CHAR long per letter and he stays at ANCHOR of the screen */
+var PX_PER_CHAR = 34, ANCHOR = 0.36;
+function camera(mine, chars, W){ return mine * chars * PX_PER_CHAR - ANCHOR * W; }
+function offscreen(ops, mine, cam, W, chars){
+  var out = [];
+  (ops || []).forEach(function(o){
+    var sx = o.prog * chars * PX_PER_CHAR - cam, gap = Math.round(Math.abs(o.prog - mine) * chars);
+    if(sx > W - 40) out.push({ op: o, side: "ahead", gap: gap });
+    else if(sx < 40) out.push({ op: o, side: "behind", gap: gap });
+  });
+  return out;
+}
+/* live speed: clean keys in the last few seconds, as wpm */
+function liveWpm(times, now, ms){
+  ms = ms || 3000; var n = 0;
+  for(var i = (times || []).length - 1; i >= 0 && now - times[i] <= ms; i--) if(times[i] <= now) n++;
+  return Math.round(n / (ms / 1000) * 12);
+}
+/* slipstream: the rival just ahead of him, within gap */
+function draft(mine, ops, gap){
+  var best = null;
+  (ops || []).forEach(function(o){ var d = o.prog - mine; if(d > 0 && d <= gap && (!best || d < best.prog - mine)) best = o; });
+  return best;
+}
 function photoFinish(shown, ops, gap){
   return (ops || []).some(function(o){ return o.doneAt != null && Math.abs(o.doneAt - shown) <= gap; });
 }
@@ -73,7 +101,7 @@ function stepRival(op, lpProg, dt, t, rng){
   return ev;
 }
 function enginePitch(wpm, heat){ return Math.min(260, 55 + Math.max(0, wpm || 0) * 1.6 + (heat || 0) * 12); }
-var TypeRexFeel = { place: place, ahead: ahead, passed: passed, passWord: passWord, overtook: overtook, overtakeWord: overtakeWord, lastCall: lastCall, photoFinish: photoFinish, enginePitch: enginePitch, stepRival: stepRival, NAMES: NAMES, FINAL: FINAL };
+var TypeRexFeel = { place: place, ahead: ahead, passed: passed, passWord: passWord, overtook: overtook, overtakeWord: overtakeWord, lastCall: lastCall, photoFinish: photoFinish, camera: camera, offscreen: offscreen, liveWpm: liveWpm, draft: draft, PX_PER_CHAR: PX_PER_CHAR, ANCHOR: ANCHOR, enginePitch: enginePitch, stepRival: stepRival, NAMES: NAMES, FINAL: FINAL };
 if(typeof module !== "undefined" && module.exports) module.exports = TypeRexFeel;
 else root.TypeRexFeel = TypeRexFeel;
 })(this);

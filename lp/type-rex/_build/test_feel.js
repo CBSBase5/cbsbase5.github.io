@@ -121,6 +121,33 @@ test("photo finish when a rival crosses within half a second of him", function()
   assert.strictEqual(F.photoFinish(30, [{ doneAt: 28 }, { doneAt: null, prog: 0.99 }], 0.5), false);
 });
 
+test("live speed comes from the last three seconds of clean keys", function(){
+  var times = []; for(var i = 0; i < 15; i++) times.push(10000 + i * 200);
+  assert.strictEqual(F.liveWpm(times, 13000, 3000), 60, "15 keys in 3 s is 60 wpm");
+  assert.strictEqual(F.liveWpm(times, 20000, 3000), 0, "nothing lately is 0");
+  assert.strictEqual(F.liveWpm([], 5000, 3000), 0);
+});
+
+test("the camera keeps him at the same spot and the world moves", function(){
+  assert.strictEqual(F.PX_PER_CHAR, 34);
+  var a = F.camera(0.2, 200, 1180), b = F.camera(0.5, 200, 1180);
+  assert.ok(Math.abs((0.2 * 200 * 34 - a) - (0.5 * 200 * 34 - b)) < 1e-6, "his screen x does not change");
+  assert.ok(b > a, "the camera moves with him");
+});
+
+test("rivals out of shot get a marker with the gap in metres", function(){
+  var o = [{ kind: "bambi", prog: 0.9 }, { kind: "pidge", prog: 0.5 }, { kind: "gob", prog: 0.05 }];
+  var cam = F.camera(0.5, 200, 1180), m = F.offscreen(o, 0.5, cam, 1180, 200);
+  assert.deepStrictEqual(m.map(function(x){ return [x.op.kind, x.side, x.gap]; }), [["bambi", "ahead", 80], ["gob", "behind", 90]]);
+});
+
+test("slipstream: right behind a rival, not when level or far back", function(){
+  var o = [{ kind: "bambi", prog: 0.52 }, { kind: "pidge", prog: 0.6 }];
+  assert.strictEqual(F.draft(0.5, o, 0.03).kind, "bambi");
+  assert.strictEqual(F.draft(0.53, o, 0.03), null, "already past");
+  assert.strictEqual(F.draft(0.4, o, 0.03), null, "too far back");
+});
+
 test("hold keeps a rival still (for testing)", function(){
   var op = rival({ prog: 0.3, hold: true });
   F.stepRival(op, 0.5, 1, 1, seeded(6));

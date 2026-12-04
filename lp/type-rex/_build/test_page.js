@@ -505,6 +505,37 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.strictEqual(await dr.evaluate("!!TR.stalled"), false);
   });
 
+  /* ---------- the follow camera and speed you can feel ---------- */
+  var cam = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  cam.on("pageerror", function(e){ errs.push(String(e)); });
+  await cam.goto(URL);
+  await cam.waitForSelector("#home.on");
+
+  await step("the camera chases him and the road moves with his speed", async function(){
+    await cam.click("[data-lv=mild]");
+    await cam.click("#startBtn");
+    await cam.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await cam.evaluate("TR.getRace().ops.forEach(function(o){ o.hold = true; o.prog = 0; })");
+    var c0 = await cam.evaluate("TR.camX"), x0 = await cam.evaluate("TR.myScreenX");
+    var text = await cam.evaluate("TR.run().text");
+    for(var i = 0; i < 40; i++){ await cam.keyboard.type(text[i]); await cam.waitForTimeout(30); }
+    await cam.waitForTimeout(400);
+    var c1 = await cam.evaluate("TR.camX"), x1 = await cam.evaluate("TR.myScreenX");
+    assert.ok(c1 - c0 > 40 * 34 * 0.8, "camera moved " + (c1 - c0));
+    assert.ok(Math.abs(x1 - x0) < 30, "he stays put on screen: " + x0 + " -> " + x1);
+    assert.ok(await cam.evaluate("TR.liveWpm") > 20, "live speed " + await cam.evaluate("TR.liveWpm"));
+    assert.ok(await cam.evaluate("TR.speedLines") > 0, "speed lines when he is flying");
+    assert.ok(await cam.evaluate("TR.speedo && TR.speedo.wpm > 0"), "speedo needle");
+    await cam.evaluate("(function(){ var r = TR.getRace(), m = r.run.pos / r.text.length; r.ops[0].prog = Math.min(0.99, m + 0.5); r.ops[1].prog = m; })()");
+    await cam.waitForTimeout(150);
+    var marks = await cam.evaluate("(TR.markers || []).map(function(m){ return m.side; })");
+    assert.ok(marks.indexOf("ahead") >= 0, "marker for a rival out of shot ahead: " + marks);
+    await cam.screenshot({ path: path.join(__dirname, "shot-camera.png") });
+    await cam.keyboard.type("#");
+    await cam.waitForTimeout(60);
+    assert.ok(await cam.evaluate("TR.brakeAt && performance.now() - TR.brakeAt < 600"), "a slip hits the brakes");
+  });
+
   /* ---------- the top tiers ---------- */
   var ex = await b.newPage({ viewport: { width: 1366, height: 768 } });
   ex.on("pageerror", function(e){ errs.push(String(e)); });

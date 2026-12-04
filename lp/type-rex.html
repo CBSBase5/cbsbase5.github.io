@@ -423,7 +423,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 <script src="/lp/type-rex/art.js?v=9"></script>
 <script src="/lp/type-rex/loot.js?v=4"></script>
 <script src="/lp/type-rex/light.js?v=1"></script>
-<script src="/lp/type-rex/feel.js?v=3"></script>
+<script src="/lp/type-rex/feel.js?v=4"></script>
 <script>
 (function(){
 "use strict";
@@ -811,6 +811,7 @@ var sfx = (function(){
   }
   return {
     tick: function(tier){ env(620 + tier * 70 + Math.random() * 30, "triangle", 0.035, 0.035); },
+    squeal: function(){ env(1450, "sawtooth", 0.025, 0.12); env(1250, "sawtooth", 0.02, 0.1, 0.03); },
     thump: function(){ env(62, "sine", 0.16, 0.22); env(54, "sine", 0.18, 0.16, 0.16); },
     miss: function(){ env(150, "sine", 0.09, 0.05); },
     chime: function(tier){ var base = [523, 587, 659, 784, 880][tier] || 523; [0, 4, 7].forEach(function(st, i){ env(base * Math.pow(2, st / 12), "sine", 0.22, 0.06, i * 0.06); }); },
@@ -848,26 +849,38 @@ function drawRace(){
   var going = TR.state === "racing" && race.go;
   var secsF = going && race.run.start !== null ? Math.max(0, (now() - race.run.start - race.run.paused) / 1000) : 0;
   if(race.run.pausedAt !== null) secsF = Math.max(0, (race.run.pausedAt - race.run.start - race.run.paused) / 1000);
-  var lanes = race.ops.length + 1, lh = H / lanes, scroll = going ? t * 240 : 0;
-  var LIGHT = window.TypeRexLight, mineP = race.run.pos / race.text.length, dark = LIGHT ? LIGHT.ambient(mineP) : 0;
+  var lanes = race.ops.length + 1, lh = H / lanes;
+  var F = window.TypeRexFeel, chars = race.text.length, tn = now();
+  /* the follow camera: his shown progress eases after each key so the chase is smooth */
+  var dtF = race.lastFrame ? Math.min(0.1, (tn - race.lastFrame) / 1000) : 0; race.lastFrame = tn;
+  var mineRaw = race.run.pos / chars;
+  race.disp = race.disp == null ? mineRaw : race.disp + (mineRaw - race.disp) * Math.min(1, dtF * 9);
+  var camX = F.camera(race.disp, chars, W); TR.camX = camX;
+  var toX = function(prog){ return prog * chars * F.PX_PER_CHAR - camX; };
+  var ground = camX * 1.6;
+  var LIGHT = window.TypeRexLight, mineP = mineRaw, dark = LIGHT ? LIGHT.ambient(mineP) : 0;
   TR.dark = dark;
-  ART.skyline(c, W, SKY, scroll * 0.25, (dark - 0.28) / 0.34);
+  ART.skyline(c, W, SKY, camX * 0.12 + t * 6, (dark - 0.28) / 0.34);
   c.save(); c.translate(0, SKY);
-  ART.track(c, W, H, scroll, 0);
+  ART.track(c, W, H, ground, 0);
   for(var k = 1; k < lanes; k++){ c.fillStyle = "rgba(255,255,255,.07)"; c.fillRect(0, k * lh - 1, W, 2); }
-  /* finish line */
-  for(var y = 0; y < H; y += 12){ c.fillStyle = (y / 12) % 2 ? "#fff" : "#0d0618"; c.fillRect(W - 70, y, 12, 12); c.fillStyle = (y / 12) % 2 ? "#0d0618" : "#fff"; c.fillRect(W - 58, y, 12, 12); }
-  var x0 = 90, x1 = W - 120, sc = Math.min(0.6, lh / 96), carY = function(i){ return i * lh + lh * 0.72; };
+  /* start and finish lines sit in the world and come to meet him */
+  var finX = toX(1) + 40, startX = toX(0) - 40;
+  [startX, finX].forEach(function(lx, li){ if(lx < -40 || lx > W + 40) return;
+    for(var y = 0; y < H; y += 12){ c.fillStyle = (y / 12) % 2 ? "#fff" : "#0d0618"; c.fillRect(lx - 12, y, 12, 12); c.fillStyle = (y / 12) % 2 ? "#0d0618" : "#fff"; c.fillRect(lx, y, 12, 12); }
+    if(li === 1){ c.save(); c.globalAlpha = 0.18; c.fillStyle = "#fff"; c.fillRect(lx - 12, 0, 24, H); c.restore(); } });
+  var sc = Math.min(0.6, lh / 96), carY = function(i){ return i * lh + lh * 0.72; };
   var mineNow = race.run.pos / race.text.length;
   if(going && !race.done && race.run.pausedAt === null) stepOps(secsF, mineNow);
   else if(!going) TR.neck = TR.stalled = false;
   ART.rivalMood = {};
   race.ops.forEach(function(o, i){
-    var y = carY(i + 1), x = x0 + o.prog * (x1 - x0);
+    var y = carY(i + 1), x = toX(o.prog);
+    if(x < -160 || x > W + 160) return;
     ART.rivalMood[o.kind] = o.passedAt && now() - o.passedAt < 900 ? "wince" : o.prog > mineNow + 0.04 ? "happy" : "focus";
     if(o.boss){
       c.save(); c.shadowColor = "#ffc53d"; c.shadowBlur = 22; c.fillStyle = "rgba(255,197,61,.45)"; c.beginPath(); c.ellipse(x, y + 26 * sc, 110 * sc, 13 * sc, 0, 0, Math.PI * 2); c.fill(); c.restore();
-      c.save(); c.font = "400 18px Anton, Impact, sans-serif"; c.fillStyle = "#ffc53d"; c.fillText("BOSS", 8, y - 6); c.restore();
+      c.save(); c.font = "400 18px Anton, Impact, sans-serif"; c.fillStyle = "#ffc53d"; c.fillText("BOSS", x - 40 * sc, y - 46 * sc); c.restore();
     }
     ART.car(c, x, y, sc, o.car, o.paint, o.kind);
   });
@@ -878,8 +891,11 @@ function drawRace(){
     c.fillStyle = "#fff"; c.font = "700 15px 'Atkinson Hyperlegible', Arial, sans-serif"; c.textAlign = "center";
     c.fillText("In the wise words of my late, great grandfather, stop.", W * 0.5, 26); c.restore();
   }
-  var mine = race.run.pos / race.text.length, myx = x0 + mine * (x1 - x0), myy = carY(0);
-  var heat = race.heat || 0, boost = now() < race.boostUntil, F = window.TypeRexFeel, tn = now();
+  var mine = mineRaw, myy = carY(0);
+  /* a slip hits the brakes: the car jolts back */
+  var brake = race.brakeAt ? Math.max(0, 1 - (tn - race.brakeAt) / 450) : 0;
+  var myx = toX(race.disp) - brake * 16; TR.myScreenX = toX(race.disp);
+  var heat = race.heat || 0, boost = now() < race.boostUntil;
   /* live place and overtakes */
   var placeNow = F.place(mine, race.ops); TR.livePlaceVal = placeNow;
   if(going && !race.done){
@@ -917,14 +933,15 @@ function drawRace(){
   ART.mood = null;
   /* the light pass: dusk to night, every car lit by its own lamps, streetlamps rolling past */
   if(LIGHT){
-    var lcars = race.ops.map(function(o, i){ return { x: x0 + o.prog * (x1 - x0), y: carY(i + 1), sc: sc, col: o.boss ? "#ffc53d" : "#2de2e6", boss: !!o.boss }; });
+    var lcars = race.ops.map(function(o, i){ return { x: toX(o.prog), y: carY(i + 1), sc: sc, col: o.boss ? "#ffc53d" : "#2de2e6", boss: !!o.boss }; });
     lcars.unshift({ x: myx, y: myy, sc: sc, col: auraCol, me: true, boost: boost });
-    var lights = LIGHT.build({ W: W, H: H, t: t, scroll: scroll, heat: heat, cars: lcars, finishX: W - 64,
+    var lights = LIGHT.build({ W: W, H: H, t: t, scroll: ground, heat: heat, cars: lcars, finishX: finX,
       nitro: boost ? (tn - (race.boostUntil - 1500)) / 1000 : null, finale: mine >= 0.9 || race.ops.some(function(o){ return o.prog >= 0.9; }) });
     TR.lights = lights;
     LIGHT.render(c, W, H, lights, dark);
     ART.trackEdges(c, W, H);
-    c.save(); LIGHT.lamps(W, scroll).forEach(function(lx, i){ var ly = i % 2 ? H - 5 : 5, col = i % 2 ? "#2de2e6" : "#ff2e88";
+    if(brake > 0){ c.save(); c.globalCompositeOperation = "lighter"; var bl = c.createRadialGradient(myx - 72 * sc, myy - 2 * sc, 0, myx - 72 * sc, myy - 2 * sc, 60 * sc); bl.addColorStop(0, "rgba(255,40,60," + brake + ")"); bl.addColorStop(1, "rgba(255,40,60,0)"); c.fillStyle = bl; c.fillRect(myx - 140 * sc, myy - 70 * sc, 140 * sc, 140 * sc); c.restore(); }
+    c.save(); LIGHT.lamps(W, ground).forEach(function(lx, i){ var ly = i % 2 ? H - 5 : 5, col = i % 2 ? "#2de2e6" : "#ff2e88";
       c.shadowColor = col; c.shadowBlur = 18; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(lx, ly, 14, 4, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = col; c.beginPath(); c.ellipse(lx, ly, 18, 2, 0, 0, Math.PI * 2); c.fill(); }); c.restore();
   }
   /* glowing things are drawn after the light pass, so they shine in the dark */
@@ -946,6 +963,25 @@ function drawRace(){
   race.parts.forEach(function(q){ c.globalAlpha = Math.max(0, q.life); c.fillStyle = q.col; c.beginPath(); c.arc(q.x, q.y, q.soft ? q.r * (1.6 - q.life) : q.r * q.life + 0.5, 0, Math.PI * 2); c.fill(); });
   c.globalAlpha = 1;
   if(ART.aura && auraR) ART.aura(c, myx, myy, sc, auraR);
+  /* speed lines: the faster he types, the more the air rips past */
+  var lw = going ? F.liveWpm(race.keyTimes, tn, 3000) : 0; TR.liveWpm = lw;
+  race.lines = race.lines || [];
+  if(going && !race.done){ var want = Math.max(0, Math.min(18, Math.round((lw - 12) / 5))); for(var ln = race.lines.length; ln < want; ln++) race.lines.push({ x: W + Math.random() * W, y: Math.random() * H, len: 60 + Math.random() * 140 }); if(race.lines.length > want) race.lines.length = want; }
+  TR.speedLines = race.lines.length;
+  c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+  race.lines.forEach(function(q){ q.x -= (14 + lw * 0.5) * Math.max(0.3, dtF * 60); if(q.x + q.len < 0){ q.x = W + Math.random() * 200; q.y = Math.random() * H; }
+    var lg = c.createLinearGradient(q.x, 0, q.x + q.len, 0); lg.addColorStop(0, "rgba(255,255,255,.55)"); lg.addColorStop(1, "rgba(255,255,255,0)");
+    c.strokeStyle = lg; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x + q.len, q.y); c.stroke(); });
+  c.restore();
+  /* rivals out of shot: a marker on the edge with the gap */
+  var marks = going ? F.offscreen(race.ops, mine, camX, W, chars) : []; TR.markers = marks;
+  marks.forEach(function(m){
+    var i = race.ops.indexOf(m.op), y = carY(i + 1) - 10 * sc, ahead = m.side === "ahead", ex = ahead ? W - 16 : 16, col = m.op.boss ? "#ffc53d" : "#2de2e6";
+    c.save(); c.shadowColor = col; c.shadowBlur = 14; c.fillStyle = col;
+    c.beginPath(); if(ahead){ c.moveTo(ex, y); c.lineTo(ex - 22, y - 16); c.lineTo(ex - 22, y + 16); } else { c.moveTo(ex, y); c.lineTo(ex + 22, y - 16); c.lineTo(ex + 22, y + 16); } c.closePath(); c.fill();
+    c.shadowBlur = 0; c.font = "400 20px Anton, Impact, sans-serif"; c.textAlign = ahead ? "right" : "left"; c.fillStyle = "#fff";
+    c.fillText((ahead ? "+" : "-") + m.gap + "m", ahead ? ex - 28 : ex + 28, y + 7); c.restore();
+  });
   if(going && !race.done && (TR.neck || $("lastCall").classList.contains("on"))){
     var pul = 0.5 + 0.5 * Math.sin(tn / 1000 * Math.PI * 2 * 1.4), vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62);
     vg.addColorStop(0, "rgba(209,26,74,0)"); vg.addColorStop(1, "rgba(209,26,74," + (0.22 + 0.25 * pul) + ")");
@@ -957,6 +993,19 @@ function drawRace(){
   c.fillStyle = placeNow === 1 ? "#ffd23f" : "#fff"; c.font = "400 34px Anton, Impact, 'Arial Black', sans-serif"; c.fillText("P" + placeNow, 12, 37);
   c.fillStyle = "#b9a8d6"; c.font = "400 18px Anton, Impact, sans-serif"; c.fillText("/" + lanes, 66, 37);
   c.restore();
+  c.restore();
+  /* speedo in the sky: the needle is his live speed, red past his best */
+  var best = S.best[race.lv] ? S.best[race.lv].wpm : 0, top = Math.max(100, Math.round(best * 1.3 / 10) * 10), gx = W - 96, gy = SKY - 8, gr = 70;
+  race.needle = race.needle == null ? 0 : race.needle + (lw - race.needle) * Math.min(1, dtF * 6);
+  var na = Math.PI + Math.PI * Math.min(1, race.needle / top), red = best > 0 && race.needle >= best;
+  TR.speedo = { wpm: lw, red: red };
+  c.save(); c.lineCap = "butt";
+  c.beginPath(); c.arc(gx, gy, gr, Math.PI, Math.PI * 2); c.lineWidth = 12; c.strokeStyle = "rgba(13,6,24,.75)"; c.stroke();
+  if(best > 0){ c.beginPath(); c.arc(gx, gy, gr, Math.PI + Math.PI * Math.min(1, best / top), Math.PI * 2); c.strokeStyle = "#ff2e88"; c.lineWidth = 8; c.stroke(); }
+  c.beginPath(); c.arc(gx, gy, gr, Math.PI, na); c.strokeStyle = red ? "#ff5a8a" : "#2de2e6"; c.lineWidth = 8; c.shadowColor = c.strokeStyle; c.shadowBlur = red ? 18 : 8; c.stroke();
+  c.shadowBlur = 0; c.strokeStyle = "#fff"; c.lineWidth = 4; c.lineCap = "round";
+  c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + Math.cos(na) * (gr - 8), gy + Math.sin(na) * (gr - 8)); c.stroke();
+  c.fillStyle = red ? "#ff5a8a" : "#fff"; c.font = "400 30px Anton, Impact, sans-serif"; c.textAlign = "center"; c.fillText(Math.round(race.needle), gx, gy - 14);
   c.restore();
   if(going && !race.done) engineSet(race.run.stats(tn).wpm, heat);
   if(going && !race.done){
@@ -993,7 +1042,8 @@ function feed(ch, e){
     var n = race.run.streak;
     comboSet(n, true); sfx.tick(tierOf(n)); milestone(n);
     race.kick = now(); race.sparkN = (race.sparkN || 0) + 2;
-  }else if(!capsOnly){ comboDrop(); sfx.miss(); race.lastMiss = now(); race.puff = now(); }
+    race.keyTimes = (race.keyTimes || []).concat([now()]).slice(-80);
+  }else if(!capsOnly){ comboDrop(); sfx.miss(); race.lastMiss = now(); race.puff = now(); race.brakeAt = TR.brakeAt = now(); sfx.squeal(); }
   if(r.nitro){ pips(true); sfx.pip(); }
   renderPassage(!r.ok && !capsOnly);
   if(race.onKey) race.onKey(r);
