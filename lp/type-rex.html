@@ -78,6 +78,9 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 .bossintro canvas{width:300px;height:220px;border:3px solid var(--gold);box-shadow:0 0 30px rgba(255,197,61,.5);transform:skewX(-6deg)}
 .bossintro .bn{font:400 3.2rem/1 var(--display);text-transform:uppercase;color:var(--gold);transform:skewX(-10deg);text-shadow:4px 4px 0 var(--deep),0 0 20px rgba(255,197,61,.6)}
 .bossintro .bl{font:700 1.3rem var(--body);color:#fff;margin-top:10px;max-width:420px}
+.finalbanner{position:absolute;left:0;right:0;top:38%;text-align:center;display:none;pointer-events:none;z-index:4;font:400 clamp(2.6rem,7vw,5rem)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 24px #ff2e88,5px 5px 0 #0d0618;transform:skewX(-10deg)}
+.finalbanner.on{display:block;animation:finalin 1.4s ease-out forwards}
+@keyframes finalin{0%{opacity:0;transform:skewX(-10deg) scale(2.4)}18%{opacity:1;transform:skewX(-10deg) scale(1)}75%{opacity:1}100%{opacity:0;transform:skewX(-10deg) scale(1.05)}}
 .lastcall{position:absolute;left:50%;top:10px;transform:translateX(-50%) skewX(-8deg);display:none;padding:4px 18px;background:#d11a4a;border:3px solid #fff;color:#fff;font:400 2.2rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 28px rgba(255,46,136,.8);pointer-events:none;z-index:5}
 .lastcall.on{display:block;animation:lcpulse 1s ease-in-out infinite}
 @keyframes lcpulse{0%,100%{box-shadow:0 0 18px rgba(255,46,136,.6)}50%{box-shadow:0 0 44px rgba(255,46,136,1)}}
@@ -235,7 +238,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 .egg canvas{animation:eggzoom 1.6s ease forwards}
 @keyframes eggzoom{0%{transform:scale(.2) rotate(-10deg);opacity:0}25%{transform:scale(1.1) rotate(3deg);opacity:1}80%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.2);opacity:0}}
 @media (max-width:760px){.tiles{grid-template-columns:1fr}.resgrid,.dropbox.on{grid-template-columns:1fr}.lights i{width:40px;height:40px}.hero .over{left:12px;top:10px}.title{font-size:2.6rem}.bigstart{margin-top:10px}}
-@media (prefers-reduced-motion:reduce){.racebox.shake,.place.slam,.count.go,.count.goo,.rpop,.screen.on,.egg canvas,.passage .just,.passage .shake,.pop,.confetti i,.combo.bump b,.caret,.dropbox,.gitem,.takeover.rumble,.tostamp,.lastcall.on,.flash{animation:none}.caret{transition:none}}
+@media (prefers-reduced-motion:reduce){.racebox.shake,.place.slam,.count.go,.count.goo,.rpop,.screen.on,.egg canvas,.passage .just,.passage .shake,.pop,.confetti i,.combo.bump b,.caret,.dropbox,.gitem,.takeover.rumble,.tostamp,.lastcall.on,.flash,.finalbanner.on{animation:none}.caret{transition:none}}
 </style>
 </head>
 <body>
@@ -268,6 +271,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
       <canvas id="raceCv" width="1180" height="470"></canvas>
       <div class="lights" id="lights"><i></i><i></i><i></i></div>
       <div class="lastcall" id="lastCall" aria-live="polite"></div>
+      <div class="finalbanner" id="finalBanner">Final straight</div>
       <div class="count" id="count" aria-live="polite"></div>
       <div class="bossintro" id="bossIntro"><canvas id="bossCv" width="300" height="220"></canvas><div><div class="bn" id="bossName"></div><div class="bl" id="bossLineIn"></div></div></div>
       <div class="rpops" id="racePops"></div>
@@ -791,7 +795,7 @@ function engineOn(){
   }catch(e){ ENG = null; }
 }
 function engineSet(wpm, heat){ if(!ENG || !AC) return; var fq = TypeRexFeel.enginePitch(wpm, heat); try{ ENG.o.frequency.setTargetAtTime(fq, AC.currentTime, 0.12); ENG.o2.frequency.setTargetAtTime(fq / 2, AC.currentTime, 0.12); }catch(e){} }
-function engineOff(){
+function engineOff(){ if(typeof sfx !== "undefined" && sfx.crowd) sfx.crowd(false);
   if(!ENG) return; var e = ENG; ENG = null;
   try{ e.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.08); setTimeout(function(){ try{ e.o.stop(); e.o2.stop(); }catch(x){} }, 400); }catch(x){}
 }
@@ -811,6 +815,20 @@ var sfx = (function(){
   }
   return {
     tick: function(tier){ env(620 + tier * 70 + Math.random() * 30, "triangle", 0.035, 0.035); },
+    crowd: function(on){
+      if(!AC) return;
+      if(!on){ if(sfx.crowdG){ try{ sfx.crowdG.gain.setTargetAtTime(0, AC.currentTime, 0.4); var src0 = sfx.crowdS; setTimeout(function(){ try{ src0.stop(); }catch(e){} }, 1500); }catch(e){} sfx.crowdG = null; } return; }
+      if(S.mute || sfx.crowdG) return;
+      try{
+        var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+        for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / AC.sampleRate * 9));
+        var src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+        src.buffer = buf; src.loop = true; bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 0.7;
+        g.gain.value = 0; g.gain.setTargetAtTime(0.07, AC.currentTime, 0.5);
+        src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start();
+        sfx.crowdS = src; sfx.crowdG = g;
+      }catch(e){}
+    },
     squeal: function(){ env(1450, "sawtooth", 0.025, 0.12); env(1250, "sawtooth", 0.02, 0.1, 0.03); },
     thump: function(){ env(62, "sine", 0.16, 0.22); env(54, "sine", 0.18, 0.16, 0.16); },
     miss: function(){ env(150, "sine", 0.09, 0.05); },
@@ -862,6 +880,11 @@ function drawRace(){
   TR.dark = dark;
   ART.skyline(c, W, SKY, camX * 0.12 + t * 6, (dark - 0.28) / 0.34);
   c.save(); c.translate(0, SKY);
+  /* final straight and photo finish: the camera tightens on him */
+  var zoomTo = race.slowmo ? 1.22 : race.finalAt ? 1.12 : 1;
+  race.zoom = (race.zoom || 1) + (zoomTo - (race.zoom || 1)) * Math.min(1, dtF * 4); TR.zoom = race.zoom;
+  var zx = toX(race.disp), zy = lh * 0.72;
+  c.save(); c.translate(zx, zy); c.scale(race.zoom, race.zoom); c.translate(-zx, -zy);
   ART.track(c, W, H, ground, 0);
   for(var k = 1; k < lanes; k++){ c.fillStyle = "rgba(255,255,255,.07)"; c.fillRect(0, k * lh - 1, W, 2); }
   /* start and finish lines sit in the world and come to meet him */
@@ -963,6 +986,18 @@ function drawRace(){
   race.parts.forEach(function(q){ c.globalAlpha = Math.max(0, q.life); c.fillStyle = q.col; c.beginPath(); c.arc(q.x, q.y, q.soft ? q.r * (1.6 - q.life) : q.r * q.life + 0.5, 0, Math.PI * 2); c.fill(); });
   c.globalAlpha = 1;
   if(ART.aura && auraR) ART.aura(c, myx, myy, sc, auraR);
+  /* slipstream: tucked in right behind a rival, the air pulls him along */
+  var dr = going && !race.done ? F.draft(mine, race.ops, 0.03) : null;
+  if(dr && !(race.draftCool > tn)){
+    race.draft = Math.min(1, (race.draft || 0) + dtF / 1.4);
+    var di = race.ops.indexOf(dr), dx = toX(dr.prog), dy = carY(di + 1);
+    c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = "rgba(45,226,230,.6)"; c.lineWidth = 2;
+    for(var wl = 0; wl < 4; wl++){ var ph = (tn / 300 + wl / 4) % 1; c.globalAlpha = 1 - ph; c.beginPath(); c.moveTo(dx - 80 * sc - ph * 30, dy - 18 * sc + wl * 8 * sc); c.quadraticCurveTo((dx + myx) / 2, (dy + myy) / 2 + Math.sin(ph * 6) * 8, myx + 40 * sc, myy - 18 * sc + wl * 8 * sc); c.stroke(); }
+    c.restore();
+    if(race.draft >= 1){ race.draft = 0; race.draftCool = tn + 3000; race.bonus = (race.bonus || 0) + 0.4; TR.drafts = (TR.drafts || 0) + 1; race.boostUntil = Math.max(race.boostUntil || 0, tn + 700); racePop("Slipstream!", myx / W, (SKY + myy) / 470 - 0.1); sfx.nitro(); }
+  }else race.draft = Math.max(0, (race.draft || 0) - dtF);
+  if(race.draft > 0){ c.save(); c.fillStyle = "rgba(13,6,24,.7)"; c.fillRect(myx - 40 * sc, myy - 70 * sc, 80 * sc, 8 * sc); c.fillStyle = "#2de2e6"; c.fillRect(myx - 40 * sc, myy - 70 * sc, 80 * sc * race.draft, 8 * sc); c.restore(); }
+  c.restore();
   /* speed lines: the faster he types, the more the air rips past */
   var lw = going ? F.liveWpm(race.keyTimes, tn, 3000) : 0; TR.liveWpm = lw;
   race.lines = race.lines || [];
@@ -973,6 +1008,11 @@ function drawRace(){
     var lg = c.createLinearGradient(q.x, 0, q.x + q.len, 0); lg.addColorStop(0, "rgba(255,255,255,.55)"); lg.addColorStop(1, "rgba(255,255,255,0)");
     c.strokeStyle = lg; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x + q.len, q.y); c.stroke(); });
   c.restore();
+  /* the final straight: banner, crowd, music lifts */
+  if(going && !race.done && mine >= 0.9 && !race.finalAt){ race.finalAt = tn; TR.finalStraight = true; var fb = $("finalBanner"); fb.classList.remove("on"); void fb.offsetWidth; fb.classList.add("on"); sfx.crowd(true); sfx.rev(3); }
+  /* photo finish: a white flash and the frame freezes */
+  if(race.slowmo){ var se = tn - race.slowmo; if(se < 400){ c.fillStyle = "rgba(255,255,255," + (0.85 * (1 - se / 400)) + ")"; c.fillRect(0, 0, W, H); }
+    c.save(); c.font = "400 64px Anton, Impact, sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.shadowColor = "#ff2e88"; c.shadowBlur = 24; c.fillText("PHOTO FINISH", W / 2, H / 2); c.restore(); }
   /* rivals out of shot: a marker on the edge with the gap */
   var marks = going ? F.offscreen(race.ops, mine, camX, W, chars) : []; TR.markers = marks;
   marks.forEach(function(m){
@@ -1081,7 +1121,7 @@ function finish(opts){
   race.done = true; TR.state = "finished"; engineOff(); $("lastCall").classList.remove("on"); TR.neck = TR.stalled = false;
   var t = now(), st = race.run.stats(t);
   var secs = Math.max(0.1, (t - race.run.start - race.run.paused) / 1000);
-  var shown = Math.max(0.1, secs - race.boosts * 0.5);
+  var shown = Math.max(0.1, secs - race.boosts * 0.5 - (race.bonus || 0));
   race.finishSecs = shown;
   var mineEnd = race.run.pos / race.text.length;
   if(!dnf) stepOps(secs, 1);
@@ -1122,11 +1162,14 @@ function finish(opts){
   var pit = S.race.inStop >= 3;
   if(pit){ S.race.inStop = 0; addSparks(5); }
   save();
-  if(place === 1 && !dnf) setTimeout(rawr, 200);
+  sfx.crowd(false); $("finalBanner").classList.remove("on"); TR.finalStraight = false;
+  if(st.photo){ race.slowmo = TR.slowmo = now(); sfx.pip(); }
+  if(place === 1 && !dnf) setTimeout(rawr, st.photo ? (TEST ? 220 : 1400) : 200);
   setTimeout(function(){
+    TR.slowmo = 0;
     if(pit){ showPit(st); reveal(st, "pit"); if(st.bossKind) $("pitLine").textContent = (st.bossWin ? BOSSES[st.bossKind].win : BOSSES[st.bossKind].lose) + " " + $("pitLine").textContent; return; }
     showResult(st, place, slips, isPb, newCars);
-  }, TEST ? 30 : 700);
+  }, st.photo ? (TEST ? 200 : 1600) : (TEST ? 30 : 700));
 }
 function confetti(){
   var box = document.createElement("div"); box.className = "confetti";

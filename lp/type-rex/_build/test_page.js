@@ -536,6 +536,42 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.ok(await cam.evaluate("TR.brakeAt && performance.now() - TR.brakeAt < 600"), "a slip hits the brakes");
   });
 
+  await step("slipstream: sitting right behind a rival charges a boost", async function(){
+    await cam.evaluate("TR.goHome()");
+    await cam.click("#startBtn");
+    await cam.waitForFunction("window.TR && TR.state === 'racing'", null, { timeout: 8000 });
+    await cam.evaluate("TR.getRace().ops.forEach(function(o){ o.hold = true; o.prog = 0; })");
+    var text = await cam.evaluate("TR.run().text");
+    await cam.keyboard.type(text.slice(0, 20));
+    await cam.evaluate("(function(){ var r = TR.getRace(), m = r.run.pos / r.text.length; r.ops[0].prog = m + 0.015; })()");
+    await cam.waitForFunction("TR.drafts >= 1", null, { timeout: 4000 });
+    assert.ok(await cam.evaluate("TR.getRace().bonus > 0"), "slipstream takes time off");
+    await cam.screenshot({ path: path.join(__dirname, "shot-slipstream.png") });
+  });
+
+  await step("final straight: banner, the camera tightens, the crowd", async function(){
+    var text = await cam.evaluate("TR.run().text"), pos = await cam.evaluate("TR.run().pos");
+    await cam.keyboard.type(text.slice(pos, Math.floor(text.length * 0.93)));
+    await cam.waitForTimeout(700);
+    assert.strictEqual(await cam.evaluate("!!TR.finalStraight"), true);
+    assert.ok(await cam.isVisible("#finalBanner.on"), "final straight banner");
+    assert.ok(await cam.evaluate("TR.zoom") > 1.05, "zoom " + await cam.evaluate("TR.zoom"));
+    await cam.screenshot({ path: path.join(__dirname, "shot-final.png") });
+  });
+
+  await step("a photo finish freezes the frame before the result", async function(){
+    var text = await cam.evaluate("TR.run().text"), pos = await cam.evaluate("TR.run().pos");
+    await cam.keyboard.type(text.slice(pos, text.length - 1));
+    await cam.evaluate("(function(){ var r = TR.getRace(); r.ops[0].hold = false; r.ops[0].prog = 0.99995; r.ops[0].doneAt = null; })()");
+    var t0 = Date.now();
+    await cam.keyboard.type(text[text.length - 1]);
+    await cam.waitForFunction("TR.slowmo", null, { timeout: 2000 });
+    await cam.screenshot({ path: path.join(__dirname, "shot-photo.png") });
+    await cam.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
+    assert.ok(Date.now() - t0 >= 150, "held the freeze frame");
+    if(await cam.isVisible("#result.on")) assert.ok(await cam.isVisible("#resPhoto.on"), "photo finish badge");
+  });
+
   /* ---------- the top tiers ---------- */
   var ex = await b.newPage({ viewport: { width: 1366, height: 768 } });
   ex.on("pageerror", function(e){ errs.push(String(e)); });
