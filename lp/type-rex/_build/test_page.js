@@ -526,6 +526,8 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.ok(await cam.evaluate("TR.liveWpm") > 20, "live speed " + await cam.evaluate("TR.liveWpm"));
     assert.ok(await cam.evaluate("TR.speedLines") > 0, "speed lines when he is flying");
     assert.ok(await cam.evaluate("TR.speedo && TR.speedo.wpm > 0"), "speedo needle");
+    assert.strictEqual(await cam.evaluate("TR.musicLayers"), 3, "music starts with drums, bass and pad");
+    assert.ok(await cam.evaluate("TR.musicOn || !TR.hasAudio()"), "music plays when there is sound");
     await cam.evaluate("(function(){ var r = TR.getRace(), m = r.run.pos / r.text.length; r.ops[0].prog = Math.min(0.99, m + 0.5); r.ops[1].prog = m; })()");
     await cam.waitForTimeout(150);
     var marks = await cam.evaluate("(TR.markers || []).map(function(m){ return m.side; })");
@@ -556,6 +558,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     assert.strictEqual(await cam.evaluate("!!TR.finalStraight"), true);
     assert.ok(await cam.isVisible("#finalBanner.on"), "final straight banner");
     assert.ok(await cam.evaluate("TR.zoom") > 1.05, "zoom " + await cam.evaluate("TR.zoom"));
+    assert.ok(await cam.evaluate("TR.musicLayers") >= 6, "the music builds on the final straight");
     await cam.screenshot({ path: path.join(__dirname, "shot-final.png") });
   });
 
@@ -570,6 +573,7 @@ function saved(p){ return p.evaluate("JSON.parse(sessionStorage.getItem('guest:b
     await cam.waitForSelector("#result.on, #pit.on", { timeout: 8000 });
     assert.ok(Date.now() - t0 >= 150, "held the freeze frame");
     if(await cam.isVisible("#result.on")) assert.ok(await cam.isVisible("#resPhoto.on"), "photo finish badge");
+    assert.strictEqual(await cam.evaluate("!!TR.musicOn"), false, "music stops at the finish");
   });
 
   /* ---------- the top tiers ---------- */

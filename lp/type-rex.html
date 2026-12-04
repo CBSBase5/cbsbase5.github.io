@@ -427,6 +427,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 <script src="/lp/type-rex/art.js?v=9"></script>
 <script src="/lp/type-rex/loot.js?v=4"></script>
 <script src="/lp/type-rex/light.js?v=1"></script>
+<script src="/lp/type-rex/music.js?v=1"></script>
 <script src="/lp/type-rex/feel.js?v=4"></script>
 <script>
 (function(){
@@ -495,7 +496,7 @@ function muteIcon(){
     '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3a1260" stroke="#fff" stroke-width="2"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2"/></svg><span>Sound off</span>' :
     '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ff2e88" stroke="#fff" stroke-width="2"/><path d="M16 8c2 2 2 6 0 8M18.5 5.5c3.5 3.5 3.5 9.5 0 13" fill="none" stroke="#2de2e6" stroke-width="2"/></svg><span>Sound on</span>';
 }
-$("muteBtn").onclick = function(){ S.mute = !S.mute; save(); muteIcon(); audio(); };
+$("muteBtn").onclick = function(){ S.mute = !S.mute; save(); muteIcon(); audio(); if(S.mute && window.TypeRexMusic){ TypeRexMusic.stop(); sfx.crowd(false); } else if(!S.mute && TR.state === "racing") engineOn(); };
 document.addEventListener("pointerdown", audio, { once: true });
 document.addEventListener("keydown", audio, { once: true });
 
@@ -785,6 +786,8 @@ function comboDrop(){
 /* the engine: a quiet hum whose pitch follows his speed */
 var ENG = null;
 function engineOn(){
+  /* the soundtrack rides with the engine on the track */
+  if(window.TypeRexMusic && !S.mute && AC && race && race.mode !== "long") TypeRexMusic.start(AC);
   if(ENG || S.mute || !AC) return;
   try{
     var o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
@@ -795,7 +798,7 @@ function engineOn(){
   }catch(e){ ENG = null; }
 }
 function engineSet(wpm, heat){ if(!ENG || !AC) return; var fq = TypeRexFeel.enginePitch(wpm, heat); try{ ENG.o.frequency.setTargetAtTime(fq, AC.currentTime, 0.12); ENG.o2.frequency.setTargetAtTime(fq / 2, AC.currentTime, 0.12); }catch(e){} }
-function engineOff(){ if(typeof sfx !== "undefined" && sfx.crowd) sfx.crowd(false);
+function engineOff(){ if(typeof sfx !== "undefined" && sfx.crowd) sfx.crowd(false); if(window.TypeRexMusic) TypeRexMusic.stop();
   if(!ENG) return; var e = ENG; ENG = null;
   try{ e.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.08); setTimeout(function(){ try{ e.o.stop(); e.o2.stop(); }catch(x){} }, 400); }catch(x){}
 }
@@ -1008,6 +1011,9 @@ function drawRace(){
     var lg = c.createLinearGradient(q.x, 0, q.x + q.len, 0); lg.addColorStop(0, "rgba(255,255,255,.55)"); lg.addColorStop(1, "rgba(255,255,255,0)");
     c.strokeStyle = lg; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x + q.len, q.y); c.stroke(); });
   c.restore();
+  /* the soundtrack builds: hats when it is close, everything on the final straight */
+  if(window.TypeRexMusic){ TypeRexMusic.set({ close: !!TR.neck || race.ops.some(function(o){ return Math.abs(o.prog - mine) < 0.05; }), final: !!race.finalAt, boss: !!race.boss });
+    TR.musicLayers = TypeRexMusic.current().length; TR.musicOn = TypeRexMusic.playing(); }
   /* the final straight: banner, crowd, music lifts */
   if(going && !race.done && mine >= 0.9 && !race.finalAt){ race.finalAt = tn; TR.finalStraight = true; var fb = $("finalBanner"); fb.classList.remove("on"); void fb.offsetWidth; fb.classList.add("on"); sfx.crowd(true); sfx.rev(3); }
   /* photo finish: a white flash and the frame freezes */
@@ -1581,7 +1587,7 @@ document.addEventListener("keydown", function(e){
     setTimeout(function(){ eg.classList.remove("on"); }, 1700);
   }
 });
-TR.openLong = openLong; TR.RAWR_GAIN = RAWR_GAIN;
+TR.openLong = openLong; TR.RAWR_GAIN = RAWR_GAIN; TR.hasAudio = function(){ return !!AC && !S.mute; };
 
 TR.startRace = startRace; TR.goHome = goHome; TR.feed = feed; TR.renderPassage = renderPassage; TR.rawr = rawr;
 TR.saveNow = save; TR.addSparks = addSparks; TR.sessionStat = sessionStat; TR.esc = esc; TR.now = now; TR.focusIn = focusIn;
