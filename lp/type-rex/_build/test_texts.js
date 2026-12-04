@@ -4,7 +4,9 @@ var T = require("../texts.js");
 var tests = [], n = 0;
 function test(name, fn){ tests.push([name, fn]); }
 function words(s){ return s.split(/\s+/).filter(function(w){ return /[A-Za-z0-9]/.test(w); }).length; }
-var RANGE = { mild: [25, 40], medium: [40, 60], spicy: [55, 75] };
+var RANGE = { mild: [16, 30], medium: [24, 40], spicy: [32, 50] };
+/* races last about 35 to 45 seconds at his pace */
+var CHARS = { mild: [90, 150], medium: [140, 200], spicy: [190, 260] };
 var TAGS = {
   stop: /\./, q: /\?/, excl: /!/, comma: /,/, apos: /'/, speech: /"/, semi: /;/, colon: /:/, dash: / - /
 };
@@ -22,6 +24,13 @@ test("word counts fit the level", function(){
     var w = words(r.text), g = RANGE[r.lv];
     assert.ok(g, r.id + " level " + r.lv);
     assert.ok(w >= g[0] && w <= g[1], r.id + " has " + w + " words for " + r.lv);
+  });
+});
+
+test("races are short: about 35 to 45 seconds", function(){
+  T.races.forEach(function(r){
+    var g = CHARS[r.lv];
+    assert.ok(r.text.length >= g[0] && r.text.length <= g[1], r.id + " is " + r.text.length + " characters for " + r.lv);
   });
 });
 
