@@ -696,9 +696,9 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.001s!impo
 
 <div id="steps" class="hidden"><b class="stt">FAULT FINDING</b><div class="strow" id="stRow"></div><div class="now" id="nowLine"></div></div>
 <div id="meterHow" class="hidden"><b class="mht">HOW THE METER WORKS</b><div class="mhrow">
- <div><svg viewBox="0 0 80 64"><circle cx="40" cy="34" r="22" fill="#2a2f33"/><rect x="37" y="14" width="6" height="18" rx="2" fill="#f2c94c" transform="rotate(30 40 34)"/><path d="M62 16q8 10 2 22" stroke="#ef7724" stroke-width="3" fill="none"/><path d="M60 38l5 1 1-5" stroke="#ef7724" stroke-width="3" fill="none"/></svg><span>1 PICK A SETTING</span></div>
- <div><svg viewBox="0 0 80 64"><rect x="4" y="40" width="72" height="10" rx="3" fill="#007291"/><circle cx="20" cy="40" r="6" fill="#d8a93a"/><circle cx="60" cy="40" r="6" fill="#d8a93a"/><path d="M20 34L14 6" stroke="#0a2f38" stroke-width="5" stroke-linecap="round"/><path d="M60 34L66 6" stroke="#20adca" stroke-width="5" stroke-linecap="round"/></svg><span>2 TOUCH TWO BRASS PADS</span></div>
- <div><svg viewBox="0 0 80 64"><rect x="6" y="10" width="68" height="40" rx="6" fill="#3a3f35"/><rect x="11" y="15" width="58" height="30" rx="3" fill="#b9d3a3"/><text x="40" y="35" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="11" fill="#1f2b1c">PATH OK</text></svg><span>3 READ IT: BEEP = JOINED</span></div>
+ <div><svg viewBox="0 0 80 64"><circle cx="40" cy="34" r="22" fill="#2a2f33"/><rect x="37" y="14" width="6" height="18" rx="2" fill="#f2c94c" transform="rotate(30 40 34)"/><path d="M62 16q8 10 2 22" stroke="#ef7724" stroke-width="3" fill="none"/><path d="M60 38l5 1 1-5" stroke="#ef7724" stroke-width="3" fill="none"/></svg><span>1 TAP A GLOWING PART</span></div>
+ <div><svg viewBox="0 0 80 64"><rect x="4" y="40" width="72" height="10" rx="3" fill="#007291"/><circle cx="20" cy="40" r="6" fill="#d8a93a"/><circle cx="60" cy="40" r="6" fill="#d8a93a"/><path d="M20 34L14 6" stroke="#0a2f38" stroke-width="5" stroke-linecap="round"/><path d="M60 34L66 6" stroke="#20adca" stroke-width="5" stroke-linecap="round"/></svg><span>2 THE LEADS GO ON BY THEMSELVES</span></div>
+ <div><svg viewBox="0 0 80 64"><rect x="6" y="10" width="68" height="40" rx="6" fill="#3a3f35"/><rect x="11" y="15" width="58" height="30" rx="3" fill="#b9d3a3"/><text x="40" y="35" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="11" fill="#1f2b1c">PATH OK</text></svg><span>3 READ IT: OK OR BROKEN</span></div>
 </div><button class="cbtn soft" id="mhOk">Got it</button></div>
 <div id="benchOver" class="over hidden"><div class="panel obj-bench" id="benchPanel" style="width:min(700px,96vw);text-align:center">
   <h2 style="justify-content:center"><span data-ico="hand"></span><span id="benchTitle">Workbench</span></h2>
@@ -2231,10 +2231,10 @@ function nextStep(id){const s=S.m[id],m=M[id],work=faults(id).length>0;
  if(work&&s.plugged)return{obj:m.kit.plug,tool:'hand',icon:'plug',text:'Unplug it first',proc:1};
  if(work&&!s.tag)return{obj:m.kit.plug,tool:'hand',icon:'plug',text:'Hang the do not plug in tag',proc:1};
  const st=oldStep(id);if(!st)return null;
- if(st.plugIn&&s.tag){if(!s.earth&&padObj(id,'pE')){const pad=MT.red==='pE'?'case':'pE';return{obj:padObj(id,pad),tool:'tester',meter:'beep',icon:'tester',text:'Earth check: earth pin to cabinet',proc:1};}
+ if(st.plugIn&&s.tag){if(!s.earth)return{obj:m.kit.plug,tool:'tester',icon:'tester',text:'Earth check: tap the plug with the meter',proc:1};
   return{obj:m.kit.plug,tool:'hand',icon:'plug',text:'Take the tag off',proc:1};}
  if(st.proc)return st;
- if(!s.panel&&(s.proved||0)<3&&padObj(id,'prover')){const pad=(s.proved||0)===1?'in':'prover';return{obj:padObj(id,pad),tool:'tester',meter:'V',icon:'tester',text:'Prove it is dead: tester, machine, tester',proc:1};}
+ if(!s.panel&&(s.proved||0)<3&&padObj(id,'prover')){const pad=(s.proved||0)===1?'in':'prover';return{obj:padObj(id,'prover'),tool:'tester',meter:'V',icon:'tester',text:'Prove it dead: tap the yellow tester',proc:1};}
  st.diag=true;return st;}
 let pulseRoot=null,pulseT=0,idle=0;
 function showStep(st,quiet){if(quiet&&st.diag)return;hint(st.icon,st.text,quiet?3800:5000);if(!quiet)pulse(st.obj,st.tool);}
@@ -2255,7 +2255,7 @@ let repTries=0,repT0=0;function tried(){repTries++;if(repTries>=3&&mode==='repai
 function zap(pt){tried();S.zaps=(S.zaps||0)+1;save();sfx('zap');shake(.45);puff(pt||camera.position,0x9fe8ff,14,1.4,.05,.5);const z=$('zapface');z.classList.add('hidden');void z.offsetWidth;z.classList.remove('hidden');setTimeout(()=>z.classList.add('hidden'),1500);setTimeout(()=>{sfx('woof');dogWake(1.5);},350);
  const st={obj:M[cur].kit.plug,tool:'hand',icon:'plug',text:'Zzzt! Unplug it first'};setTimeout(()=>showStep(st,false),500);}
 
-function handlePart(id,p,pt,root){const s=S.m[id],f=s.f,m=M[id];idle=0;lastPart=p;toolJab();if(tool==='hand')sfx('pat');
+function handlePart(id,p,pt,root){if(tool==='tester'&&mode==='repair'){testPart(id,p,root);return;}const s=S.m[id],f=s.f,m=M[id];idle=0;lastPart=p;toolJab();if(tool==='hand')sfx('pat');
  if(tool==='torch')return;
  if(INTERIOR[id].includes(p)&&s.plugged){zap(pt);return;}
  if(INTERIOR[id].includes(p)&&!s.panel&&(s.proved||0)<3){wobble(root);hint('tester','Prove it is dead first',3000);document.querySelector('#tray [data-tool="tester"]').classList.add('nudge');return;}
@@ -2264,7 +2264,7 @@ function handlePart(id,p,pt,root){const s=S.m[id],f=s.f,m=M[id];idle=0;lastPart=
    if(s.plugged){s.plugged=false;sfx('pop');done();if(left)setTimeout(()=>{const st=nextStep(id);if(st)showStep(st,true);},500);return;}
    if(left&&!s.tag){s.tag=true;sfx('rustle');done();hint('plug','Tagged. Nobody plugs it in now',2600);return;}
    if(s.tag&&left){wobble(root);hint('plug','Tagged. It stays off till it is fixed',2600);return;}
-   if(s.tag){if(!s.panel||s.screws.some(x=>!x)){wobble(root);hint('hand','Panel back on first',2400);return;}if(!s.earth){wobble(root);hint('tester','Earth check first: earth pin to cabinet',3000);return;}s.tag=false;sfx('rustle');done();hint('plug','Tag off. Ready to plug in',2200);return;}
+   if(s.tag){if(!s.panel||s.screws.some(x=>!x)){wobble(root);hint('hand','Panel back on first',2400);return;}if(!s.earth){wobble(root);hint('tester','Earth check first: tap the plug with the meter',3000);return;}s.tag=false;sfx('rustle');done();hint('plug','Tag off. Ready to plug in',2200);return;}
    s.plugged=true;s.proved=0;s.earth=false;sfx('plugin');done();return;}
   if(tool==='screw'){if(s.plugged){zap(pt);return;}openPlug(id);return;}
   if(tool==='tester'){testerShow(plugRight(f.plug)?'good':'bad');return;}wobble(root);return;}
@@ -2491,7 +2491,7 @@ function buildPads(id){if(PADS[id])return PADS[id].count;const d=DIAG[id];if(!d)
  P.count=P.list.length;PADS[id]=P;padVis(id);return P.count;}
 function padObj(id,pad){return PADS[id]&&PADS[id].by[pad];}
 function padVis(id){const P=PADS[id];if(!P)return;const s=S.m[id],on=(mode==='repair'||mode==='repair-in')&&cur===id;
- P.list.forEach(o=>{o.visible=on&&(P.inner.includes(o)?!s.panel:true);});if(P.traces)P.traces.visible=on&&!s.panel;}
+ P.list.forEach(o=>{o.visible=on&&o===P.by.prover;});if(P.traces)P.traces.visible=false;}
 
 /* ---------- what each fault looks like, who to suspect, and the hint ladder ---------- */
 const SYMPT={
@@ -2554,17 +2554,16 @@ function meterDraw(){const t=$('tester');if(!t)return;const r=MT.last,tx=meterTe
  let g='<path d="M70 196 C 60 230, 20 236, 6 250" fill="none" stroke="#0a2f38" stroke-width="5" stroke-linecap="round"/><path d="M230 196 C 240 230, 286 232, 300 252" fill="none" stroke="#20adca" stroke-width="5" stroke-linecap="round"/>';
  g+='<rect x="20" y="4" width="260" height="228" rx="26" fill="#c9a227"/><rect x="26" y="8" width="248" height="216" rx="22" fill="#f2c94c"/><rect x="38" y="18" width="224" height="92" rx="10" fill="#3a3f35"/><rect x="46" y="25" width="208" height="78" rx="6" fill="'+LCD+'"/>';
  const lab=r?('TESTING: '+(MT.label||'')).slice(0,27):'';
- if(!r){const msg=MT.mode==='V'?['VOLTS: IS THERE POWER?','TOUCH THE YELLOW TESTER']:MT.red?['RED PROBE ON','NOW TOUCH THE OTHER PAD']:[(MT.mode==='beep'?'BEEP: IS IT JOINED UP?':'OHM: HOW HARD TO GET THROUGH?'),'TOUCH TWO BRASS PADS'];
+ if(!r){const msg=['TAP A GLOWING PART','I WILL TEST IT'];
   g+='<text x="54" y="46" '+CF+' font-size="11" fill="'+INK+'">'+msg[0]+'</text><text x="54" y="78" '+CF+' font-size="13" fill="'+INK+'">'+msg[1]+'</text>';}
  else{const face=r.face==='happy'?'<path d="M235 46q4 4 8 0" stroke="'+INK+'" stroke-width="2" fill="none"/>':'<path d="M235 49q4-4 8 0" stroke="'+INK+'" stroke-width="2" fill="none"/>';
   g+='<text x="54" y="40" '+CF+' font-size="10" fill="'+INK+'">'+lab+'</text><text x="54" y="70" '+CF+' font-size="16" fill="'+INK+'">'+(MT.verdict||'')+'</text>';
   g+='<text x="54" y="94" '+CF+' font-size="12" fill="#3d5a35">'+tx.big+' '+tx.unit+'</text><circle cx="239" cy="42" r="9" fill="none" stroke="'+INK+'" stroke-width="2"/><circle cx="236" cy="39" r="1.4" fill="'+INK+'"/><circle cx="242" cy="39" r="1.4" fill="'+INK+'"/>'+face;}
  g+='<g transform="translate(150 170)"><circle r="24" fill="#2a2f33"/><circle r="18" fill="#3c4247"/><rect x="-3" y="-19" width="6" height="16" rx="2" fill="#f2c94c" transform="rotate('+(MT.mode==='V'?-50:MT.mode==='beep'?0:50)+')"/></g>';
  [['V',-50,'POWER?'],['beep',0,'JOINED?'],['ohm',50,'HOW HARD?']].forEach(([k,a,cap])=>{const x=150+Math.sin(a*Math.PI/180)*72,y=170-Math.cos(a*Math.PI/180)*40;const on=MT.mode===k;
-  g+='<g data-mode="'+k+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="17" fill="'+(on?'#0a2f38':'#fff6c8')+'" stroke="#0a2f38" stroke-width="2"/>'+
+  g+='<g><circle cx="'+x+'" cy="'+y+'" r="17" fill="'+(on?'#0a2f38':'#fff6c8')+'" stroke="#0a2f38" stroke-width="2"/>'+
   (k==='beep'?'<path d="M'+(x-7)+' '+(y-4)+'h4l5-5v18l-5-5h-4z" fill="'+(on?'#fff6c8':'#0a2f38')+'"/><path d="M'+(x+5)+' '+(y-5)+'q4 5 0 10" stroke="'+(on?'#fff6c8':'#0a2f38')+'" stroke-width="2" fill="none"/>':
-  '<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="'+(k==='V'?15:11)+'" fill="'+(on?'#fff6c8':'#0a2f38')+'">'+(k==='V'?'V':'OHM')+'</text>')+
-  '<text x="'+x+'" y="'+(y+(a===0?-21:30))+'" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="9" fill="#0a2f38">'+cap+'</text></g>';});
+  '<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="'+(k==='V'?15:11)+'" fill="'+(on?'#fff6c8':'#0a2f38')+'">'+(k==='V'?'V':'OHM')+'</text>')+'</g>';});
  g+='<circle cx="62" cy="206" r="7" fill="#0a2f38"/><circle cx="238" cy="206" r="7" fill="#20adca"/>';
  t.innerHTML='<svg viewBox="0 0 300 256" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';}
 function meterShow(on){const t=$('tester');if(!t)return;if(on){meterDraw();t.classList.remove('hidden');}else t.classList.add('hidden');}
@@ -2595,7 +2594,30 @@ function probePadRaw(id,pad,user){const s=S.m[id],P=PADS[id];if(!P)return;const 
  if(earthPair){if(r.face==='happy'&&!faults(id).length&&s.panel&&s.screws.every(x=>x)){s.earth=true;save();toast('tickT','Earth check passed');sfx('chime');}else if(r.face==='worried')hint('plug','No earth! Check inside the plug',3000);}
  else rep.tests++;
  setTimeout(()=>{MT.black=null;padMarks(id);},1400);}
-function onPad(id,pad){if(tool!=='tester')setTool('tester');idle=0;probePad(id,pad);}
+function onPad(id,pad){if(tool!=='tester')setTool('tester');idle=0;if(pad==='prover'){tapProver(id);return;}probePad(id,pad);}
+/* ================= the one tap meter: tap a part, it tests across it ================= */
+function partNodes(id,p){const d=DIAG[id];if(!d)return [];const key=p==='holder'?'fuse':p;return d.nodes.concat(d.side||[]).filter(n=>{if(n.k==='plug')return false;if(n.k===key)return true;const o=n.obj();if(!o)return false;const r=partRoot(o);return (o.userData.part===key)||(r&&r.userData.part===key);});}
+function setDial(m){if(MT.mode!==m){MT.mode=m;sfx('tick');}}
+function tapProver(id){const s=S.m[id];if(s.plugged){hint('plug','Unplug it first. We only test dead',3000);return;}if(s.proving)return;
+ setDial('V');MT.red=null;MT.black=null;if((s.proved||0)>=3){showReading(id,readPads(id,'prover','prover','V'),'prover','prover');hint('tester','Already proved dead. Tap a glowing part',2800);return;}
+ s.proved=0;s.proving=true;probePadRaw(id,'prover');setTimeout(()=>{if(cur===id)probePadRaw(id,'in');},700);setTimeout(()=>{if(cur===id){probePadRaw(id,'prover');hint('tester','Proved dead. Now tap a glowing part',3600);}s.proving=false;},1400);}
+function testPart(id,p,root){const s=S.m[id];idle=0;
+ if(p==='prover'){tapProver(id);return;}
+ if(p==='plug'){if(s.plugged){hint('plug','Unplug it first. We only test dead',3000);return;}setDial('beep');MT.red=null;MT.black=null;const r=readPads(id,'pE','case','beep');showReading(id,r,'pE','case');
+  if(r.face==='worried'){hint('plug','No earth! Check inside the plug',3200);return;}
+  if(!faults(id).length&&s.panel&&s.screws.every(x=>x)){if(!s.earth){s.earth=true;save();toast('tickT','Earth check passed');sfx('chime');}}else hint('tester','Earth is fine. The earth check comes at the end',3200);return;}
+ const ns=partNodes(id,p);if(!ns.length){hint('tester','Tap a glowing part',2800);return;}
+ if(s.plugged){hint('plug','Unplug it first. We only test dead',3000);return;}
+ if(s.panel){hint('hand','Open it up first',2800);return;}
+ if((s.proved||0)<3){hint('tester','Prove it dead first: tap the yellow tester',3400);const pv=PADS[id]&&PADS[id].by.prover;if(pv)pulse(pv,'tester');return;}
+ const f=S.m[id].f,n=ns.find(x=>{const v=x.ohm(f);return v===INF||(x.k==='cap'&&v===0);})||ns[ns.length-1];
+ const healthy=n.ohm(freshState().m[id].f);setDial(healthy==='charge'||healthy>=2?'ohm':'beep');MT.red=null;MT.black=null;
+ const r=readPads(id,n.k+'.A',n.k+'.B',MT.mode);showReading(id,r,n.k+'.A',n.k+'.B');rep.tests++;}
+/* what can be tested glows while the meter is in your hand */
+let testGlow=[];
+function testGlowUpdate(id){const want=[];if(tool==='tester'&&mode==='repair'&&DIAG[id]){const s=S.m[id];const P=PADS[id];if(P&&P.by.prover)want.push(P.by.prover);want.push(M[id].kit.plug);
+  if(!s.panel)DIAG[id].nodes.concat(DIAG[id].side||[]).forEach(n=>{if(n.k!=='plug'){const o=n.obj();if(o)want.push(o);}});}
+ testGlow.forEach(o=>{if(!want.includes(o))clearGlow(o);});want.forEach(o=>setGlow(o,0x1f8fa6));testGlow=want;}
 function meterOnPart(id,part){const k=part==='holder'?'fuse':part;const P=PADS[id];if(!P)return;const a=P.by[k+'.A'],b=P.by[k+'.B'];
  if(a&&b){setGlow(a,0x6a4a00);setGlow(b,0x6a4a00);setTimeout(()=>{clearGlow(a);clearGlow(b);},1600);hint('tester','Probes go on the brass pads',2400);}
  else hint('tester','No pads here. Look and feel instead',2400);}
@@ -2607,8 +2629,8 @@ function tagFor(id){const m=M[id];if(m.tagMesh)return m.tagMesh;const g=new THRE
 function tagVis(id){if(!M[id]||!M[id].kit)return;const s=S.m[id];if(!s.tag&&!M[id].tagMesh)return;tagFor(id).visible=!!s.tag;}
 
 /* ================= the fault finding card: the route, ticked off by what really happened ================= */
-const STEPS=[['look','LOOK','eye','Switch it on. Watch and listen'],['guess','GUESS','bulb','Which part do you reckon?'],['safe','MAKE SAFE','plug','Unplug, hang the tag, prove it dead'],
- ['test','TEST','tester','Meter or torch: find the faulty part'],['fix','FIX','screwdriver','Mend or swap the faulty part'],['earth','EARTH','earth','Earth pin to cabinet: it should beep'],['done','DONE','tickT','Tag off, plug in, switch on']];
+const STEPS=[['look','LOOK','eye','Switch it on. Watch and listen'],['guess','GUESS','bulb','Which part do you reckon?'],['safe','MAKE SAFE','plug','Unplug, hang the tag, tap the yellow tester'],
+ ['test','TEST','tester','Tap parts with the meter: OK or BROKEN'],['fix','FIX','screwdriver','Mend or swap the faulty part'],['earth','EARTH','earth','At the end, tap the plug with the meter'],['done','DONE','tickT','Tag off, plug in, switch on']];
 let stepsDone={},guessDone=false,lookSkipped=false,startFaults=0,stepsKey='';
 function stepsReset(id){const s=S.m[id];stepsDone={};guessDone=!!s.seen;lookSkipped=!s.plugged||!s.panel;startFaults=faults(id).length;stepsKey='';}
 function stepState(id){const s=S.m[id],fl=faults(id).length;
@@ -2622,12 +2644,12 @@ function nowGlowClear(){if(nowObj){clearGlow(nowObj);nowObj=null;}nowKey='';}
 function screwGlow(id,want){const s=S.m[id],m=M[id];if(!m||!m.screws)return;m.screws.forEach((sc,i)=>{const on=want&&!!s.screws[i];if(on)setGlow(sc,0x5a4400);else if(sc.userData.glowOn)clearGlow(sc);sc.userData.glowOn=on;});}
 function drawNow(id){const st=nextStep(id),el=$('nowLine');let txt,ic,obj=null;
  if(!st){txt='All done';ic='tickT';}
- else if(st.diag){txt='Find the broken part: look, or test across each part';ic='tester';}
+ else if(st.diag){txt='Find the broken part: look, or tap parts with the meter';ic='tester';}
  else{txt=st.text;ic=st.icon||'hand';obj=st.obj;}
  if(txt!==nowKey){nowKey=txt;el.innerHTML=ico(ic)+'<span><b>NOW</b>'+txt+'</span>';}
  if(obj!==nowObj){if(nowObj)clearGlow(nowObj);nowObj=obj;}if(nowObj&&!(nowObj.userData.act&&nowObj.userData.act.kind==='pad'&&tool!=='tester'))setGlow(nowObj,0x3a2c00);
  const need=st&&!st.diag&&st.tool&&st.tool!==tool?st.tool:null;document.querySelectorAll('#tray .tool[data-tool]').forEach(b=>{if(b.dataset.tool===need)b.classList.add('nudge');else if(b.dataset.nudgeNow)b.classList.remove('nudge');b.dataset.nudgeNow=b.dataset.tool===need?'1':'';});
- screwGlow(id,tool==='screw');}
+ screwGlow(id,tool==='screw');testGlowUpdate(id);}
 function drawSteps(id){drawNow(id);const row=$('stRow');if(!row.children.length){row.innerHTML=STEPS.map(([k,l,ic])=>'<button class="st" data-k="'+k+'"><i>'+ico(ic)+'</i><span>'+l+'</span></button>').join('');
   row.querySelectorAll('.st').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const st=STEPS.find(x=>x[0]===b.dataset.k);sfx('tick');hint(st[2],st[3],3200);}));}
  const st=stepState(id),key=st.join();if(key===stepsKey)return;const was=stepsKey.split(',');stepsKey=key;
@@ -2640,7 +2662,7 @@ function placeSeg(m,a,b){_dir.subVectors(b,a);const L=_dir.length();m.position.c
 function leadTargets(){if(MT.red)return [MT.red];if(MT.lastPads)return MT.lastPads[0]===MT.lastPads[1]?[MT.lastPads[0],MT.lastPads[0]]:MT.lastPads;return [];}
 function meterLeadsUpdate(){if(!LEADS)LEADS=[[leadSeg(0x0a2f38),leadSeg(0x0a2f38)],[leadSeg(0x20adca),leadSeg(0x20adca)]];
  const on=mode==='repair'&&tool==='tester'&&PADS[cur];const tg=on?leadTargets():[];
- LEADS.forEach((pair,i)=>{const pad=tg[i]&&PADS[cur].by[tg[i]];if(!pad||!pad.visible){pair[0].visible=pair[1].visible=false;return;}
+ LEADS.forEach((pair,i)=>{const pad=tg[i]&&PADS[cur].by[tg[i]];if(!pad){pair[0].visible=pair[1].visible=false;return;}
   _la.set(i?.16:.08,-.2,-.42).applyMatrix4(camera.matrixWorld);pad.getWorldPosition(_lb);_lm.addVectors(_la,_lb).multiplyScalar(.5);_lm.y-=.1;placeSeg(pair[0],_la,_lm);placeSeg(pair[1],_lm,_lb);});}
 function meterLeads(){return LEADS?LEADS.filter(p=>p[1].visible).length:0;}
 /* ---------- the first time the meter is picked up: how it works, in three pictures ---------- */
@@ -3721,7 +3743,7 @@ const fontsReady=(document.fonts&&document.fonts.load)?Promise.race([Promise.all
 /* ================= test hooks ================= */
 window.__arcade={ready:false,get S(){return S;},save,load,reset,faults,isFixed,canPower,earn,spend,buy,canBuy,addTickets,nextPrize,refillTokens,plugRight,freshState,
  mode:()=>mode,setModeTest:(m)=>{mode=m;},pickAt:(x,y)=>{const h=pick(x,y);return h?(h.object===floor?'floor':JSON.stringify(h.object.userData.act)):null;},tool:()=>tool,floorTest:(x,y)=>{ptr.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ptr,camera);return [ray.intersectObject(floor,false).length,camera.position.toArray(),ray.ray.direction.toArray()];},enterRepair,exitRepair,handlePart:(id,p,t)=>{if(t)setTool(t);handlePart(id,p,new THREE.Vector3(),M[id].g);},closePlugWith:(w)=>{if(plugEdit){plugEdit.w=w;closePlug();}},
- step:()=>{if(benchKind()){benchAuto();return 'bench';}const st=nextStep(cur);if(!st)return null;const pa=st.obj.userData.act;if(pa&&pa.kind==='pad'){setTool('tester');if(st.meter&&MT.mode!==st.meter)setMeterMode(st.meter);probePad(cur,pa.pad);return st.text;}setTool(st.tool);const a=st.obj.userData.act||partRoot(st.obj).userData.act;handlePart(cur,a.p,new THREE.Vector3(),st.obj);if(plugEdit){plugEdit.w={L:"brown",N:"blue",E:"gy"};closePlug();}return st.text;},street,PSH,SN,tidy,tapClock,tapChange,messItems:()=>messItems.length,walkUse,begin,newDay,breakMachine,calcStars,emptyTin,snakeEnter,snakeStart,snakeOver,pushEnter,pushDrop,pushStep,M,applyWorld,CL,CAT,renderer,bloom,setQ,qTier:()=>qTier,AU,info:()=>{const i=renderer.info.render;return{calls:i.calls,tris:i.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,lowQ:typeof lowQ!=='undefined'?lowQ:null};},clawEnter,clawExit,clawDrop,clawClick,clawAimAt,BK,brickEnter,brickExit,brickPress,brickStart,brickBreak,HK,hockeyEnter,hockeyExit,hockeyPress,hockeyGoal,RC,racerEnter,racerExit,racerPress,racerStart,DN,danceEnter,danceExit,dancePress,danceStart,allSixFixed,dnSongT,GG,gooseEnter,gooseExit,goosePress,ggStart,ggLoad,ggHonk,gooseDeliver,openGuess,showWrong,openPlug,readPads,buildPads,hint,benchState:()=>BN&&{ph:BN.ph,v:BN.v,heat:BN.heat,cone:BN.cone,sx:BN.sx},LIFE,LIFEP,pup,cuppa,get radioSt(){return radioSt;},stepState,meterLeads,setTool,playSymptom,screenOf:(o)=>{const v=new THREE.Vector3();o.getWorldPosition(v);v.project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},benchKind,benchAuto,benchPick,openBench,padObj,padVis,probePad,setMeterMode,get curGuess(){return curGuess;},get pulseRoot(){return pulseRoot;},V3:THREE.Vector3,meter:()=>(typeof MT!=="undefined"?MT:{}),DIAG,SYMPT,SUSPECT,testerShow,renderSet,setCur:(id)=>{cur=id;},setRepFaults:(a)=>{repFaults=a;},setNap,isSoon,machIds,openCat,openPost,camera,player,
+ step:()=>{if(benchKind()){benchAuto();return 'bench';}const st=nextStep(cur);if(!st)return null;const pa=st.obj.userData.act;if(pa&&pa.kind==='pad'&&pa.pad==='prover'){setTool('tester');tapProver(cur);return st.text;}if(pa&&pa.kind==='pad'){setTool('tester');if(st.meter&&MT.mode!==st.meter)setMeterMode(st.meter);probePad(cur,pa.pad);return st.text;}setTool(st.tool);const a=st.obj.userData.act||partRoot(st.obj).userData.act;handlePart(cur,a.p,new THREE.Vector3(),st.obj);if(plugEdit){plugEdit.w={L:"brown",N:"blue",E:"gy"};closePlug();}return st.text;},street,PSH,SN,tidy,tapClock,tapChange,messItems:()=>messItems.length,walkUse,begin,newDay,breakMachine,calcStars,emptyTin,snakeEnter,snakeStart,snakeOver,pushEnter,pushDrop,pushStep,M,applyWorld,CL,CAT,renderer,bloom,setQ,qTier:()=>qTier,AU,info:()=>{const i=renderer.info.render;return{calls:i.calls,tris:i.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,lowQ:typeof lowQ!=='undefined'?lowQ:null};},clawEnter,clawExit,clawDrop,clawClick,clawAimAt,BK,brickEnter,brickExit,brickPress,brickStart,brickBreak,HK,hockeyEnter,hockeyExit,hockeyPress,hockeyGoal,RC,racerEnter,racerExit,racerPress,racerStart,DN,danceEnter,danceExit,dancePress,danceStart,allSixFixed,dnSongT,GG,gooseEnter,gooseExit,goosePress,ggStart,ggLoad,ggHonk,gooseDeliver,openGuess,showWrong,openPlug,readPads,buildPads,tapProver,testPart,hint,benchState:()=>BN&&{ph:BN.ph,v:BN.v,heat:BN.heat,cone:BN.cone,sx:BN.sx},LIFE,LIFEP,pup,cuppa,get radioSt(){return radioSt;},stepState,meterLeads,setTool,playSymptom,screenOf:(o)=>{const v=new THREE.Vector3();o.getWorldPosition(v);v.project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},benchKind,benchAuto,benchPick,openBench,padObj,padVis,probePad,setMeterMode,get curGuess(){return curGuess;},get pulseRoot(){return pulseRoot;},V3:THREE.Vector3,meter:()=>(typeof MT!=="undefined"?MT:{}),DIAG,SYMPT,SUSPECT,testerShow,renderSet,setCur:(id)=>{cur=id;},setRepFaults:(a)=>{repFaults=a;},setNap,isSoon,machIds,openCat,openPost,camera,player,
  openLog:()=>{drawLog();$('logOver').classList.remove('hidden');},diffPick,snakeScreenClick,worldPop,pops3:()=>pops3.length,jarN:()=>jarCoins.count,tokN:()=>tokenStack.count,starShown:()=>starShown,tillShot:()=>tillLed.c.toDataURL(),starShot:()=>starLed.c.toDataURL(),tickShot:()=>tickLed.c.toDataURL(),objs:{jar,starSign,polaroid,clip,tillScreen}};
 ['keydown','pointerdown','wheel'].forEach(ev=>addEventListener(ev,()=>{walkIdle=0;},{passive:true}));
 /* if anything in a save trips the boot up, keep a copy of that save, start fresh, and never sit on the loading screen */
