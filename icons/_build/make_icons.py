@@ -317,6 +317,14 @@ ICONS = {
         eyes(25, 39, 40, 2.6) +
         '<path d="M26 48q6 4 12 0" fill="none" stroke="%s" stroke-width="2.5" stroke-linecap="round"/>' % K +
         '<path d="M31 47l2 4 2-4z" fill="%s"/>' % P),
+    "icons/coin-op": (P,
+        '<path d="M18 6h28v52H18z" fill="%s"/>' % T +
+        '<rect x="20" y="8" width="24" height="8" rx="2" fill="%s"/>' % O +
+        '<rect x="22" y="20" width="20" height="16" rx="2" fill="%s"/>' % K +
+        eyes(28, 36, 28, 2.2).replace('fill="%s"' % K, 'fill="%s"' % C) +
+        '<rect x="16" y="38" width="32" height="6" rx="2" fill="%s"/>' % K +
+        '<circle cx="25" cy="38" r="3" fill="%s"/>' % O +
+        '<path d="M37 47h-4v6h4" fill="none" stroke="%s" stroke-width="2.5"/>' % P),
     "icons/pigeon-post": (P,
         '<path d="M6 30L20 26L20 38Z" fill="%s"/>' % T +
         '<ellipse cx="30" cy="36" rx="17" ry="11" fill="%s"/>' % T +

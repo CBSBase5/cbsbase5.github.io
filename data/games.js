@@ -102,6 +102,12 @@ window.B5GAMES = {
       tags:["make","learning"], added:"2026-10-12", art:"/practice/jump-lab-art/box.webp", fill:"bright", motif:"blocks", year:"Whenever you make it"
     },
     {
+      id:"coin-op", title:"Cozy Coin", href:"/practice/coin-op.html",
+      blurb:"A dusty old arcade is yours now. Open up the broken machines, fix them by hand, play them for coins and turn the place into the best arcade in town. New machines arrive on the van all week.",
+      meta:"For STEAM for Good &middot; fix it, play it, do it up &middot; saves on this device",
+      tags:["cc","fun"], added:"2026-12-07", art:"/games/art/coin-op/box.webp", fill:"plum", motif:"bolt", year:"1987, give or take"
+    },
+    {
       id:"goblin-watch", title:"Goblin Watch", href:"/practice/goblin-watch.html",
       blurb:"Real Christmas traditions from round the world keep sneaky goblins off the tree. Build a maze of colanders, radishes and parols, flick goblins, then travel to the next country with your towers.",
       meta:"For Christmas Around the World &middot; quick trip about 15 minutes &middot; daily challenge &middot; saves on this device",

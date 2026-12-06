@@ -510,7 +510,7 @@ window.B5CC = {
         {"i":"mic","t":"Pitch it in 60 seconds","mins":10,"need":[],"steps":["Say the problem.","Show your fix.","Say why it matters. Stop at 60 seconds."],"easier":"Pitch to one person.","bigger":"Run a mini Dragons' Den."}
       ],
       jobs:["engineer","developer","designer","envsci"],
-      game:null,
+      game:{ title:"Cozy Coin", href:"/practice/coin-op.html", verb:"Play", blurb:"Fix a dusty old arcade by hand, play the machines and do the place up." },
       look:{ bg:"#3a0ca3", bg2:"#4361ee", ink:"#ffffff", pop:"#4cc9f0", pop2:"#f72585", motif:"gear", pattern:"grid", scene:"steam" }
     },
 

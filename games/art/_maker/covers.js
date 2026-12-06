@@ -7,6 +7,18 @@ function ext(col, n, dark){
 function T(txt, style){ return '<span style="display:inline-block;'+style+'">'+txt+'</span>'; }
 
 var COVERS = {
+  "coin-op": {
+    vars:{base:"#2a1450",base2:"#170a30",accent:"#ff5fc0",sub:"#7dff9c",ribbon:"#f2c94c",ribbonInk:"#2a1450",s1:"#ff5fc0",s2:"#20adca",s3:"#f2c94c"},
+    chip:"ARCADE",
+    title:T("COZY COIN","font:900 116px/0.95 Archivo;color:#fffdf8;-webkit-text-stroke:5px #0a2f38;paint-order:stroke fill;"+ext("#ff5fc0",8,"#000")),
+    sub:"FIX IT. PLAY IT.",
+    ribbon:"FIX &middot; PLAY &middot; DO IT UP",
+    burst:["18","UPGRADES!"],
+    tag:"A STEAM FOR GOOD GAME",
+    small:"Bring a dusty old arcade back to life, one broken machine at a time.",
+    players:"1<br>PLAYER",
+    spine:T("COZY COIN","font:900 46px/1 Archivo;color:#fffdf8;"+ext("#ff5fc0",4,"#000"))
+  },
   "goblin-watch": {
     vars:{base:"#0b3d2e",base2:"#06261c",accent:"#e63946",sub:"#ffd166",ribbon:"#e63946",ribbonInk:"#fffdf8",s1:"#e63946",s2:"#20adca",s3:"#ffd166"},
     chip:"TOWERS", shotStyle:"image-rendering:pixelated",
