@@ -1028,7 +1028,7 @@ function audioInit(){if(AU.ctx)return;try{const C=window.AudioContext||window.we
  AU.verb=c.createConvolver();AU.verb.buffer=ir;const vr=c.createGain();vr.gain.value=.55;AU.verb.connect(vr);vr.connect(AU.master);
  AU.sfxVerb=c.createGain();AU.sfxVerb.gain.value=.16;AU.sfx.connect(AU.sfxVerb);AU.sfxVerb.connect(AU.verb);
  AU.musVerb=c.createGain();AU.musVerb.gain.value=.22;AU.mus.connect(AU.musVerb);AU.musVerb.connect(AU.verb);
- AU.ambVerb=c.createGain();AU.ambVerb.gain.value=.3;AU.amb.connect(AU.ambVerb);AU.ambVerb.connect(AU.verb);
+ AU.ambVerb=c.createGain();AU.ambVerb.gain.value=.18;AU.amb.connect(AU.ambVerb);AU.ambVerb.connect(AU.verb);
  AU.pulse=c.createPeriodicWave(...pulseWave(.25));
  mixUpdate(true);roomStart();musicStart();}
 function pulseWave(duty){const n=24,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);}return [re,im];}
@@ -1110,7 +1110,7 @@ let rainGain=null,roomT=null,AMB={};
 function noiseLoop(freq,type,q,vol,dest){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;s.loop=true;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(dest);s.start(now(),Math.random()*1.5);return g;}
 function roomStart(){const c=AU.ctx;
  /* rain from the two front windows */
- [-4.2,4.2].forEach((x,i)=>{const p=panAt(x,1.6,4.9,2.2);p.connect(AU.amb);noiseLoop(2200,'lowpass',.6,.32,p);noiseLoop(5200,'highpass',.4,.05,p);AMB['rain'+i]=p;});
+ [-4.2,4.2].forEach((x,i)=>{const p=panAt(x,1.6,4.9,2.2);p.connect(AU.amb);noiseLoop(1500,'lowpass',.6,.1,p);noiseLoop(5200,'highpass',.4,.012,p);AMB['rain'+i]=p;});
  rainGain={gain:{value:1}};
  /* a quiet mains hum from the room */
  const hum=c.createOscillator(),hg=c.createGain();hum.frequency.value=50;hum.type='sine';hg.gain.value=.012;hum.connect(hg);hg.connect(AU.amb);hum.start();
@@ -1119,7 +1119,7 @@ function roomStart(){const c=AU.ctx;
 let carT=8+Math.random()*20,dropT=0,thunderT=60+Math.random()*90;
 function roomTick(){if(!AU.ctx||AU.ctx.state!=='running')return;const t=now();
  /* rain drips tapping the glass */
- for(let i=0;i<3;i++)if(Math.random()<.55){const p=panAt(Math.random()<.5?-4.2:4.2,1.2+Math.random(),4.9,1.4);p.connect(AU.amb);noiseHit(.012,3200+Math.random()*2600,8,.05,'bandpass',t+Math.random(),p);setTimeout(()=>{try{p.disconnect();}catch(e){}},2500);}
+ for(let i=0;i<2;i++)if(Math.random()<.4){const p=panAt(Math.random()<.5?-4.2:4.2,1.2+Math.random(),4.9,1.4);p.connect(AU.amb);noiseHit(.012,3200+Math.random()*2600,8,.022,'bandpass',t+Math.random(),p);setTimeout(()=>{try{p.disconnect();}catch(e){}},2500);}
  /* a car hisses past outside now and then */
  if((carT-=1)<=0){carT=18+Math.random()*30;const c=AU.ctx,dir=Math.random()<.5?1:-1,p=c.createPanner();p.panningModel='equalpower';p.refDistance=3;p.rolloffFactor=.8;p.connect(AU.amb);
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;s.loop=true;f.type='bandpass';f.frequency.value=700;f.Q.value=.7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+2);g.gain.linearRampToValueAtTime(0,t+4.5);s.connect(f);f.connect(g);g.connect(p);
