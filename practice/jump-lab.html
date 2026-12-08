@@ -997,6 +997,8 @@ var FUNCS={
   "battle.heal":{op:"bheal",arg:"val"},
   "battle.hurtMe":{op:"bhurt",arg:"val"},
   "battle.end":{op:"bend"},
+  "battle.poison":{op:"bpoison"},
+  "battle.sleep":{op:"bsleep"},
   "quest":{op:"quest",arg:"str",what:"the quest, like Find 3 gems"},
   "questDone":{op:"qdone"},
   "openShop":{op:"shop"},
@@ -1027,7 +1029,7 @@ var PALETTE=[
   {op:"change",v:"boss.health",n:-1},{op:"weather",s:"snow"},{op:"explode"},{op:"confetti"},
   {op:"say",s:"Nice one!"},{op:"fsay",s:"Hello there!"},{op:"ask",s:"Will you help me?",a:"Yes",b:"No"},{op:"fleave"},{op:"scene",s:"intro"},{op:"sound",s:"coin"},{op:"music",s:"C E G E C E G c"},{op:"stopmusic"},
   {op:"next"},{op:"map"},
-  {op:"bhit",n:5},{op:"bhit",n:0,rand:[3,8]},{op:"bheal",n:10},{op:"bhurt",n:3},{op:"bend"},
+  {op:"bhit",n:5},{op:"bhit",n:0,rand:[3,8]},{op:"bheal",n:10},{op:"bhurt",n:3},{op:"bpoison"},{op:"bsleep"},{op:"bend"},
   {op:"change",v:"xp",n:5},{op:"change",v:"gold",n:3},{op:"change",v:"bag.potions",n:1},{op:"change",v:"player.attack",n:1},{op:"change",v:"player.maxHp",n:5},{op:"set",v:"enemies.hp",n:10},{op:"set",v:"enemies.attack",n:3},
   {op:"quest",s:"Find 3 gems"},{op:"qdone"},{op:"shop"},
   {op:"bjump",n:10},{op:"bturn"},{op:"bchase"},{op:"bwalk"},{op:"bstop"},{op:"bshoot"},
@@ -1063,6 +1065,8 @@ var TOOLS=[
   {t:17,g:"chars",name:"Pip",desc:"A friend to talk to"},
   {t:18,g:"chars",name:"Moss",desc:"A friend to talk to"},
   {t:33,g:"chars",name:"Shop",desc:"Spend your gold here",not:["runner","space"]},
+  {t:38,g:"chars",name:"Bat",desc:"A quick RPG baddie. Sometimes hits twice",not:["platform","maze","runner","space"]},
+  {t:39,g:"chars",name:"Blob",desc:"A tough RPG baddie with lots of health",not:["platform","maze","runner","space"]},
   {t:9,g:"gadgets",name:"Flag",desc:"The finish"},
   {t:10,g:"gadgets",name:"Start",desc:"Where you begin"},
   {t:12,g:"gadgets",name:"Door",desc:"Get a key to open it"},
@@ -1454,8 +1458,8 @@ var MISSIONS=[
     hint:"Tap Settings, then Music maker. Tap the squares to add notes. The bottom rows are drums. Then press Play to hear it in your game.",
     make:function(){ return newGame("Compose",30,"night",coinLevel(),[R("start",[S("lives",3)]),R("coin",[C("score",1),snd("coin")]),R("flag",[snd("win"),{op:"win"}])]); },
     checks:[
-      ["Give the level 4 notes or more",function(g){ var L=curLevel(g); return !!(L.tune&&noteList(L.tune.n).filter(function(n){ return n!=="-"; }).length>=4); }],
-      ["Add 2 drum beats or more",function(g){ var L=curLevel(g); return !!(L.tune&&(L.tune.b.match(/[ksh]/g)||[]).length>=2); }],
+      ["Give the level 4 notes or more",function(g){ return tuneNoteCount(curLevel(g).tune)>=4; }],
+      ["Add 2 drum beats or more",function(g){ return tuneDrumCount(curLevel(g).tune)>=2; }],
       ["Play and listen",function(g,t,f){ return !!f.ran_leveltune; }]
     ]},
   {id:"sounds",isNew:true,title:"Sound designer",icon:"\u266a",goal:"Design your own jump sound with the sound maker.",
@@ -1492,7 +1496,7 @@ function cleanActs(as,d,env){
         var bo={op:a.op,n:num(a.n,3)};
         if(Array.isArray(a.rand)&&a.rand.length===2) bo.rand=[Math.round(num(a.rand[0],1)),Math.round(num(a.rand[1],6))];
         out.push(bo); break;
-      case "bend": case "qdone": case "shop": case "map": out.push({op:a.op}); break;
+      case "bend": case "qdone": case "shop": case "map": case "bpoison": case "bsleep": out.push({op:a.op}); break;
       case "quest": out.push({op:"quest",s:msgOk(a.s,50)||"A quest"}); break;
       case "send": out.push({op:"send",s:msgName(a.s)}); break;
       case "scene": out.push({op:"scene",s:msgName(a.s)}); break;
@@ -1544,8 +1548,8 @@ function cleanLevel(o,dk){
   return L;
 }
 function moveName(s){ s=String(s==null?"":s).replace(/["\\]/g,"").trim().slice(0,16); return s||"Fireball"; }
-var MAXTILE=37;
-var ART_RE=/^[0-9a-f]{256}([0-9a-f]{256})?$/, ART_KEY_RE=/^(hero|baddie|coin|t([1-9]|[12][0-9]|3[0-7]))$/;
+var MAXTILE=39;
+var ART_RE=/^[0-9a-f]{256}([0-9a-f]{256})?$/, ART_KEY_RE=/^(hero|baddie|coin|t([1-9]|[12][0-9]|3[0-9]))$/;
 function cleanGame(o){
   if(!o||typeof o!=="object") throw new Error("no game");
   var gk=KINDMAP[o.kind]?o.kind:"platform", base=cleanLevel({w:o.w,tiles:o.tiles,sky:o.sky,kind:o.kind},gk), levels=[base], cur=0;
@@ -1561,7 +1565,7 @@ function cleanGame(o){
   }
   var vf=cleanVarsFuncs(o);
   return {gid:typeof o.gid==="string"?o.gid.slice(0,40):newGid(),name:String(o.name||"My game").slice(0,40),w:L.w,sky:L.sky,hat:HATS.indexOf(o.hat)>=0?o.hat:"none",tiles:L.tiles,rules:cleanRules(o.rules,vf.env),levels:levels,cur:cur,art:art,best:best,
-    kind:L.kind,vars:vf.vars,funcs:vf.funcs,scenes:cleanScenes(o.scenes),publish:cleanPublish(o.publish),sounds:cleanSounds(o.sounds),titleTune:cleanTune(o.titleTune)};
+    kind:L.kind,vars:vf.vars,funcs:vf.funcs,scenes:cleanScenes(o.scenes),publish:cleanPublish(o.publish),sounds:cleanSounds(o.sounds),titleTune:cleanTune(o.titleTune),battleTune:cleanTune(o.battleTune),noBattleMusic:!!o.noBattleMusic};
 }
 function ensureLevels(g){
   if(!KINDMAP[g.kind]) g.kind="platform";
@@ -1606,7 +1610,7 @@ var PICS={
   story:function(){ return {pills:[{ic:"\u2699",t:"Settings"},{ic:"film",t:"Cutscenes"},{t:"+ Slide"}],rules:[R("start",[{op:"scene",s:"intro"}])]}; },
   publish:function(){ return {pills:[{ic:"\u2699",t:"Settings"},{ic:"poster",t:"Publish"},{t:"\u25b6 Try it like a player"}]}; },
   battle:function(){ return {pills:[{ic:"k:maze",t:"Maze"},{ic:"k:rpg",t:"RPG"},{ic:"\u25b6",t:"Play"},{ic:"sword",t:"Attack"}]}; },
-  moves:function(){ return {rules:[RS("move","Thunder",[{op:"bhit",n:8},{op:"shake"}])]}; },
+  moves:function(){ return {rules:[RS("move","Thunder",[{op:"bhit",n:8},{op:"shake"}]),RS("move","Stinger",[{op:"bhit",n:2},{op:"bpoison"}])]}; },
   levelup:function(){ return {rules:[R("battlewin",[C("xp",5)]),R("levelup",[C("player.attack",1),C("player.maxHp",5)])]}; },
   doors:function(){ return {pills:[{t:"Level 1"},{ic:35,t:"Door A"},{t:"\u2192"},{t:"Level 2"},{ic:35,t:"Door A"}]}; },
   tune:function(){ return {pills:[{ic:"\u2699",t:"Settings"},{ic:"\u266b",t:"Music maker"},{ic:"\u25b6",t:"Play"}],code:'level1.music = {\n  notes: "C E G c",\n  beat: "k-s-"\n};'}; },
@@ -1680,6 +1684,8 @@ function genAct(a,ind){
     case "bheal": return ind+"battle.heal("+(a.rand?randStr(a.rand):numStr(a.n))+");";
     case "bhurt": return ind+"battle.hurtMe("+(a.rand?randStr(a.rand):numStr(a.n))+");";
     case "bend": return ind+"battle.end();";
+    case "bpoison": return ind+"battle.poison();";
+    case "bsleep": return ind+"battle.sleep();";
     case "quest": return ind+"quest("+qstr(a.s)+");";
     case "qdone": return ind+"questDone();";
     case "shop": return ind+"openShop();";
@@ -1730,6 +1736,8 @@ function blockText(a){
     case "bheal": return "heal me by "+(a.rand?"random "+numStr(a.rand[0])+" to "+numStr(a.rand[1]):numStr(a.n));
     case "bhurt": return "the baddie hits me for "+(a.rand?"random "+numStr(a.rand[0])+" to "+numStr(a.rand[1]):numStr(a.n));
     case "bend": return "end the battle";
+    case "bpoison": return "poison the baddie";
+    case "bsleep": return "send the baddie to sleep";
     case "quest": return "start a quest: "+a.s;
     case "qdone": return "finish the quest";
     case "shop": return "open the shop";
@@ -1777,7 +1785,7 @@ function catOf(a){
     case "win": case "lose": case "next": return "game";
     case "if": case "repeat": case "send": return "logic";
     case "bjump": case "bturn": case "bchase": case "bwalk": case "bstop": case "bshoot": return "baddie";
-    case "bhit": case "bheal": case "bhurt": case "bend": case "quest": case "qdone": case "shop": return "rpg";
+    case "bhit": case "bheal": case "bhurt": case "bend": case "quest": case "qdone": case "shop": case "bpoison": case "bsleep": return "rpg";
     case "map": return "game";
     default: return "note";
   }
@@ -2146,7 +2154,7 @@ function drawTile(c,t,x,y,anim,topOpen){
   var i, ak=artKey(t);
   if(ak&&curArt[ak]&&!ART_OWN[ak]){ drawArtTile(c,t,ak,x,y,anim); return; }
   var th=THEME[curKind]; if(th&&th[t]){ th[t](c,x,y,anim,topOpen); return; }
-  if(t>=33&&t<=37){ drawV3Tile(c,t,x,y,anim); return; }
+  if(t>=33&&t<=39){ drawV3Tile(c,t,x,y,anim); return; }
   if(t>=19&&drawNew(c,t,x,y,anim,topOpen)) return;
   switch(t){
     case 1:
@@ -2619,6 +2627,7 @@ function drawDragon(c,x,y,anim,flash,dir){
 }
 /* new things for v3: the shop, a potion, and doors A B C */
 function drawV3Tile(c,t,x,y,a){
+  if(t===38||t===39){ var kb=curBType; curBType=t===38?"bat":"blob"; try{ drawBaddie(c,x+3,isFree(curKind)?y+(T-EH)/2:y+T-EH,a,0,-1); } finally { curBType=kb; } return; }
   if(t===33){
     c.fillStyle="rgba(0,0,0,.18)"; c.fillRect(x+2,y+T-3,T-4,3);
     c.fillStyle="#8b5a3c"; c.fillRect(x+3,y+16,26,14);
@@ -2694,6 +2703,30 @@ function drawKeeper(c,t,face){
   c.fillStyle="#a8763f"; c.fillRect(-10,-34+bob,20,3); c.fillRect(face>0?6:-10,-34+bob,4,15);
   c.fillStyle="#d9ad74"; c.beginPath(); c.moveTo(-10,-34+bob); c.lineTo(-14,-38+bob); c.lineTo(-3,-38+bob); c.lineTo(-1,-34+bob); c.closePath(); c.fill();
   c.fillStyle="#3a2412"; c.fillRect(-5+face*2,-29+bob,3,3); c.fillRect(2+face*2,-29+bob,3,3);
+}
+
+/* a quick bat and a tough blob, for RPG levels */
+function drawBat(c,x,y,anim,die,dir){
+  if(die>0){ c.fillStyle="#5a3d8a"; c.beginPath(); c.ellipse(x+EW/2,y+EH-3,EW/2,3,0,0,Math.PI*2); c.fill(); return; }
+  var cx=x+EW/2, cy=y+EH/2-1+(reduceMotion?0:Math.sin(anim*0.15)*2), f=dir>0?1:-1, up=reduceMotion?0:(Math.floor(anim/5)%2);
+  c.fillStyle="rgba(0,0,0,.15)"; c.beginPath(); c.ellipse(cx,y+EH-1,8,2.5,0,0,Math.PI*2); c.fill();
+  c.fillStyle="#4b2d7a";
+  [-1,1].forEach(function(s){ c.beginPath(); c.moveTo(cx+s*4,cy-2); c.lineTo(cx+s*15,cy-(up?9:1)); c.lineTo(cx+s*12,cy+3); c.lineTo(cx+s*9,cy+1); c.lineTo(cx+s*6,cy+5); c.closePath(); c.fill(); });
+  c.fillStyle="#7a52c4"; c.beginPath(); c.ellipse(cx,cy+1,7,8,0,0,Math.PI*2); c.fill();
+  c.fillStyle="#4b2d7a"; c.beginPath(); c.moveTo(cx-6,cy-5); c.lineTo(cx-4,cy-12); c.lineTo(cx-1,cy-6); c.closePath(); c.fill(); c.beginPath(); c.moveTo(cx+6,cy-5); c.lineTo(cx+4,cy-12); c.lineTo(cx+1,cy-6); c.closePath(); c.fill();
+  c.fillStyle="#ffd23f"; c.fillRect(cx-4+f,cy-2,3,3); c.fillRect(cx+1+f,cy-2,3,3);
+  c.fillStyle="#ffffff"; c.fillRect(cx-2,cy+4,1.5,2); c.fillRect(cx+1,cy+4,1.5,2);
+}
+function drawBlob(c,x,y,anim,die,dir){
+  if(die>0){ c.fillStyle="#2f9e6e"; c.beginPath(); c.ellipse(x+EW/2,y+EH-3,EW/2+2,3,0,0,Math.PI*2); c.fill(); return; }
+  var cx=x+EW/2, sq=reduceMotion?0:Math.sin(anim*0.1)*1.5, f=dir>0?1:-1;
+  c.fillStyle="rgba(0,0,0,.15)"; c.beginPath(); c.ellipse(cx,y+EH-1,13,3,0,0,Math.PI*2); c.fill();
+  c.fillStyle="#2f9e6e"; c.beginPath(); c.moveTo(cx-14-sq,y+EH-1); c.quadraticCurveTo(cx-15,y+2+sq,cx,y+1+sq); c.quadraticCurveTo(cx+15,y+2+sq,cx+14+sq,y+EH-1); c.closePath(); c.fill();
+  c.fillStyle="#4fd193"; c.beginPath(); c.ellipse(cx-3,y+9+sq,7,5,-0.3,0,Math.PI*2); c.fill();
+  c.fillStyle="rgba(255,255,255,.6)"; c.beginPath(); c.arc(cx-6,y+7+sq,2,0,Math.PI*2); c.fill();
+  c.fillStyle="#ffffff"; c.beginPath(); c.arc(cx-4+f*2,y+13+sq,3.5,0,Math.PI*2); c.arc(cx+5+f*2,y+13+sq,3.5,0,Math.PI*2); c.fill();
+  c.fillStyle="#141833"; c.beginPath(); c.arc(cx-4+f*3,y+14+sq,1.8,0,Math.PI*2); c.arc(cx+5+f*3,y+14+sq,1.8,0,Math.PI*2); c.fill();
+  c.strokeStyle="#1d6b49"; c.lineWidth=1.5; c.beginPath(); c.moveTo(cx-6,y+19+sq); c.quadraticCurveTo(cx+1,y+16+sq,cx+7,y+19+sq); c.stroke();
 }
 
 /* baddies for each kind of game */
@@ -2864,7 +2897,7 @@ function drawBaddie(c,x,y,anim,die,dir){
     if(die>0) drawArt(c,curArt.baddie,x,y+EH-8,EW,8,dir>0,ART_MAIN.baddie);
     else drawArt(c,curArt.baddie,x,y+EH-26+(Math.floor(anim/8)%2),EW,26,dir>0,ART_MAIN.baddie);
   } else if(curKind==="maze") drawSlime(c,x,y,anim,die,dir);
-  else if(curKind==="rpg") drawImp(c,x,y,anim,die,dir);
+  else if(curKind==="rpg"){ if(curBType==="bat") drawBat(c,x,y,anim,die,dir); else if(curBType==="blob") drawBlob(c,x,y,anim,die,dir); else drawImp(c,x,y,anim,die,dir); }
   else if(curKind==="space") drawUfo(c,x,y,anim,die,dir);
   else if(curKind==="runner") drawPigeon(c,x,y,anim,die,dir);
   else drawEnemy(c,x,y,anim,die,dir);
@@ -2905,14 +2938,24 @@ function drawHat(c,dx,dy,w,face,hat){
   }
   else if(hat==="wizard"){ c.fillStyle="#6b3fd6"; c.beginPath(); c.moveTo(dx-2,dy+3); c.lineTo(cx+(face>0?3:-3),dy-16); c.lineTo(dx+w+2,dy+3); c.closePath(); c.fill(); c.fillStyle="#ffd23f"; c.fillRect(cx-1,dy-7,3,3); }
 }
+var heroLive=null, curBType=null;
 function drawPlayer(c,x,y,face,col,squash,hat){
-  var sq=squash>0?squash/6:0, w=PW+sq*6, hh=PH-sq*6, dx=x-(w-PW)/2, dy=y+(PH-hh);
+  var sq=squash>0?squash/6:0, w=PW+sq*6, hh=PH-sq*6, dx=x-(w-PW)/2, dy=y+(PH-hh), L=heroLive, blink=false;
+  if(L&&!reduceMotion){
+    if(L.air&&L.vy<-3&&!sq){ w-=2; hh+=3; dx+=1; dy-=3; }
+    if(L.move){ var ph=L.walk*0.35; dy-=Math.abs(Math.sin(ph))*2.5;
+      c.fillStyle=shade(col,0.55); var fa=Math.sin(ph)>0; c.fillRect(dx+3+(fa?1:0),y+PH-3,6,3); c.fillRect(dx+w-9-(fa?0:1),y+PH-3,6,3); }
+    blink=(L.t%200)<6;
+  }
   c.fillStyle=shade(col,0.7); rr(c,dx,dy,w,hh,7); c.fill();
   c.fillStyle=col; rr(c,dx,dy,w,hh-4,7); c.fill();
   c.fillStyle="rgba(255,255,255,.28)"; c.fillRect(dx+4,dy+3,w-8,3);
   var ex=face>0?dx+w-11:dx+3;
-  c.fillStyle="#fff"; c.fillRect(ex,dy+8,4,7); c.fillRect(ex+5,dy+8,4,7);
-  c.fillStyle="#141833"; c.fillRect(ex+(face>0?2:0),dy+10,2,4); c.fillRect(ex+5+(face>0?2:0),dy+10,2,4);
+  if(blink){ c.fillStyle="#141833"; c.fillRect(ex,dy+12,4,2); c.fillRect(ex+5,dy+12,4,2); }
+  else {
+    c.fillStyle="#fff"; c.fillRect(ex,dy+8,4,7); c.fillRect(ex+5,dy+8,4,7);
+    c.fillStyle="#141833"; c.fillRect(ex+(face>0?2:0),dy+10,2,4); c.fillRect(ex+5+(face>0?2:0),dy+10,2,4);
+  }
   drawHat(c,dx,dy,w,face,hat);
 }
 function drawEnemy(c,x,y,anim,die,dir){
@@ -3063,6 +3106,7 @@ function drawIcon0(canvas,t){
   if(t==="move"){ starShape(c,22,22,17,0.2,"#ff9a2e"); starShape(c,22,22,9,0.5,"#ffd23f"); c.strokeStyle="#ffffff"; c.lineWidth=2.5; c.beginPath(); c.moveTo(4,34); c.lineTo(13,28); c.moveTo(6,40); c.lineTo(16,33); c.stroke(); c.setTransform(1,0,0,1,0,0); return; }
   if(t==="foe"){ var kf=curKind; curKind="rpg"; try{ c.translate(4,10); c.scale(1.3,1.3); drawImp(c,0,0,0,0,-1); } finally { curKind=kf; } c.setTransform(1,0,0,1,0,0); return; }
   if(t==="xp"){ c.fillStyle="#c3e86a"; rr(c,4,10,36,24,8); c.fill(); c.fillStyle="#141833"; c.font="bold 13px Arial, sans-serif"; c.fillText("LV",9,27); c.beginPath(); c.moveTo(30,14); c.lineTo(36,22); c.lineTo(32,22); c.lineTo(32,30); c.lineTo(28,30); c.lineTo(28,22); c.lineTo(24,22); c.closePath(); c.fill(); c.setTransform(1,0,0,1,0,0); return; }
+  if(t==="poison"){ c.fillStyle="#7be05a"; c.beginPath(); c.moveTo(22,5); c.quadraticCurveTo(36,24,32,30); c.arc(22,28,10,0.2,Math.PI-0.2); c.quadraticCurveTo(8,24,22,5); c.fill(); c.fillStyle="#c8ff9e"; c.beginPath(); c.arc(18,27,3,0,Math.PI*2); c.arc(26,22,2,0,Math.PI*2); c.fill(); c.fillStyle="#3a8a2a"; c.beginPath(); c.arc(34,10,3,0,Math.PI*2); c.arc(9,14,2,0,Math.PI*2); c.fill(); c.setTransform(1,0,0,1,0,0); return; }
   if(t==="map"){ c.fillStyle="#f3e2b8"; c.beginPath(); c.moveTo(5,10); c.lineTo(16,6); c.lineTo(28,10); c.lineTo(39,6); c.lineTo(39,34); c.lineTo(28,38); c.lineTo(16,34); c.lineTo(5,38); c.closePath(); c.fill(); c.strokeStyle="#c9a26b"; c.lineWidth=1.5; c.beginPath(); c.moveTo(16,6); c.lineTo(16,34); c.moveTo(28,10); c.lineTo(28,38); c.stroke(); c.strokeStyle="#8b2b2b"; c.setLineDash([3,3]); c.lineWidth=2; c.beginPath(); c.moveTo(9,30); c.quadraticCurveTo(20,14,34,16); c.stroke(); c.setLineDash([]); c.fillStyle="#8b2b2b"; c.font="bold 10px Arial, sans-serif"; c.fillText("x",31,20); c.setTransform(1,0,0,1,0,0); return; }
   if(t==="scroll"){ c.fillStyle="#f3e2b8"; rr(c,8,8,28,28,3); c.fill(); c.fillStyle="#c9a26b"; rr(c,5,5,34,6,3); c.fill(); rr(c,5,33,34,6,3); c.fill(); c.fillStyle="#8b5a3c"; c.fillRect(12,16,20,2); c.fillRect(12,21,16,2); c.fillRect(12,26,18,2); c.setTransform(1,0,0,1,0,0); return; }
   if(t==="crown"){ c.fillStyle="#ffd23f"; c.beginPath(); c.moveTo(8,34); c.lineTo(6,12); c.lineTo(15,22); c.lineTo(22,8); c.lineTo(29,22); c.lineTo(38,12); c.lineTo(36,34); c.closePath(); c.fill(); c.fillStyle="#ff5f5f"; c.beginPath(); c.arc(22,27,3,0,Math.PI*2); c.fill(); c.setTransform(1,0,0,1,0,0); return; }
@@ -3113,6 +3157,8 @@ function iconFor(a){
     case "bheal": return 34;
     case "bhurt": return "foe";
     case "bend": return "\u2715";
+    case "bpoison": return "poison";
+    case "bsleep": return "Zz";
     case "quest": case "qdone": return "scroll";
     case "shop": return 33;
     case "map": return "map";
@@ -3144,7 +3190,7 @@ function iconFor(a){
 }
 var icoCache={};
 function iconURL(k,kind){ var ck=k+"|"+(kind||""); if(!icoCache[ck]){ var c=document.createElement("canvas"); c.width=c.height=88; drawIcon(c,k,kind); icoCache[ck]=c.toDataURL(); } return icoCache[ck]; }
-var ICONS_CANVAS=["bug","dice","crown","msg","boom","confetti","cloud","shield","clock","grow","box","puzzle","ask","film","poster","sword","move","foe","xp","scroll","map"];
+var ICONS_CANVAS=["bug","dice","crown","msg","boom","confetti","cloud","shield","clock","grow","box","puzzle","ask","film","poster","sword","move","foe","xp","scroll","map","poison"];
 function iconEl(k,cls){
   var el=h("span",{class:"ico"+(cls?" "+cls:""),"aria-hidden":"true"});
   if(k&&typeof k==="object"){ el.classList.add("sw"); el.style.background=k.sw; }
@@ -3375,6 +3421,8 @@ function doAct(a,rid,path){
     case "bheal": battleHeal(rv!=null?rv:a.n); break;
     case "bhurt": battleHurtMe(rv!=null?rv:a.n); break;
     case "bend": battleEnd("ran"); break;
+    case "bpoison": battlePoison(); break;
+    case "bsleep": battleSleep(); break;
     case "quest": startQuest(a.s); break;
     case "qdone": questDone(); break;
     case "shop": openShop(); break;
@@ -3692,7 +3740,7 @@ function makeRuntime(g){
 }
 function spawnThing(r,s,off){
   var x=s.tx*T+off, y=s.ty*T;
-  if(s.t===8){ var ey=isFree(r.kind)?y+(T-EH)/2:y+T-EH; r.enemies.push({x:x+3,y:ey,dir:-1,vy:0,alive:true,die:0}); }
+  if(s.t===8||s.t===38||s.t===39){ var ey=isFree(r.kind)?y+(T-EH)/2:y+T-EH; r.enemies.push({x:x+3,y:ey,dir:-1,vy:0,alive:true,die:0,type:s.t===38?"bat":(s.t===39?"blob":"imp")}); }
   else if(s.t>=16&&s.t<=18) r.friends.push({x:x+3,y:y+2,t:s.t,name:FRIENDNAMES[s.t-16],gone:false,near:false,msg:"",msgT:0,fade:0,face:-1});
 }
 function loadLevel(r,k){
@@ -3708,7 +3756,7 @@ function loadLevel(r,k){
   r.spawns=[];
   for(var i=0;i<r.tiles.length;i++){
     var t=r.tiles[i], tx=i%r.w, ty=Math.floor(i/r.w);
-    if(t===8||(t>=16&&t<=18)){ var sp={t:t,tx:tx,ty:ty}; r.spawns.push(sp); spawnThing(r,sp,0); r.tiles[i]=0; }
+    if(t===8||t===38||t===39||(t>=16&&t<=18)){ var sp={t:t,tx:tx,ty:ty}; r.spawns.push(sp); spawnThing(r,sp,0); r.tiles[i]=0; }
     else if(t===13){ if(!isFree(r.kind)) r.plats.push({x:tx*T,y:ty*T,ox:tx*T,dir:1,dx:0}); r.tiles[i]=0; }
     else if(t===14){ if(!r.boss){ r.boss={x:tx*T,y:isFree(r.kind)?ty*T:ty*T+T-BH,dir:-1,vy:0,alive:true,die:0,hurt:0,hop:150}; r.bossHealth=r.kind==="rpg"?25:5; r.bossMax=r.bossHealth; } r.tiles[i]=0; }
   }
@@ -3724,6 +3772,7 @@ function goToLevel(k,door){
   var L=rt.levels[k];
   rt.banner=L.name||("Level "+(k+1)+(was!==rt.kind?": "+KINDMAP[rt.kind].name:"")); rt.bannerT=was!==rt.kind||L.name?140:100; rt.hurt=30;
   if(door){ var di=rt.tiles.indexOf(door); if(di>=0) placeAt(di%rt.w,Math.floor(di/rt.w)); }
+  rt.wipe=40;
   levelTune(k);
   if(was!==rt.kind){ releaseKeys(); paintKind(rt.kind); }
   paintPad();
@@ -3771,6 +3820,7 @@ function eachTile(x,y,w,hh,fn){
   }
 }
 function overlap(ax,ay,aw,ah,bx,by,bw,bh){ return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by; }
+function dust(x,y,n){ if(reduceMotion||rt.kind==="space") return; for(var i=0;i<n;i++) rt.parts.push({x:x+(Math.random()-0.5)*10,y:y-2,vx:(Math.random()-0.5)*2,vy:-0.4-Math.random()*0.8,life:18+Math.random()*10,col:"rgba(255,255,255,.55)",sz:5,slow:true}); }
 function burst(x,y,col,n){ for(var i=0;i<(n||10);i++){ var a=Math.random()*Math.PI*2,s=1+Math.random()*3; rt.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:30+Math.random()*15,col:col}); } }
 /* walking things: baddies and the boss */
 function walk(e,ew,eh,sp,g){
@@ -3877,13 +3927,14 @@ function stepPlat(g){
   rt.onPlat=(landed&&!spring)?landPlat:null;
   if(landed){
     if(spring){ rt.vy=-Math.max(rt.jump,8)*1.1*1.5; rt.onGround=false; rt.coyote=0; rt.jumping=false; emit("spring"); }
-    else { if(!wasGround&&fallV>5&&!inWater) rt.squash=6; rt.vy=0; rt.onGround=true; }
+    else { if(!wasGround&&fallV>5&&!inWater){ rt.squash=6; dust(rt.px+rt.pw/2,rt.py+rt.ph,6); } rt.vy=0; rt.onGround=true; }
   } else rt.onGround=false;
   if(keys.up&&rt.vy<=0.01&&!rt.onGround){
     var lcx=Math.floor((rt.px+rt.pw/2)/T), lfy=Math.floor((rt.py+rt.ph-1)/T);
     if(tileAt(lcx,lfy)===27&&tileAt(lcx,lfy-1)!==27&&rt.py+rt.ph<=lfy*T+8){ rt.py=lfy*T-rt.ph; rt.climb=false; rt.vy=0; rt.onGround=true; }
   }
   if(rt.squash>0) rt.squash--;
+  if(rt.onGround&&Math.abs(rt.vx)>2.2&&rt.t%8===0&&!inWater) dust(rt.px+rt.pw/2-rt.vx*2,rt.py+rt.ph,1);
   if(rt.onGround) eachTile(rt.px+2,rt.py+rt.ph,rt.pw-4,1,function(tx,ty,t){ if(t===26){ var k=ty*rt.w+mod(tx,rt.w); if(!rt.crumble[k]) rt.crumble[k]=1; } });
   if(rt.loop&&rt.onGround&&rt.t%10===0){ var onCr=false; eachTile(rt.px,rt.py+rt.ph,rt.pw,1,function(tx,ty,t){ if(t===26) onCr=true; }); if(!onCr){ rt.safe.push([rt.px,rt.py]); if(rt.safe.length>12) rt.safe.shift(); } }
   if(rt.py>H*T+40){ emit("fall"); respawn(); }
@@ -3906,6 +3957,7 @@ function stepFree(){
   if(Math.abs(rt.vx)<0.05) rt.vx=0;
   if(Math.abs(rt.vy)<0.05) rt.vy=0;
   var space=rt.kind==="space";
+  if(!space&&(dx||dy)&&rt.t%10===0) dust(rt.px+rt.pw/2,rt.py+rt.ph,1);
   if(space) rt.cam=Math.min(Math.max(0,rt.w*T-CW),rt.cam+rt.scroll*0.35);
   var minX=space?rt.cam:0, maxX=space?Math.min(rt.w*T,rt.cam+CW)-rt.pw:rt.w*T-rt.pw;
   /* x */
@@ -4059,6 +4111,7 @@ function stepCommon(g){
   /* timers */
   rt.timers.forEach(function(tm){ tm.acc+=1/60; if(tm.acc>=Math.max(0.5,tm.rule.n)){ tm.acc=0; rt.q.push({rule:tm.rule}); } });
   if(rt.questT>0) rt.questT--;
+  if(rt.wipe>0) rt.wipe--;
   rt.pops=rt.pops.filter(function(p){ p.y-=0.6; p.life--; return p.life>0; });
   /* particles */
   rt.parts=rt.parts.filter(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.slow?0.08:0.15; if(p.slow) p.vx*=0.98; p.life--; return p.life>0; });
@@ -4208,15 +4261,30 @@ function foeHpSet(n){
   if(B.boss){ rt.bossHealth=n; if(n>rt.bossMax) rt.bossMax=n; }
   else { B.foe.hp=n; if(n>B.foe.max) B.foe.max=n; }
 }
-function foeName(){ return rt.battle&&rt.battle.boss?"The boss":"The baddie"; }
+var FOETYPES={imp:{name:"Imp",hp:1,atk:0,twice:0},bat:{name:"Bat",hp:0.6,atk:1,twice:0.35},blob:{name:"Blob",hp:1.7,atk:-1,twice:0}};
+function foeType(){ var B=rt.battle; return B&&!B.boss?(FOETYPES[B.foe.type]||FOETYPES.imp):null; }
+function foeName(){ var ft=foeType(); return rt.battle&&rt.battle.boss?"The boss":"The "+(ft?ft.name.toLowerCase():"baddie"); }
+var BATTLE_TUNE={n:"E - E G - E D - C - C E - D C -",b:"5-h25-h25-h25-h2",i:"chip",s:3,len:16};
 function startBattle(e){
-  var boss=e===rt.boss;
-  if(!boss&&e.hp==null){ e.hp=rt.foeHp0; e.max=rt.foeHp0; }
+  var boss=e===rt.boss, ft=boss?null:(FOETYPES[e.type]||FOETYPES.imp);
+  if(!boss&&e.hp==null){ e.hp=Math.max(1,Math.round(rt.foeHp0*ft.hp)); e.max=e.hp; }
   if(boss&&rt.bossHealth>rt.bossMax) rt.bossMax=rt.bossHealth;
-  rt.battle={foe:e,boss:boss,phase:"intro",t:0,msg:boss?"The boss wants a battle!":"A baddie wants a battle!",def:false,lunge:null,lt:0,flashMe:0,flashFoe:0,shake:0,menu:"main",pops:[],fx:[],heal:0};
+  rt.battle={foe:e,boss:boss,phase:"intro",t:0,msg:boss?"The boss wants a battle!":"A wild "+ft.name.toLowerCase()+" wants a battle!",def:false,lunge:null,lt:0,flashMe:0,flashFoe:0,shake:0,menu:"main",pops:[],fx:[],heal:0,poison:0,sleep:0,crit:0};
   releaseKeys(); rt.vx=0; rt.vy=0; rt.msgT=0;
   sfx("battle"); ranFlag("battlestart");
+  var g=state.game;
+  rt.battle.prevTune=TUNE.timer&&TUNE.why==="game"?TUNE.tu:null;
+  if(g&&!g.noBattleMusic){ rt.battle.music=true; playLoop(g.battleTune||(boss?MPRESETS[3].t:BATTLE_TUNE),"game"); }
   emit("battle");
+}
+function battleMusicOff(){ var B=rt.battle; if(B&&B.music){ B.music=false; if(B.prevTune) playLoop(B.prevTune,"game"); else stopTune(); } }
+function battlePoison(){
+  var B=rt.battle; if(!B){ popText(rt.px+rt.pw/2,rt.py-4,"No battle now","#ffffff"); return; }
+  B.poison=3; bPop("foe","poisoned!","#9dff7a"); bBurst("foe","#7be05a",16); sfx("zap"); ranFlag("poison");
+}
+function battleSleep(){
+  var B=rt.battle; if(!B){ popText(rt.px+rt.pw/2,rt.py-4,"No battle now","#ffffff"); return; }
+  B.sleep=B.boss?1:randInt(1,2); bPop("foe","Zzz","#bfe9ff"); sfx("bounce"); ranFlag("sleep");
 }
 function bPop(who,text,col){
   var B=rt.battle; if(!B) return;
@@ -4284,7 +4352,12 @@ function showBattleMenu(){
 function pickMove(m){
   var B=rt.battle; if(!B||B.phase!=="menu") return;
   hideBattleMenu(); B.menu="main"; B.def=false; B.phase="act"; B.t=0; B.wait=44;
-  if(m==="atk"){ B.msg="You attack!"; B.lunge="me"; B.lt=0; battleHit(rt.attack+randInt(-1,1),true); }
+  if(m==="atk"){
+    var crit=Math.random()<0.125, d=rt.attack+randInt(-1,1);
+    B.msg=crit?"Critical hit! Double damage!":"You attack!"; B.lunge="me"; B.lt=0;
+    if(crit){ B.crit=40; d*=2; bPop("foe","CRITICAL!","#ff6ab0"); ranFlag("crit"); }
+    battleHit(d,true);
+  }
   else if(m==="def"){ B.def=true; B.msg="You guard. The next hit hurts less."; B.wait=30; sfx("snap"); }
   else if(m==="run"){
     if(B.boss){ B.msg="You cannot run from the boss!"; B.wait=46; }
@@ -4305,18 +4378,29 @@ function pickMove(m){
 }
 function battleWin(){
   var B=rt.battle;
-  B.phase="won"; B.t=0; B.msg=B.boss?"You beat the boss!":"You won the battle!";
+  B.phase="won"; B.t=0; B.msg="";
+  B.before={xp:rt.xp,gold:rt.gold,potion:rt.bag.potion,bomb:rt.bag.bomb,lv:rt.plevel,atk:rt.attack,max:rt.maxHp};
+  if(B.music){ B.music=false; stopTune(); B.resume=true; }
   if(B.boss){ rt.bossHealth=0; defeatBoss(); }
   else { B.foe.alive=false; B.foe.die=24; burst(B.foe.x+EW/2,B.foe.y+EH/2,"#b48cff",12); }
   sfx("win"); ranFlag("battlewin"); if(state.ctx&&state.ctx.kind==="mission") markFlag("wonBattle");
   emit("battlewin");
 }
 function battleLose(){ var B=rt.battle; B.phase="lost"; B.t=0; B.msg="You need a rest..."; sfx("lose"); }
-function foeAttacks(){
+function foeAttacks(again){
   var B=rt.battle;
+  if(!again&&B.sleep>0){ B.sleep--; B.msg="Zzz... "+foeName().toLowerCase()+" is fast asleep."; B.skip=true; return; }
+  B.skip=false;
+  if(again) B.msg=foeName()+" attacks again!";
   if(rulesFor("foeturn").length){ rt.q.push({ev:"foeturn"}); B.lunge="foe"; B.lt=0; return; }
   B.lunge="foe"; B.lt=0;
-  battleHurtMe(rt.foeAtk+(B.boss?1:0)+randInt(-1,1));
+  var ft=foeType();
+  battleHurtMe(Math.max(0,rt.foeAtk+(B.boss?1:0)+(ft?ft.atk:0))+randInt(-1,1));
+}
+function poisonTick(){
+  var B=rt.battle; if(!B||B.poison<=0) return;
+  B.poison--; foeHpSet(foeHpGet()-2); B.flashFoe=10; bPop("foe","-2","#9dff7a"); bBurst("foe","#7be05a",8);
+  B.msg=foeName()+" feels the poison.";
 }
 function battleStep(){
   var B=rt.battle; B.t++; rt.t++;
@@ -4334,13 +4418,17 @@ function battleStep(){
         else { B.phase="foe"; B.t=0; B.wait=60; B.msg=foeName()+" attacks!"; }
       } break;
     case "foe":
-      if(B.t===22) foeAttacks();
+      if(B.t===1&&B.poison>0){ poisonTick(); B.wait+=24; }
+      if(B.t===(B.wait>60?46:22)&&foeHpGet()>0) foeAttacks();
+      if(B.t===(B.wait>60?46:22)+34&&foeHpGet()>0&&!B.skip&&rt.hp>0){ var ft=foeType(); if(ft&&ft.twice&&Math.random()<ft.twice){ foeAttacks(true); B.wait=Math.max(B.wait,B.t+40); } }
       if(B.t>=B.wait){
         if(rt.hp<=0) battleLose();
         else if(foeHpGet()<=0) battleWin();
         else { B.def=false; B.phase="menu"; B.msg="Your turn!"; showBattleMenu(); }
       } break;
-    case "won": if(B.t>=75) battleClose("won"); break;
+    case "won":
+      if(B.t===40){ var cb=$("bbtns"); cb.innerHTML=""; var go=h("button",{class:"bbtn atk",type:"button"},h("span",{class:"k","aria-hidden":"true",text:"1"}),h("span",{text:"Carry on"})); go.addEventListener("click",function(){ if(rt.battle&&rt.battle.phase==="won") battleClose("won"); }); cb.append(go); $("battlebox").hidden=false; try{ go.focus({preventScroll:true}); }catch(e){} }
+      if(B.t>=420) battleClose("won"); break;
     case "lost": if(B.t>=75) battleClose("lost"); break;
     case "ran": if(B.t>=34) battleClose("ran"); break;
   }
@@ -4348,6 +4436,7 @@ function battleStep(){
 }
 function battleClose(how){
   var B=rt.battle; if(!B) return;
+  battleMusicOff(); if(B.resume){ if(B.prevTune) playLoop(B.prevTune,"game"); }
   rt.battle=null; hideBattleMenu(); releaseKeys();
   if(how==="ran"||how==="lost"){
     rt.hurt=100;
@@ -4385,20 +4474,25 @@ function drawBattle(c,g){
     if(fa>0){
       c.save(); c.globalAlpha=fa*(B.flashFoe>0&&Math.floor(B.flashFoe/3)%2===0?0.35:1);
       var bob=reduceMotion?0:Math.sin(a*0.08)*3;
-      if(B.boss){ var bs=p.sc*0.62; c.translate(p.fx+lf,p.fy+bob); c.scale(bs,bs); drawBoss(c,-BW/2,-BH,a,B.flashFoe>0,-1); }
-      else { c.translate(p.fx+lf,p.fy+bob); c.scale(p.sc,p.sc); drawBaddie(c,-EW/2,-EH,a,0,-1); }
+      var zz=B.sleep>0?0:1;
+      if(B.boss){ var bs=p.sc*0.62; c.translate(p.fx+lf,p.fy+bob*zz); c.scale(bs,bs); drawBoss(c,-BW/2,-BH,zz?a:0,B.flashFoe>0,-1); }
+      else { c.translate(p.fx+lf,p.fy+bob*zz); c.scale(p.sc,p.sc); curBType=B.foe.type; try{ drawBaddie(c,-EW/2,-EH,zz?a:0,0,-1); } finally { curBType=null; } }
       c.restore();
     }
     /* the hero */
     c.save(); if(B.flashMe>0&&Math.floor(B.flashMe/3)%2===0) c.globalAlpha=0.35;
     c.translate(p.hx+lm,p.hy); c.scale(p.sc,p.sc); drawHeroUnit(c,1,rt.colour,0,rt.hat);
     c.restore();
+    if(B.poison>0&&fa>0){ for(var pi=0;pi<4;pi++){ var pt=(a*0.8+pi*25)%60; c.fillStyle="rgba(123,224,90,"+(1-pt/60)+")"; c.beginPath(); c.arc(p.fx-20+pi*13,p.fy-10-pt,3+pi%2,0,Math.PI*2); c.fill(); } }
+    if(B.sleep>0&&fa>0){ c.font="bold 26px Fredoka, 'Arial Black', sans-serif"; c.lineWidth=4; c.strokeStyle="#141833"; c.fillStyle="#bfe9ff"; for(var zi=0;zi<3;zi++){ var zt=((reduceMotion?0:a)*0.5+zi*20)%60, zx=p.fx+22+zt*0.6+zi*8, zy=p.fy-p.fs*0.7-zt*0.9; c.globalAlpha=Math.max(0.15,1-zt/60); c.strokeText("Z",zx,zy); c.fillText("Z",zx,zy); } c.globalAlpha=1; }
+    if(B.crit>0){ B.crit--; c.fillStyle="rgba(255,255,255,"+(B.crit/80)+")"; c.fillRect(0,0,CW,CH); }
     if(B.def){ var pul=0.5+0.3*Math.sin(a*0.2); c.strokeStyle="rgba(127,208,255,"+pul+")"; c.lineWidth=4; c.beginPath(); c.ellipse(p.hx,p.hy-PH*p.sc*0.5,PW*p.sc*0.85,PH*p.sc*0.7,0,0,Math.PI*2); c.stroke(); }
     if(B.heal>0){ c.fillStyle="rgba(125,255,176,"+(B.heal/40)+")"; for(var hi=0;hi<5;hi++){ var px=p.hx-30+hi*15, py=p.hy-30-((30-B.heal)*2+hi*9)%60; c.fillRect(px-2,py-6,4,12); c.fillRect(px-6,py-2,12,4); } }
     B.fx.forEach(function(f){ c.fillStyle=f.col; c.fillRect(f.x-2.5,f.y-2.5,5,5); });
     c.restore();
     /* health cards */
     function card(x,y,w,name,hp,max,col,extra){
+      if(extra===null) extra="";
       c.fillStyle="rgba(12,15,40,.82)"; rr(c,x,y,w,extra?54:44,10); c.fill();
       c.strokeStyle="rgba(255,255,255,.25)"; c.lineWidth=2; rr(c,x,y,w,extra?54:44,10); c.stroke();
       c.font="bold 14px Fredoka, 'Arial Black', sans-serif"; c.fillStyle="#ffffff"; c.fillText(name,x+10,y+18);
@@ -4409,7 +4503,8 @@ function drawBattle(c,g){
       if(extra){ c.font="bold 11px Fredoka, Arial, sans-serif"; c.fillStyle=col; c.fillText(extra,x+10,y+49); }
     }
     var cw=Math.min(220,CW*0.42);
-    card(10,10,cw,B.boss?"BOSS":"BADDIE",foeHpGet(),foeMax(),"#ffffff");
+    var ftp=foeType();
+    card(10,10,cw,B.boss?"BOSS":(ftp?ftp.name.toUpperCase():"BADDIE"),foeHpGet(),foeMax(),"#ffffff",B.poison>0||B.sleep>0?((B.poison>0?"POISONED ":"")+(B.sleep>0?"ASLEEP":"")):null);
     card(CW-cw-10,p.narrow?CH*0.5:CH*0.62,cw,"YOU  LV "+rt.plevel,rt.hp,rt.maxHp,"#c3e86a","ATK "+numStr(rt.attack)+"  DEF "+numStr(rt.defence)+"  XP "+rt.xp);
     /* message */
     if(B.msg){
@@ -4421,6 +4516,23 @@ function drawBattle(c,g){
       c.fillStyle="#141833"; lines.forEach(function(L,i){ c.fillText(L,mx+12,my+20+i*20); });
     }
     if(rt.msgT>0&&rt.msg) bubble(c,rt.msg,p.hx,p.hy-PH*p.sc-6,0,null);
+    if(B.phase==="won"&&B.t>24&&B.before){
+      var bf=B.before, rows=[];
+      if(rt.xp-bf.xp>0) rows.push(["+"+(rt.xp-bf.xp)+" XP","#c3e86a"]);
+      if(rt.gold-bf.gold>0) rows.push(["+"+(rt.gold-bf.gold)+" gold","#ffd23f"]);
+      if(rt.bag.potion-bf.potion>0) rows.push(["+"+(rt.bag.potion-bf.potion)+" potion","#ff9fd0"]);
+      if(rt.bag.bomb-bf.bomb>0) rows.push(["+"+(rt.bag.bomb-bf.bomb)+" bomb","#e8ecff"]);
+      if(rt.plevel>bf.lv) rows.push(["Level up! Now level "+rt.plevel,"#5ff3ff"]);
+      if(!rows.length) rows.push(["Give When I win a battle some code for prizes","#e8ecff"]);
+      var k=Math.min(1,(B.t-24)/16), vw=Math.min(CW-40,300), vh=74+rows.length*26, vx=(CW-vw)/2, vy=CH*0.2+(1-k)*30;
+      c.save(); c.globalAlpha=k;
+      c.fillStyle="rgba(12,15,40,.92)"; rr(c,vx,vy,vw,vh,16); c.fill(); c.strokeStyle="#ffd23f"; c.lineWidth=3; rr(c,vx,vy,vw,vh,16); c.stroke();
+      c.textAlign="center"; c.font="bold 30px Fredoka, 'Arial Black', sans-serif"; c.fillStyle="#ffd23f"; c.fillText(B.boss?"BOSS BEATEN!":"VICTORY!",CW/2,vy+42);
+      c.font="bold 18px Fredoka, 'Arial Black', sans-serif";
+      rows.forEach(function(r,i){ c.fillStyle=r[1]; c.fillText(r[0],CW/2,vy+74+i*26); });
+      c.textAlign="left"; c.restore();
+      if(!reduceMotion&&B.t%6===0) bBurst("me",["#ff6ab0","#ffd23f","#5ff3ff"][B.t%3],3);
+    }
     B.pops.forEach(function(q){
       c.save(); c.globalAlpha=Math.min(1,q.life/20); c.font="bold 28px Fredoka, 'Arial Black', sans-serif"; c.textAlign="center"; c.lineWidth=5; c.strokeStyle="#141833"; c.strokeText(q.text,q.x,q.y); c.fillStyle=q.col; c.fillText(q.text,q.x,q.y); c.restore();
     });
@@ -4574,22 +4686,32 @@ function drawQuest(c,hy){
 }
 
 /* ---------- v3: tunes, the music maker and the sound maker ---------- */
-var INSTR={chip:{w:"square",v:0.035,d:0.16,name:"Chip"},flute:{w:"triangle",v:0.05,d:0.22,name:"Flute"},bell:{w:"sine",v:0.07,d:0.42,name:"Bell"},buzz:{w:"sawtooth",v:0.028,d:0.14,name:"Buzz"}};
+var INSTR={chip:{w:"square",v:0.035,d:0.16,name:"Chip"},flute:{w:"triangle",v:0.05,d:0.22,name:"Flute"},bell:{w:"sine",v:0.07,d:0.42,name:"Bell"},buzz:{w:"sawtooth",v:0.028,d:0.14,name:"Buzz"},bass:{w:"triangle",v:0.1,d:0.2,oct:0.5,name:"Bass"},organ:{w:"square",v:0.025,d:0.26,two:true,name:"Organ"}};
 var SPEEDMS={1:320,2:240,3:165}, SPEEDNAME={1:"Slow",2:"Medium",3:"Fast"};
+/* a step can hold up to 3 notes (C+E+G) and any mix of drums */
+var DRUMBIT={k:1,s:2,h:4};
+function beatMask(ch){ if(!ch||ch==="-") return 0; if(DRUMBIT[ch]) return DRUMBIT[ch]; var n=parseInt(ch,10); return n>=0&&n<=7?n:0; }
+function maskChar(m){ return m===0?"-":(m===1?"k":(m===2?"s":(m===4?"h":String(m)))); }
+function stepNotes(tok){ var out=[]; String(tok||"").split("+").forEach(function(x){ x=x.trim(); if(NOTEF[x]&&out.indexOf(x)<0&&out.length<3) out.push(x); }); return out; }
 function cleanTune(o){
   if(!o) return null;
   if(typeof o==="string"){ var l=noteList(o); return l.length?{n:l.join(" "),b:"",i:"flute",s:2,len:l.length>16?32:16}:null; }
   if(typeof o!=="object") return null;
-  var n=noteList(o.n), b=String(o.b==null?"":o.b).replace(/[^ksh-]/g,"").slice(0,32);
-  if(!n.some(function(x){ return x!=="-"; })&&!/[ksh]/.test(b)) return null;
-  var len=(+o.len===32||n.length>16||b.length>16)?32:16;
-  return {n:n.join(" "),b:b,i:INSTR[o.i]?o.i:"chip",s:[1,2,3].indexOf(+o.s)>=0?+o.s:2,len:len};
+  var toks=String(o.n==null?"":o.n).trim().split(/\s+/).slice(0,32).map(function(t){ var ns=stepNotes(t); return ns.length?ns.join("+"):"-"; });
+  var b=String(o.b==null?"":o.b).replace(/[^ksh0-7-]/g,"").slice(0,32);
+  var anyN=toks.some(function(x){ return x!=="-"; }), anyB=b.split("").some(function(ch){ return beatMask(ch)>0; });
+  if(!anyN&&!anyB) return null;
+  var len=(+o.len===32||toks.length>16||b.length>16)?32:16;
+  while(toks.length&&toks.length>len) toks.pop();
+  return {n:toks.join(" "),b:b,i:INSTR[o.i]?o.i:"chip",s:[1,2,3].indexOf(+o.s)>=0?+o.s:2,len:len};
 }
 function tuneSteps(tu){
-  var n=noteList(tu.n), b=String(tu.b||""), len=tu.len||16, out=[];
-  for(var i=0;i<len;i++) out.push({n:n[i]||"-",b:b.charAt(i)||"-"});
+  var toks=String(tu.n||"").trim().split(/\s+/), b=String(tu.b||""), len=tu.len||16, out=[];
+  for(var i=0;i<len;i++) out.push({n:stepNotes(toks[i]),m:beatMask(b.charAt(i))});
   return out;
 }
+function tuneNoteCount(tu){ return tu?tuneSteps(tu).reduce(function(a,s){ return a+s.n.length; },0):0; }
+function tuneDrumCount(tu){ return tu?tuneSteps(tu).reduce(function(a,s){ return a+(s.m&1?1:0)+(s.m&2?1:0)+(s.m&4?1:0); },0):0; }
 function noiseHi(dur,vol){
   var a=AC,n=Math.floor(a.sampleRate*dur),bf=a.createBuffer(1,n,a.sampleRate),d=bf.getChannelData(0);
   for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
@@ -4604,18 +4726,22 @@ function drum(k){
     else if(k==="h") noiseHi(0.04,0.08);
   }catch(e){}
 }
+function playNote(n,ins){
+  var I=INSTR[ins]||INSTR.flute, f=NOTEF[n]*(I.oct||1);
+  try{ tone(f,f,I.d,I.w,I.v); if(I.two) tone(f*2,f*2,I.d,"sine",I.v*1.4); }catch(e){}
+}
 function playStep(st,ins){
-  var I=INSTR[ins]||INSTR.flute;
-  if(st.n!=="-"&&NOTEF[st.n]) try{ tone(NOTEF[st.n],NOTEF[st.n],I.d,I.w,I.v); }catch(e){}
-  if(st.b&&st.b!=="-") drum(st.b);
+  var nn=st.n.length>1?0.7:1;
+  st.n.forEach(function(n){ var I=INSTR[ins]||INSTR.flute, f=NOTEF[n]*(I.oct||1); try{ tone(f,f,I.d,I.w,I.v*nn); if(I.two) tone(f*2,f*2,I.d,"sine",I.v*1.4*nn); }catch(e){} });
+  if(st.m&1) drum("k"); if(st.m&2) drum("s"); if(st.m&4) drum("h");
 }
 /* one tune plays at a time */
-var TUNE={timer:null,steps:[],i:0,ins:"flute",why:"",onStep:null};
+var TUNE={timer:null,steps:[],i:0,ins:"flute",why:"",onStep:null,tu:null};
 function playLoop(tu,why,onStep){
   stopTune();
   if(!tu) return;
   var steps=tuneSteps(tu); if(!steps.length) return;
-  TUNE.steps=steps; TUNE.i=0; TUNE.ins=tu.i||"flute"; TUNE.why=why; TUNE.onStep=onStep||null;
+  TUNE.steps=steps; TUNE.i=0; TUNE.ins=tu.i||"flute"; TUNE.why=why; TUNE.onStep=onStep||null; TUNE.tu=tu;
   TUNE.timer=setInterval(function(){
     if(why==="game"){ if(state.mode!=="play"||!rt||rt.over){ stopTune(); return; } if((rt.frames&&rt.frames.length)||rt.ask) return; }
     else if(why==="title"){ if(!state.title){ stopTune(); return; } }
@@ -4627,7 +4753,7 @@ function playLoop(tu,why,onStep){
     playStep(st,TUNE.ins);
   },SPEEDMS[tu.s]||240);
 }
-function stopTune(){ if(TUNE.timer) clearInterval(TUNE.timer); TUNE.timer=null; if(TUNE.onStep) TUNE.onStep(-1); TUNE.onStep=null; TUNE.why=""; }
+function stopTune(){ if(TUNE.timer) clearInterval(TUNE.timer); TUNE.timer=null; if(TUNE.onStep) TUNE.onStep(-1); TUNE.onStep=null; TUNE.why=""; TUNE.tu=null; }
 function levelTune(k){
   if(!rt) return;
   var L=rt.levels[k];
@@ -4636,54 +4762,65 @@ function levelTune(k){
 }
 /* the music maker */
 var MROWS=["e","d","c","B","A","G","F","E","D","C"], MROWCOL=["#ff6ab0","#ff8a5c","#ff9a2e","#ffd23f","#c3e86a","#3ddc84","#5ff3ff","#4a8cff","#a66bff","#e08cff"];
-var DROWS=[["h","Hat"],["s","Snare"],["k","Kick"]];
+var DROWS=[["h","Hat",4],["s","Snare",2],["k","Kick",1]];
 var MPRESETS=[
-  {name:"Adventure",t:{n:"C E G c G E C - D F A c A F D -",b:"k-h-s-h-k-h-s-h-",i:"chip",s:2,len:16}},
-  {name:"Chill",t:{n:"E - G - A - G - E - D - C - D -",b:"k---h---s---h---",i:"flute",s:1,len:16}},
+  {name:"Adventure",t:{n:"C E G c G E C - D F A c A F D -",b:"5-h-s-h-5-h-s-h-",i:"chip",s:2,len:16}},
+  {name:"Chill",t:{n:"C+E - G - A - G - E+G - D - C - D -",b:"k---h---s---h---",i:"flute",s:1,len:16}},
   {name:"Spooky",t:{n:"A - - C B - A - E - - - F - E -",b:"k-------s-------",i:"bell",s:1,len:16}},
-  {name:"Boss fight",t:{n:"C C c - B - G - C C c - d - c -",b:"kksh-ksh-kshkksh",i:"buzz",s:3,len:16}},
-  {name:"Shop",t:{n:"G - E - F - D - E - C - D - - -",b:"k-h-k-h-k-h-k-h-",i:"bell",s:2,len:16}}
+  {name:"Boss fight",t:{n:"C C c - B - G - C C c - d - c -",b:"kk6h-k6h-k6hkk6h",i:"buzz",s:3,len:16}},
+  {name:"Shop",t:{n:"G - E - F - D - E - C - D - - -",b:"k-h-k-h-k-h-k-h-",i:"bell",s:2,len:16}},
+  {name:"Groove",t:{n:"C - C - G - - - A - G - E - D -",b:"5-h-6-h-5-5-6-h-",i:"bass",s:2,len:16}},
+  {name:"Fanfare",t:{n:"C+E+G - C+E+G - C+E+G - D+F+A - E+G+c - - - - - - -",b:"5---5---5---5---",i:"organ",s:2,len:16}}
 ];
+function trackName(g,k){ return k==="title"?"Title screen":(k==="battle"?"Battles":(g.levels[k].name||("Level "+(k+1)))); }
 function tuneCode(key,tu){
-  var who=key==="title"?"titleScreen.music":"level"+(key+1)+".music";
+  var who=key==="title"?"titleScreen.music":(key==="battle"?"battleMusic":"level"+(key+1)+".music");
   if(!tu) return who+" = null; // no tune yet";
   return who+" = {\n  notes: "+qstr(tu.n)+",\n  beat: "+qstr(tu.b||"")+",\n  sound: "+qstr(tu.i)+",\n  speed: "+tu.s+"\n};";
 }
 function musicMakerSheet(key){
   var g=G(); ensureLevels(g); syncLevel(g);
   if(key==null) key=g.cur;
-  function getTune(k){ return k==="title"?(g.titleTune||cleanTune(publishOf(g).tune)):g.levels[k].tune||null; }
+  if(key!=="title"&&key!=="battle"&&!g.levels[key]) key=g.cur;
+  function getTune(k){ return k==="title"?(g.titleTune||cleanTune(publishOf(g).tune)):(k==="battle"?g.battleTune||null:g.levels[k].tune||null); }
   function setTune(k,tu){
     tu=cleanTune(tu);
     if(k==="title"){ g.titleTune=tu; if(g.publish) g.publish.tune=""; }
+    else if(k==="battle") g.battleTune=tu;
     else { syncLevel(g); if(tu) g.levels[k].tune=tu; else delete g.levels[k].tune; }
     saveSoon(); refreshMission();
   }
   var cur=getTune(key), tu=cur?clone(cur):{n:"",b:"",i:"chip",s:2,len:mmLen};
   var steps=tuneSteps(tu), len=tu.len||16; mmLen=len;
-  while(steps.length<len) steps.push({n:"-",b:"-"});
+  while(steps.length<len) steps.push({n:[],m:0});
   var f=h("div",{class:"pane"});
+  var keys=["title"].concat(g.levels.map(function(L,k){ return k; })).concat(levelKinds(g).indexOf("rpg")>=0||g.battleTune?["battle"]:[]);
   var tracks=h("div",{class:"tracks",role:"group","aria-label":"Which tune"});
-  [["title","Title screen"]].concat(g.levels.map(function(L,k){ return [k,L.name||("Level "+(k+1))]; })).forEach(function(tr){
-    var has=!!getTune(tr[0]);
-    tracks.append(h("button",{type:"button","aria-pressed":String(tr[0]===key),onclick:function(){ stopTune(); musicMakerSheet(tr[0]); }},tr[1],has?h("span",{class:"dot","aria-label":", has a tune"}):null));
+  keys.forEach(function(tk){
+    var has=!!getTune(tk);
+    tracks.append(h("button",{type:"button","aria-pressed":String(tk===key),onclick:function(){ stopTune(); musicMakerSheet(tk); }},trackName(g,tk),has?h("span",{class:"dot","aria-label":", has a tune"}):null));
   });
   var grid=h("div",{class:"mm",role:"grid","aria-label":"Music grid"}), cells=[];
   grid.style.setProperty("--steps",len);
+  function save0(){ return {n:steps.map(function(s){ return s.n.length?s.n.join("+"):"-"; }).join(" "),b:steps.map(function(s){ return maskChar(s.m); }).join(""),i:tu.i,s:tu.s,len:len}; }
   var code=pickCode(tuneCode(key,cleanTune(save0())));
-  function save0(){ return {n:steps.map(function(s){ return s.n; }).join(" "),b:steps.map(function(s){ return s.b; }).join(""),i:tu.i,s:tu.s,len:len}; }
   function changed(){
     var t=save0(); setTune(key,t);
     var nc=pickCode(tuneCode(key,cleanTune(t))); code.replaceWith(nc); code=nc;
     paint();
     if(state.ctx&&state.ctx.kind==="mission") markFlag("composed");
   }
-  function paint(){ cells.forEach(function(c){ var on=c.dr?steps[c.i].b===c.v:steps[c.i].n===c.v; c.b.classList.toggle("on",on); c.b.setAttribute("aria-pressed",String(on)); }); }
+  function paint(){ cells.forEach(function(c){ var on=c.dr?!!(steps[c.i].m&c.v):steps[c.i].n.indexOf(c.v)>=0; c.b.classList.toggle("on",on); c.b.setAttribute("aria-pressed",String(on)); }); }
   MROWS.forEach(function(n,ri){
     grid.append(h("span",{class:"mlab",text:n===n.toLowerCase()?n.toUpperCase()+"2":n}));
     for(var i=0;i<len;i++)(function(i){
       var b=h("button",{class:"mc"+(i%4===0?" beat":""),type:"button","aria-label":"Step "+(i+1)+", note "+n,style:"--row:"+MROWCOL[ri]});
-      b.addEventListener("click",function(){ steps[i].n=steps[i].n===n?"-":n; if(steps[i].n!=="-"&&prefs.sound&&audio()) playStep({n:n,b:"-"},tu.i); changed(); });
+      b.addEventListener("click",function(){
+        var ns=steps[i].n, ix=ns.indexOf(n);
+        if(ix>=0) ns.splice(ix,1);
+        else { if(ns.length>=3){ toast("Three notes at once is the most. Tap one to take it away."); return; } ns.push(n); if(prefs.sound&&audio()) playNote(n,tu.i); }
+        changed();
+      });
       cells.push({i:i,v:n,b:b}); grid.append(b);
     })(i);
   });
@@ -4692,8 +4829,8 @@ function musicMakerSheet(key){
     grid.append(h("span",{class:"mlab drum",text:d[1]}));
     for(var i=0;i<len;i++)(function(i){
       var b=h("button",{class:"mc dr"+(i%4===0?" beat":""),type:"button","aria-label":"Step "+(i+1)+", "+d[1]});
-      b.addEventListener("click",function(){ steps[i].b=steps[i].b===d[0]?"-":d[0]; if(steps[i].b!=="-"&&prefs.sound&&audio()) drum(d[0]); changed(); });
-      cells.push({i:i,v:d[0],b:b,dr:true}); grid.append(b);
+      b.addEventListener("click",function(){ steps[i].m^=d[2]; if(steps[i].m&d[2]&&prefs.sound&&audio()) drum(d[0]); changed(); });
+      cells.push({i:i,v:d[2],b:b,dr:true}); grid.append(b);
     })(i);
   });
   function seg(opts,val,fn,label){
@@ -4707,19 +4844,37 @@ function musicMakerSheet(key){
   playBtn.addEventListener("click",function(){
     if(playing){ stopTune(); return; }
     if(!prefs.sound){ toast("Sound is off. Turn it on at the top."); return; }
-    audio(); playing=true; playBtn.textContent="\u25a0 Stop"; playLoop(save0(),"sheet",mark);
+    audio(); restart();
   });
+  /* copy this tune to another track */
+  var others=keys.filter(function(k){ return k!==key; });
+  var copySel=h("select",{"aria-label":"Copy to"},others.map(function(k){ return h("option",{value:String(k),text:trackName(g,k)}); }));
+  var copyRow=h("div",{class:"row"},h("span",{class:"kicker",text:"Copy this tune to"}),copySel,
+    h("button",{class:"btn small",type:"button",text:"Copy",onclick:function(){
+      var t=cleanTune(save0()); if(!t){ toast("Add some notes first."); return; }
+      var v=copySel.value, k=v==="title"||v==="battle"?v:+v;
+      setTune(k,t); toast("Copied to "+trackName(g,k)+"."); stopTune(); musicMakerSheet(key);
+    }}));
+  var battleRow=null;
+  if(key==="battle"){
+    var on=!g.noBattleMusic, tog=h("button",{class:"opt",type:"button","aria-pressed":String(on)},h("span",{class:"opticon","aria-hidden":"true",text:on?"\u2713":""}),h("span",{text:"Play music in battles"}),h("span",{class:"optstate",text:on?"On":"Off"}));
+    tog.addEventListener("click",function(){ g.noBattleMusic=!g.noBattleMusic; saveSoon(); stopTune(); musicMakerSheet("battle"); });
+    battleRow=h("div",{},tog,h("p",{class:"edhint",text:g.noBattleMusic?"Battle music is off. The level tune keeps playing.":(g.battleTune?"This tune plays in every battle.":"No tune here yet, so Jump Lab plays its own battle tune.")}));
+  }
   f.append(
-    h("p",{class:"edhint",text:"Tap squares to add notes. The bottom rows are drums. Each tune plays again and again."}),
+    h("p",{class:"edhint",text:"Tap squares to add notes. Up to 3 notes in a column make a chord. The bottom rows are drums, and you can mix them."}),
     tracks,
+    battleRow,
     h("div",{class:"mmwrap"},grid),
     h("div",{class:"row"},playBtn,
       seg(Object.keys(INSTR).map(function(k){ return [k,INSTR[k].name]; }),tu.i,function(v){ tu.i=v; changed(); if(playing) restart(); },"Instrument"),
       seg([[1,"Slow"],[2,"Medium"],[3,"Fast"]],tu.s,function(v){ tu.s=v; changed(); if(playing) restart(); },"Speed")),
-    h("div",{class:"row"},h("span",{class:"kicker",text:"Try one"}),MPRESETS.map(function(p){ return h("button",{class:"btn small ghost",type:"button",text:p.name,onclick:function(){ stopTune(); setTune(key,p.t); musicMakerSheet(key); }}); }),
-      h("button",{class:"btn small ghost",type:"button",text:len===16?"Make it longer":"Make it shorter",onclick:function(){ var t=save0(), nl=len===16?32:16; t.len=nl; t.n=noteList(t.n).slice(0,nl).join(" "); t.b=t.b.slice(0,nl); mmLen=nl; stopTune(); setTune(key,t); musicMakerSheet(key); }}),
+    h("div",{class:"row"},h("span",{class:"kicker",text:"Try one"}),MPRESETS.map(function(p){ return h("button",{class:"btn small ghost",type:"button",text:p.name,onclick:function(){ stopTune(); setTune(key,p.t); musicMakerSheet(key); }}); })),
+    h("div",{class:"row"},
+      h("button",{class:"btn small ghost",type:"button",text:len===16?"Make it longer":"Make it shorter",onclick:function(){ var t=save0(), nl=len===16?32:16; t.len=nl; t.n=t.n.split(" ").slice(0,nl).join(" "); t.b=t.b.slice(0,nl); mmLen=nl; stopTune(); setTune(key,t); musicMakerSheet(key); }}),
       confirmBtn("Clear","Yes, clear it",function(){ stopTune(); setTune(key,null); musicMakerSheet(key); })),
-    h("p",{class:"edhint",text:key==="title"?"Your title tune is saved like this:":"This tune plays when "+(g.levels[key].name||"level "+(key+1))+" starts. It is saved like this:"}),code);
+    others.length?copyRow:null,
+    h("p",{class:"edhint",text:key==="title"?"Your title tune is saved like this:":(key==="battle"?"Your battle tune is saved like this:":"This tune plays when "+trackName(g,key)+" starts. It is saved like this:")}),code);
   paint();
   openSheet("Music maker",f);
 }
@@ -4844,7 +4999,7 @@ function render(ts){
   for(ty=0;ty<H;ty++) for(tx=x0;tx<=x1;tx++){
     var mx=loopW?mod(tx,w):tx, t=tiles[ty*w+mx];
     if(!t) continue;
-    if(playing&&(t===8||t===10||t===13||t===14||(t>=16&&t<=18))) continue;
+    if(playing&&(t===8||t===10||t===13||t===14||t===38||t===39||(t>=16&&t<=18))) continue;
     drawTile(ctx,t,tx*T,ty*T,anim,topOpen(tiles,w,mx,ty));
   }
   if(!playing){
@@ -4866,7 +5021,7 @@ function render(ts){
         ctx.fillStyle="rgba(255,255,255,.75)"; ctx.font="bold 10px 'Atkinson Hyperlegible', Arial, sans-serif"; ctx.fillText("BEST",gf[gi]-2,gf[gi+1]-6);
       }
     }
-    rt.enemies.forEach(function(e){ if(e.alive||e.die>0) drawBaddie(ctx,e.x,e.y,rt.t,e.alive?0:e.die,e.dir); });
+    rt.enemies.forEach(function(e){ if(e.alive||e.die>0){ curBType=e.type; drawBaddie(ctx,e.x,e.y,rt.t,e.alive?0:e.die,e.dir); curBType=null; } });
     rt.friends.forEach(function(f){
       if(f.gone&&!(f.fade>0)) return;
       ctx.save(); if(f.gone) ctx.globalAlpha=f.fade/24;
@@ -4896,7 +5051,10 @@ function render(ts){
       else drawShip(ctx,-rt.bpw/2,-rt.bph/2,rt.bpw,rt.bph,rt.colour,rt.t);
     } else {
       ctx.translate(rt.px+rt.pw/2,rt.py+rt.ph); ctx.scale(rt.size,rt.size);
-      drawHeroUnit(ctx,rt.face,rt.colour,rt.squash,rt.hat);
+      var mv=Math.abs(rt.px-(rt.lastPx==null?rt.px:rt.lastPx))+Math.abs(rt.py-(rt.lastPy==null?rt.py:rt.lastPy));
+      rt.lastPx=rt.px; rt.lastPy=rt.py; if(mv>0.4) rt.walkT=(rt.walkT||0)+1;
+      heroLive={move:mv>0.4&&(isFree(rt.kind)||rt.onGround),walk:rt.walkT||0,t:rt.t,air:!isFree(rt.kind)&&!rt.onGround,vy:rt.vy};
+      try{ drawHeroUnit(ctx,rt.face,rt.colour,rt.squash,rt.hat); } finally { heroLive=null; }
     }
     ctx.restore(); artTick=keepTick;
     if(rt.shield>0){
@@ -4943,12 +5101,18 @@ function render(ts){
       ctx.fillStyle="#ffffff"; ctx.fillText(bl,19,hy+16);
     }
     if(rt.bannerT>0&&rt.banner){
-      ctx.save(); ctx.globalAlpha=Math.min(1,rt.bannerT/30);
+      if(rt.bannerWas!==rt.banner){ rt.bannerWas=rt.banner; rt.bannerAge=0; } rt.bannerAge++;
+      var bk=reduceMotion?1:Math.min(1,rt.bannerAge/14), bsc=bk<1?1+Math.sin(bk*Math.PI)*0.25-(1-bk)*0.6:1;
+      ctx.save(); ctx.globalAlpha=Math.min(1,rt.bannerT/30); ctx.translate(CW/2,CH/2); ctx.scale(bsc,bsc); ctx.translate(-CW/2,-CH/2);
       ctx.font="bold 44px Fredoka, 'Arial Black', sans-serif"; ctx.textAlign="center";
       var bw0=ctx.measureText(rt.banner.toUpperCase()).width; if(bw0>CW-40) ctx.font="bold "+Math.floor(44*(CW-40)/bw0)+"px Fredoka, 'Arial Black', sans-serif";
       ctx.fillStyle="rgba(12,15,40,.55)"; ctx.fillText(rt.banner.toUpperCase(),CW/2+3,CH/2+3);
       ctx.fillStyle="#ffd23f"; ctx.fillText(rt.banner.toUpperCase(),CW/2,CH/2);
       ctx.restore();
+    }
+    if(rt.wipe>0&&!reduceMotion){
+      var wr=(1-rt.wipe/40)*Math.max(CW,CH)*0.9, wx=rt.px+rt.pw/2-camX, wy=rt.py+rt.ph/2;
+      ctx.save(); ctx.fillStyle="#0c0a24"; ctx.beginPath(); ctx.rect(0,0,CW,CH); ctx.arc(wx,wy,Math.max(1,wr),0,Math.PI*2,true); ctx.fill("evenodd"); ctx.restore();
     }
     if(rt.scene){ var ssc=rt.scene, ssl=ssc.sc.slides[ssc.i]; if(ssl){ drawScene(ctx,ssl,ssc.t,g); ssc.t++; } }
   } else {
@@ -5463,6 +5627,8 @@ var WHY_FN={
   "battle.heal":"A command. It gives you back some health.",
   "battle.hurtMe":"A command. The baddie hits you. Your defence takes some off.",
   "battle.end":"A command. It ends the battle straight away.",
+  "battle.poison":"A command. The baddie is poisoned and loses 2 health on each of its next 3 turns.",
+  "battle.sleep":"A command. The baddie falls asleep and misses a turn or two.",
   "quest":"A command. It starts a quest and shows it at the top of the screen.",
   "questDone":"A command. The quest is finished! Confetti, and When I finish a quest happens.",
   "openShop":"A command. It opens the shop, where you spend gold.",
@@ -6250,7 +6416,7 @@ function removeLevel(){
 /* ---------- draw your characters ---------- */
 function artAssets(g){
   var kind=kindOf(g), list=[{k:"hero",t:"hero",name:"Hero",ic:"player"}];
-  toolsFor(kind).forEach(function(tl){ if(tl.t===0||tl.t===10) return; list.push({k:artKey(tl.t),t:tl.t,name:tl.name,ic:tl.t}); });
+  toolsFor(kind).forEach(function(tl){ if(tl.t===0||tl.t===10||tl.t===38||tl.t===39) return; list.push({k:artKey(tl.t),t:tl.t,name:tl.name,ic:tl.t}); });
   return list;
 }
 function hexRGB(hx){ var n=parseInt(hx.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
@@ -6801,7 +6967,7 @@ function fileName(n){ return (String(n||"my game").toLowerCase().replace(/[^a-z0
 function buildExport(g){
   syncLevel(g);
   var L0=g.levels[0];
-  var data={name:g.name,w:L0.w,sky:L0.sky,tiles:L0.tiles,hat:g.hat,rules:g.rules,levels:g.levels,cur:0,art:g.art||{},best:g.best||null,kind:L0.kind,vars:g.vars||[],funcs:g.funcs||[],scenes:g.scenes||[],publish:g.publish||null,sounds:g.sounds||{},titleTune:g.titleTune||null};
+  var data={name:g.name,w:L0.w,sky:L0.sky,tiles:L0.tiles,hat:g.hat,rules:g.rules,levels:g.levels,cur:0,art:g.art||{},best:g.best||null,kind:L0.kind,vars:g.vars||[],funcs:g.funcs||[],scenes:g.scenes||[],publish:g.publish||null,sounds:g.sounds||{},titleTune:g.titleTune||null,battleTune:g.battleTune||null,noBattleMusic:!!g.noBattleMusic};
   var json=JSON.stringify(data).replace(/</g,"\\u003c");
   var OPEN="<scr"+"ipt", CLOSE="</scr"+"ipt>", EMB=OPEN+' id="jl-embed">', html=PRISTINE;
   var old=html.indexOf(EMB);
@@ -6959,14 +7125,14 @@ var TEMPLATES=[
     [[20,2],[27,11],[33,3]].forEach(function(q){ put(t,w,q[0],q[1],6); });
     [[5,9],[6,9],[11,7],[16,11],[25,7],[26,7],[29,5],[33,11],[34,11]].forEach(function(q){ put(t,w,q[0],q[1],5); });
     put(t,w,5,11,28); put(t,w,31,7,28); put(t,w,23,11,34);
-    [[19,7],[25,4],[29,11],[33,7]].forEach(function(q){ put(t,w,q[0],q[1],8); });
+    put(t,w,19,7,8); put(t,w,25,4,38); put(t,w,29,11,39); put(t,w,33,7,8);
     [[3,3],[10,11],[17,2],[24,9],[34,2],[2,12]].forEach(function(q){ put(t,w,q[0],q[1],29); }); [[8,11],[26,12],[32,5]].forEach(function(q){ put(t,w,q[0],q[1],30); }); put(t,w,10,8,31);
     var w2=30,t2=blank(w2);
     box(t2,w2,0,0,w2-1,0,2); box(t2,w2,0,13,w2-1,13,2); box(t2,w2,0,0,0,13,2); box(t2,w2,w2-1,0,w2-1,13,2);
     put(t2,w2,1,6,35); put(t2,w2,2,7,10);
     box(t2,w2,7,1,8,4,2); box(t2,w2,7,9,8,12,2); box(t2,w2,14,4,15,9,2); box(t2,w2,20,1,20,3,2); box(t2,w2,20,10,20,12,2);
     box(t2,w2,11,11,12,12,25); box(t2,w2,17,1,18,2,25); box(t2,w2,23,11,25,12,25);
-    [[5,3],[11,7],[18,10],[22,6]].forEach(function(q){ put(t2,w2,q[0],q[1],8); });
+    put(t2,w2,5,3,38); put(t2,w2,11,7,39); put(t2,w2,18,10,8); put(t2,w2,22,6,38);
     [[4,11],[12,2],[17,7],[22,2]].forEach(function(q){ put(t2,w2,q[0],q[1],5); }); put(t2,w2,4,2,28); put(t2,w2,17,12,34); put(t2,w2,10,6,19);
     put(t2,w2,25,6,14); [[3,10],[26,2],[27,10],[13,1]].forEach(function(q){ put(t2,w2,q[0],q[1],30); }); put(t2,w2,9,6,31); put(t2,w2,21,8,31);
     var g=newGame("Hero's Quest",w,"day",t,[
@@ -6983,6 +7149,7 @@ var TEMPLATES=[
       R("levelup",[C("player.maxHp",5),C("player.attack",1),{op:"bheal",n:99},{op:"say",s:"I feel stronger!"}]),
       RS("move","Fireball",[{op:"bhit",n:0,rand:[5,9]},snd("boom")]),
       RS("move","Heal",[{op:"bheal",n:8}]),
+      RS("move","Snooze",[{op:"bsleep"},{op:"say",s:"Shh..."}]),
       RS("use","potion",[{op:"bheal",n:12}]),
       RS("use","bomb",[{op:"bhit",n:15},{op:"explode"}]),
       R("lava",[{op:"bhurt",n:4}]),
@@ -7062,7 +7229,7 @@ var TEMPLATES=[
       R("coin",[C("score",1),snd("coin")]),R("flag",[snd("win"),{op:"win"}])]); }}
 ];
 var TPL_THUMB={};
-function isPristine(g){ syncLevel(g); if(g.levels.length>1||(g.art&&Object.keys(g.art).length)||g.best||g.vars.length||g.funcs.length||(g.scenes&&g.scenes.length)||g.publish||kindOf(g)!=="platform"||g.titleTune||(g.sounds&&Object.keys(g.sounds).length)||g.levels[0].tune||g.levels[0].name) return false; var gp=genProgram(g.rules); return JSON.stringify(g.tiles)===JSON.stringify(starterTiles())&&(gp===genProgram(defaultRules())||gp===genProgram(defaultRules().filter(function(r){ return ["heart","chest","lava"].indexOf(r.ev)<0; }))); }
+function isPristine(g){ syncLevel(g); if(g.levels.length>1||(g.art&&Object.keys(g.art).length)||g.best||g.vars.length||g.funcs.length||(g.scenes&&g.scenes.length)||g.publish||kindOf(g)!=="platform"||g.titleTune||g.battleTune||g.noBattleMusic||(g.sounds&&Object.keys(g.sounds).length)||g.levels[0].tune||g.levels[0].name) return false; var gp=genProgram(g.rules); return JSON.stringify(g.tiles)===JSON.stringify(starterTiles())&&(gp===genProgram(defaultRules())||gp===genProgram(defaultRules().filter(function(r){ return ["heart","chest","lava"].indexOf(r.ev)<0; }))); }
 function useTemplate(tp){
   var saved=!isPristine(free);
   if(saved) saveToGallery(free);
@@ -7080,8 +7247,8 @@ function templateSheet(){
 }
 $("newGameBtn").addEventListener("click",templateSheet);
 $("sceneBtn").addEventListener("click",function(){ cutsceneSheet(); });
-$("musicBtn").addEventListener("click",function(){ musicMakerSheet(); });
-$("soundsBtn").addEventListener("click",function(){ soundSheet(); });
+$("musicBtn").addEventListener("click",function(){ if(state.mode==="play") setMode("build"); musicMakerSheet(); });
+$("soundsBtn").addEventListener("click",function(){ if(state.mode==="play") setMode("build"); soundSheet(); });
 $("pubBtn").addEventListener("click",function(){ publishSheet(); });
 $("sceneNext").addEventListener("click",sceneNext);
 $("sceneSkip").addEventListener("click",sceneSkip);
@@ -7139,7 +7306,7 @@ function encodeGame(g){
   syncLevel(g);
   var obj={v:1,n:g.name,w:g.w,s:g.sky,h:g.hat||"none",t:rle(g.tiles),
     L:(g.levels.length>1||g.levels[0].name||g.levels[0].tune)?g.levels.map(function(l){ var o={w:l.w,s:l.sky,k:l.kind,t:rle(l.tiles)}; if(l.name) o.n=l.name; if(l.tune) o.u=l.tune; return o; }):undefined,c:g.cur,
-    U:g.sounds&&Object.keys(g.sounds).length?g.sounds:undefined,T:g.titleTune||undefined,
+    U:g.sounds&&Object.keys(g.sounds).length?g.sounds:undefined,T:g.titleTune||undefined,BT:g.battleTune||undefined,NB:g.noBattleMusic?1:undefined,
     A:g.art&&Object.keys(g.art).length?g.art:undefined,B:g.best?{t:g.best.t,lv0:g.best.lv0,f:[]}:undefined,
     k:kindOf(g)!=="platform"?g.kind:undefined,P:g.publish||undefined,S:g.scenes&&g.scenes.length?g.scenes.map(function(s){ return {n:s.name,sl:s.slides}; }):undefined,V:g.vars.length?g.vars:undefined,F:g.funcs.length?g.funcs.map(function(f){ return {n:f.name,a:f.acts}; }):undefined,r:g.rules.map(function(r){ var o={ev:r.ev,acts:r.acts}; if(r.n!=null) o.n=r.n; if(r.s!=null) o.s=r.s; return o; })};
   var bytes=new TextEncoder().encode(JSON.stringify(obj));
@@ -7167,7 +7334,7 @@ function decodeGame(code){
     var o=JSON.parse(new TextDecoder().decode(b));
     if(!o||o.v!==1) throw new Error("x");
     return cleanGame({name:o.n,w:o.w,sky:o.s,hat:o.h,tiles:unrle(o.t,o.w*H),rules:o.r,
-      levels:Array.isArray(o.L)?o.L.map(function(l){ return {w:l.w,sky:l.s,kind:l.k,tiles:unrle(l.t,l.w*H),name:l.n,tune:l.u}; }):undefined,cur:o.c,art:o.A,best:o.B,sounds:o.U,titleTune:o.T,
+      levels:Array.isArray(o.L)?o.L.map(function(l){ return {w:l.w,sky:l.s,kind:l.k,tiles:unrle(l.t,l.w*H),name:l.n,tune:l.u}; }):undefined,cur:o.c,art:o.A,best:o.B,sounds:o.U,titleTune:o.T,battleTune:o.BT,noBattleMusic:!!o.NB,
       kind:o.k,publish:o.P,scenes:Array.isArray(o.S)?o.S.map(function(s){ return {name:s&&s.n,slides:s&&s.sl}; }):undefined,vars:o.V,funcs:Array.isArray(o.F)?o.F.map(function(f){ return {name:f&&f.n,acts:f&&f.a}; }):undefined});
   }).catch(function(){ throw new Error("Part of the code is missing or changed. Try copying it again."); });
 }
