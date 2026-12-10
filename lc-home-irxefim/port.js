@@ -34,6 +34,20 @@ function load(){
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
 var st = load();
 function curSet(){ return setById(st.queue[st.at.set]) || null; }
+/* choices (Dec 2026): small decoration bricks (round, cone, dish, 1x1, small plates) come in three colours and
+   LC picks which one goes on; his picks are kept (st.picks) and show on the parked ship too */
+var PICK_COLS = ["orange", "yellow", "cyan", "teal", "white"];
+function isChoice(s){
+  var k = BR[s.brick]; if(!k || s.colour === "glass" || s.colour === "black") return false;
+  return k.kind === "round" || k.kind === "cone" || k.kind === "dish" || s.brick === "1x1" || s.brick === "p2x2";
+}
+function choiceCols(s, seed){
+  var out = [s.colour], n = PICK_COLS.length;
+  for(var i = 0; i < n && out.length < 3; i++){ var c = PICK_COLS[(seed + i * 2) % n]; if(out.indexOf(c) < 0) out.push(c); }
+  return out;
+}
+function pickKey(set, bi, si){ return set.id + ":" + bi + ":" + si; }
+function colourOf(set, bi, si, s){ return (st.picks && st.picks[pickKey(set, bi, si)]) || s.colour; }
 function curStep(){ var s = curSet(); return s && s.bags[st.at.bag] ? s.bags[st.at.bag][st.at.step] : null; }
 function onBreak(){ return !LOOK && st.breakEnds > Date.now(); }
 function building(){ return onBreak() && !!curSet(); }
@@ -41,11 +55,11 @@ function freeMode(){ return onBreak() && !curSet(); }
 
 /* ---------- little sound ---------- */
 var AC = null;
-function click(hi){
+function click(hi, run){
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
-    o.type = "triangle"; o.frequency.setValueAtTime(hi ? 900 : 520, t); o.frequency.exponentialRampToValueAtTime(hi ? 600 : 300, t + 0.08);
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime, up = Math.min(8, run || 0) * 55;
+    o.type = "triangle"; o.frequency.setValueAtTime(hi ? 900 + up : 520, t); o.frequency.exponentialRampToValueAtTime(hi ? 600 + up : 300, t + 0.08);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
     o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.14);
   }catch(e){}
@@ -174,6 +188,7 @@ function brickMesh(step, ghostly){
     [0.66, 1.34].forEach(function(ex){ var e = new THREE.Mesh(eye, em); e.position.set(ex, h * 0.62, d - 0.01); e.scale.set(1, 1, 0.5); g.add(e); });
   }
   g.position.set(step.x * U, step.y * PH, step.z * U);
+  g.userData.brick = step.brick;
   return g;
 }
 function bounds(set){
@@ -187,7 +202,7 @@ function bounds(set){
 function modelGroup(set, uptoBag, uptoStep){
   var g = new THREE.Group(), bb = bounds(set);
   set.bags.forEach(function(bag, bi){ bag.forEach(function(s, si){
-    if(bi < uptoBag || (bi === uptoBag && si < uptoStep)) g.add(brickMesh(s));
+    if(bi < uptoBag || (bi === uptoBag && si < uptoStep)) g.add(brickMesh({ brick: s.brick, colour: colourOf(set, bi, si, s), x: s.x, y: s.y, z: s.z }));
   }); });
   g.userData.b = bb;
   return g;
@@ -221,7 +236,18 @@ function frameOn(b, extra){
 }
 
 /* ---------- build mode ---------- */
-var model = null, built = 0, dropping = [];
+var model = null, built = 0, dropping = [], puffs = [], spin = null, puffGeo = null;
+/* a little puff of dust where a brick lands */
+function puff(m){
+  if(!three || !model) return;
+  puffGeo = puffGeo || new THREE.SphereGeometry(0.16, 8, 6);
+  var k = BR[m.userData.brick] || { w: 2, d: 2 }, cx = m.position.x + (k.w || 2) / 2, cz = m.position.z + (k.d || 2) / 2;
+  for(var i = 0; i < 7; i++){
+    var a = i / 7 * Math.PI * 2, p = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }));
+    p.position.set(cx, m.position.y, cz); model.add(p);
+    puffs.push({ m: p, t0: performance.now(), x: cx, y: m.position.y, z: cz, dx: Math.cos(a), dz: Math.sin(a) });
+  }
+}
 function showBuild(){
   $("lcpIdle").hidden = true; $("lcpBuild").hidden = false; vis($("lcpRing"), true); vis($("lcpMoon"), false);
   var set = curSet();
@@ -241,7 +267,40 @@ function showBuild(){
     placeGhost();
   }
   drawStep();
+  if(needChoice()){ choose(); return; }
   if(!st.demo) setTimeout(demo, 500);
+}
+/* choices (Dec 2026): before a new set starts, LC picks which of the next two ships to build */
+function needChoice(){ return st.at.bag === 0 && st.at.step === 0 && !(st.chose || {})[st.at.set] && st.queue.length - st.at.set >= 2; }
+function coverURL(set){
+  try{
+    var r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(280, 200, false);
+    var sc = new THREE.Scene(); sc.background = new THREE.Color("#e8f1f6");
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x8fa9bb, 0.62)); var l = new THREE.DirectionalLight(0xffffff, 0.55); l.position.set(8, 14, 10); sc.add(l);
+    var g = modelGroup(set, 99, 0), b = g.userData.b; g.position.set(-b.cx, 0, -b.cz); sc.add(g);
+    var cam = new THREE.PerspectiveCamera(36, 1.4, 0.1, 300), dist = b.size * 2.1;
+    cam.position.set(dist * 0.55, b.y1 * 0.6 + dist * 0.5, dist * 0.85); cam.lookAt(0, b.y1 * 0.4, 0);
+    r.render(sc, cam); var url = r.domElement.toDataURL("image/png");
+    r.dispose(); if(r.forceContextLoss) r.forceContextLoss();
+    return url;
+  }catch(e){ return ""; }
+}
+function choose(){
+  var a = st.at.set, opts = [st.queue[a], st.queue[a + 1]].map(setById);
+  $("lcpBuild").hidden = true;
+  $("lcpChooseRow").innerHTML = opts.map(function(set, i){
+    var u = three ? coverURL(set) : "";
+    return '<button type="button" class="lcp-pick" data-i="' + i + '">' + (u ? '<img alt="" src="' + u + '">' : '') + '<b>' + set.name + '</b></button>';
+  }).join("");
+  [].forEach.call($("lcpChooseRow").querySelectorAll(".lcp-pick"), function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-i");
+      if(i === 1){ var t = st.queue[a]; st.queue[a] = st.queue[a + 1]; st.queue[a + 1] = t; }
+      st.chose = st.chose || {}; st.chose[a] = true; save(); click(true);
+      $("lcpChoose").hidden = true; showBuild();
+    };
+  });
+  $("lcpChoose").hidden = false;
 }
 /* the first build: a hand shows how it works, no words. Look at the part, tap the matching brick. */
 function demo(){
@@ -267,30 +326,88 @@ function placeGhost(){
 var seed = 0;
 function drawStep(){
   var s = curStep(); if(!s) return;
-  $("lcpCall").innerHTML = brickSVG(s.brick, s.colour) + "<b>1x</b>";
-  $("lcpStepNo").textContent = String(st.at.step + 1);
   seed = st.at.set * 31 + st.at.bag * 7 + st.at.step;
-  var tray = window.LCTray(s, seed);
+  var choose = isChoice(s), tray;
+  if(choose){
+    var cols = choiceCols(s, seed);
+    $("lcpCall").innerHTML = brickSVG(s.brick, "white") + '<span class="lcp-dots">' + cols.map(function(c){ return '<i style="background:' + COL[c] + '"></i>'; }).join("") + '</span>';
+    tray = cols.map(function(c){ return { brick: s.brick, colour: c, right: true }; });
+    var r = seed % 3; tray = tray.slice(r).concat(tray.slice(0, r));
+  }else{
+    $("lcpCall").innerHTML = brickSVG(s.brick, s.colour) + "<b>1x</b>";
+    tray = window.LCTray(s, seed);
+  }
+  $("lcpCall").classList.toggle("choose", choose);
+  $("lcpStepNo").textContent = String(st.at.step + 1);
   $("lcpTray").innerHTML = tray.map(function(t){
     return '<button type="button" data-brick="' + t.brick + '" data-colour="' + t.colour + '"' + (t.right ? " data-right" : "") + ' aria-label="brick">' + brickSVG(t.brick, t.colour) + '</button>';
   }).join("");
-  [].forEach.call($("lcpTray").querySelectorAll("button"), function(b){
-    b.onclick = function(){ pick(b); };
+  [].forEach.call($("lcpTray").querySelectorAll("button"), bindTrayButton);
+}
+/* drag a brick from the tray onto the model; near the glowing spot it snaps. A tap still works. */
+var carry = null;
+function bindTrayButton(b){
+  b.onclick = function(){ if(b._skip){ b._skip = false; return; } pick(b); };
+  b.addEventListener("pointerdown", function(e){
+    if(!three || !model || busy || !building()) return;
+    carry = { btn: b, x0: e.clientX, y0: e.clientY, moved: 0, mesh: null, snap: false };
+    try{ b.setPointerCapture(e.pointerId); }catch(err){}
   });
+  b.addEventListener("pointermove", function(e){
+    if(!carry || carry.btn !== b) return;
+    carry.moved = Math.max(carry.moved, Math.abs(e.clientX - carry.x0) + Math.abs(e.clientY - carry.y0));
+    if(carry.moved < 8) return;
+    if(!carry.mesh){
+      carry.mesh = brickMesh({ brick: b.getAttribute("data-brick"), colour: b.getAttribute("data-colour"), x: 0, y: 0, z: 0 });
+      model.add(carry.mesh); b.classList.add("lifted");
+    }
+    moveCarry(e);
+  });
+  b.addEventListener("pointerup", function(){
+    if(!carry || carry.btn !== b) return;
+    var c = carry; carry = null; b.classList.remove("lifted");
+    if(!c.mesh) return;                     /* a tap: the click handler places it */
+    b._skip = true; setTimeout(function(){ b._skip = false; }, 400);
+    model.remove(c.mesh);
+    if(c.snap) pick(b, true);
+  });
+  b.addEventListener("pointercancel", function(){ if(carry && carry.mesh) model.remove(carry.mesh); carry = null; b.classList.remove("lifted"); });
+}
+var plane = null, ray2 = null;
+function moveCarry(e){
+  var s = curStep(); if(!s || !carry || !carry.mesh) return;
+  ray2 = ray2 || new THREE.Raycaster(); plane = plane || new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  var rect = renderer.domElement.getBoundingClientRect();
+  var v = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  ray2.setFromCamera(v, camera);
+  var gy = s.y * PH, wp = new THREE.Vector3(0, gy, 0); model.localToWorld(wp);
+  plane.constant = -wp.y;
+  var hit = new THREE.Vector3(); if(!ray2.ray.intersectPlane(plane, hit)) return;
+  var lp = model.worldToLocal(hit.clone()), k = BR[carry.mesh.userData.brick || s.brick] || BR[s.brick];
+  var kk = BR[carry.btn.getAttribute("data-brick")];
+  var x = lp.x - kk.w / 2, z = lp.z - kk.d / 2;
+  var near = Math.abs(x - s.x) + Math.abs(z - s.z) < 2.2;
+  carry.snap = near;
+  if(near){ carry.mesh.position.set(s.x, s.y * PH + 0.15, s.z); }
+  else carry.mesh.position.set(x, gy + 1.2, z);
 }
 var busy = false;
-function pick(btn){
+var run = 0;
+function pick(btn, dropped){
   if(busy || !building()) return;
   var s = curStep(); if(!s) return;
-  if(btn.getAttribute("data-brick") !== s.brick || btn.getAttribute("data-colour") !== s.colour){
-    btn.classList.remove("wob"); void btn.offsetWidth; btn.classList.add("wob"); click(false);
+  var set = curSet(), choose = isChoice(s), colour = btn.getAttribute("data-colour");
+  if(btn.getAttribute("data-brick") !== s.brick || (!choose && colour !== s.colour)){
+    btn.classList.remove("wob"); void btn.offsetWidth; btn.classList.add("wob"); click(false); run = 0;
     return;
   }
-  busy = true; click(true);
+  if(choose){ st.picks = st.picks || {}; st.picks[pickKey(set, st.at.bag, st.at.step)] = colour; }
+  busy = true; run++; click(true, run);
   if(three && model){
     if(ghost){ model.remove(ghost); ghost = null; }
-    var m = brickMesh(s); var y = m.position.y; m.position.y = y + 3;
-    model.add(m); dropping.push({ m: m, y: y, t0: performance.now() });
+    var m = brickMesh({ brick: s.brick, colour: choose ? colour : s.colour, x: s.x, y: s.y, z: s.z }); var y = m.position.y;
+    m.position.y = y + (dropped ? 0.6 : 3);
+    model.add(m); dropping.push({ m: m, y: y, t0: performance.now(), h: dropped ? 0.6 : 3 });
   }
   advance();
   setTimeout(function(){ busy = false; }, 380);
@@ -307,6 +424,7 @@ function advance(){
       return;
     }
     save();
+    spin = { t0: performance.now(), r0: pivot ? pivot.rotation.y : 0 };
     toast(bagSVG(st.at.bag) + " done");
     $("lcpName").innerHTML = bagSVG(st.at.bag + 1) + "<span>" + set.name + "</span>";
   }
@@ -488,7 +606,7 @@ function bindDrag(){
   var el = $("lcpStage");
   el.addEventListener("pointerdown", function(e){ drag = { x: e.clientX, moved: 0 }; });
   window.addEventListener("pointermove", function(e){
-    if(!drag) return; var dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx);
+    if(!drag || carry) return; var dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx);
     if(pivot) pivot.rotation.y += dx * 0.01; else if(port) port.rotation.y += dx * 0.004;
   });
   window.addEventListener("pointerup", function(e){
@@ -523,10 +641,26 @@ function frame(){
   var t = performance.now();
   if(ghost){ var p = 0.5 + 0.5 * Math.sin(t / 260); ghost.children[0].material.opacity = 0.18 + 0.3 * p; }
   dropping = dropping.filter(function(d){
-    var k = Math.min(1, (t - d.t0) / 320), e = 1 - Math.pow(1 - k, 3);
-    d.m.position.y = d.y + 3 * (1 - e) + (k >= 1 ? 0 : 0);
-    if(k >= 1){ d.m.position.y = d.y; return false; } return true;
+    var h = d.h || 3, k = Math.min(1, (t - d.t0) / 300), e = k * k;
+    d.m.position.y = d.y + h * (1 - e);
+    if(k >= 1 && !d.landed){ d.landed = t; d.m.position.y = d.y; puff(d.m); }
+    if(d.landed){
+      var q = Math.min(1, (t - d.landed) / 260), sq = 1 - 0.18 * Math.sin(q * Math.PI) * (1 - q * 0.4);
+      d.m.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
+      if(q >= 1){ d.m.scale.set(1, 1, 1); return false; }
+    }
+    return true;
   });
+  puffs = puffs.filter(function(p){
+    var k = (t - p.t0) / 420; if(k >= 1){ model && model.remove(p.m); return false; }
+    p.m.position.x = p.x + p.dx * k * 1.6; p.m.position.z = p.z + p.dz * k * 1.6; p.m.position.y = p.y + k * 0.4;
+    p.m.material.opacity = 0.8 * (1 - k); p.m.scale.setScalar(1 + k * 1.5); return true;
+  });
+  if(spin && pivot){
+    var ks = Math.min(1, (t - spin.t0) / 900), es = ks < 0.5 ? 2 * ks * ks : 1 - Math.pow(-2 * ks + 2, 2) / 2;
+    pivot.rotation.y = spin.r0 + es * Math.PI * 2; pivot.position.y = Math.sin(ks * Math.PI) * 0.6;
+    if(ks >= 1){ spin = null; pivot.position.y = 0; }
+  }
   if(lifting){
     var k2 = (t - lifting.t0) / 1400;
     lifting.g.position.y = Math.max(0, k2 - 0.15) * Math.max(0, k2 - 0.15) * 30;
@@ -537,7 +671,7 @@ function frame(){
     if(k3 >= 1){ s.userData.t0 = 0; s.position.y = s.userData.home; return; }
     s.position.y = s.userData.home + Math.sin(k3 * Math.PI) * 10;
   });
-  if(pivot && !drag && !lifting && !dropping.length) pivot.rotation.y += 0.0015;
+  if(pivot && !drag && !lifting && !dropping.length && !spin && !carry) pivot.rotation.y += 0.0015;
   renderer.render(scene, camera);
 }
 function loop(){ frame(); requestAnimationFrame(loop); }
@@ -561,6 +695,13 @@ if(three) loop();
 window.LCPort = {
   ready: true,
   freeCount: function(){ return (st.free || []).length; },
+  choosing: function(){ return !$("lcpChoose").hidden; },
+  ghostScreen: function(){
+    var s = curStep(); if(!s || !model) return [0, 0];
+    var k = BR[s.brick], v = new THREE.Vector3(s.x + k.w / 2, s.y * PH + k.h * PH / 2, s.z + k.d / 2); model.localToWorld(v); v.project(camera);
+    var r = renderer.domElement.getBoundingClientRect();
+    return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];
+  },
   state: function(){ return { building: building(), free: freeMode(), done: st.done.slice(), at: { set: st.at.set, bag: st.at.bag, step: st.at.step } }; },
   where: function(){ return st.queue[st.at.set] + ":" + st.at.bag + ":" + st.at.step; },
   brickSVG: brickSVG
