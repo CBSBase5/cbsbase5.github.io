@@ -39,6 +39,7 @@ function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + two(d.ge
 function keyDate(k){ var p = String(k).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function isSchoolDay(k){ return SCHOOL.indexOf(k) >= 0; }
 function lastSchoolDay(){ return SCHOOL[SCHOOL.length - 1]; }
+function nextSchoolDay(k){ for(var i = 0; i < SCHOOL.length; i++) if(SCHOOL[i] > k) return SCHOOL[i]; return null; }
 
 function blank(k){ return { key: k, secs: { maths: 0, english: 0, pillar: 0 }, acts: {}, order: [], bagsUsed: 0, built: [] }; }
 function load(k){
@@ -149,7 +150,7 @@ function emailText(d){
 
 var api = {
   DAY_GOAL: DAY_GOAL, SUBJ_GOAL: SUBJ_GOAL, BAG_SECS: BAG_SECS, MAX_BAGS: MAX_BAGS, SUBJS: SUBJS, SUBJ_NAME: SUBJ_NAME,
-  dayKey: dayKey, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, niceDate: niceDate, dur: dur,
+  dayKey: dayKey, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
   load: load, save: save, record: record, total: total, bagsEarned: bagsEarned, bagsFree: bagsFree, spendBag: spendBag,
   markBuilt: markBuilt, pickNext: pickNext, emailText: emailText,
   useStore: function(s){ store = s; memo = {}; }
