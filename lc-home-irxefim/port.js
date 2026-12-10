@@ -550,8 +550,14 @@ function showPort(){
       var px = ((i % cols) - (cols - 1) / 2) * gap, pz = Math.floor(i / cols) * -gap;
       var pad = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.4, 0.4, 32), new THREE.MeshLambertMaterial({ color: st.done.indexOf(set.id) >= 0 ? "#ef7724" : "#dbe7ef" }));
       pad.position.set(px, 0.2, pz); port.add(pad);
+      /* an ink rim, like the booklet drawings: solid when a ship is parked, dashed when the pad is waiting */
+      var pts = []; for(var a = 0; a <= 48; a++){ var an = a / 48 * Math.PI * 2; pts.push(new THREE.Vector3(px + Math.cos(an) * 6.2, 0.42, pz + Math.sin(an) * 6.2)); }
+      var parked = st.done.indexOf(set.id) >= 0;
+      var rim = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), parked ? new THREE.LineBasicMaterial({ color: "#12304a" }) : new THREE.LineDashedMaterial({ color: "#5d7a8c", dashSize: 0.9, gapSize: 0.7 }));
+      if(!parked) rim.computeLineDistances();
+      port.add(rim);
       if(st.done.indexOf(set.id) >= 0){
-        var g = modelGroup(set, 99, 0), b = g.userData.b, sc = Math.min(1, 9 / b.size);
+        var g = modelGroup(set, 99, 0), b = g.userData.b, sc = Math.min(1.3, 11 / b.size);
         var holder = new THREE.Group(); g.position.set(-b.cx, 0, -b.cz); holder.add(g); holder.scale.setScalar(sc);
         holder.position.set(px, 0.4, pz); holder.userData = { home: 0.4, t0: 0 }; port.add(holder); ships.push(holder);
       }

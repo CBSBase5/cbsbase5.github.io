@@ -33,9 +33,9 @@ function brick(b, ox, oy, mode, cls){
   var w = b[0], d = b[1], h = b[2] * PH * 3 / 3 * (1 / 1), x = b[3], y = b[4] * PH, z = b[5];
   h = b[2] * PH;
   var col = mode === "gold" ? "#f4c430" : C[b[6]] || "#888", ghost = mode === "ghost";
-  var line = ghost ? "#8fa9bb" : INK, dash = ghost ? ' stroke-dasharray="3 3"' : "";
+  var line = ghost ? "#9fb6c6" : INK, dash = "";
   function poly(pts, fill){ return '<polygon points="' + pts.map(function(p){ return P(p[0] + x, p[1] + y, p[2] + z, ox, oy).join(","); }).join(" ") + '" fill="' + fill + '" stroke="' + line + '" stroke-width="1.5" stroke-linejoin="round"' + dash + '/>'; }
-  var top = ghost ? "none" : shade(col, 0.3), right = ghost ? "none" : col, left = ghost ? "none" : shade(col, -0.25);
+  var top = ghost ? "#eef4f8" : shade(col, 0.3), right = ghost ? "#dde8ef" : col, left = ghost ? "#d0dee8" : shade(col, -0.25);
   if(b[6] === "glass" && !ghost){ top = "#e8f7fb"; right = "#bfe6ef"; left = "#9fd3e0"; }
   var s = '<g' + (cls ? ' class="' + cls + '"' : '') + '>' + poly([[w, 0, 0], [w, 0, d], [w, h, d], [w, h, 0]], right) + poly([[0, 0, d], [w, 0, d], [w, h, d], [0, h, d]], left) + poly([[0, h, 0], [w, h, 0], [w, h, d], [0, h, d]], top);
   if(!ghost) for(var i = 0; i < w; i++) for(var k = 0; k < d; k++){
@@ -48,7 +48,9 @@ function modelSVG(m, built, gold, fresh, big){
   var out = "", n = m.b.length;
   m.b.forEach(function(b, i){
     var mode = i < built ? (gold && i === n - 1 ? "gold" : "on") : "ghost";
-    out += brick(b, 72, 108, mode, i === fresh ? "lcp-drop" : "");
+    /* big (the end of a part): every brick drops in, one after another */
+    var cls = big ? "lcp-drop lcp-seq" : (i === fresh ? "lcp-drop" : "");
+    out += brick(b, 72, 108, mode, cls).replace('<g class="lcp-drop lcp-seq">', '<g class="lcp-drop lcp-seq" style="animation-delay:' + (i * 0.12).toFixed(2) + 's">');
   });
   return '<svg viewBox="0 0 150 150"' + (big ? ' class="big"' : '') + ' aria-hidden="true">' + out + '</svg>';
 }
@@ -75,8 +77,8 @@ function click(hi){
 
 var css = document.createElement("style");
 css.textContent =
-  ".lcp-strip{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:10px 28px;border-bottom:2px solid " + INK + ";background:#e8f1f6}" +
-  ".lcp-strip svg{width:120px;height:120px;flex:none}" +
+  ".lcp-strip{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:6px 28px;border-bottom:2px solid " + INK + ";background:linear-gradient(#e8f1f6,#dbe8f0)}" +
+  ".lcp-strip svg{width:132px;height:132px;flex:none}" +
   ".lcp-strip .lcp-bagno{margin-left:auto;display:flex;align-items:center;gap:8px}" +
   ".lcp-strip .lcp-bagno svg{width:44px;height:52px}" +
   ".lcp-strip .lcp-count{display:flex;gap:4px;flex-wrap:wrap;max-width:240px}" +
@@ -86,7 +88,9 @@ css.textContent =
   "@keyframes lcpDrop{0%{transform:translateY(-40px);opacity:0}70%{transform:translateY(3px);opacity:1}100%{transform:none}}" +
   ".lcp-strip.wob svg{animation:lcpWob .4s ease}@keyframes lcpWob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}" +
   ".lcp-end{display:flex;align-items:center;gap:18px;margin:16px 28px 0;padding:14px;background:#e8f1f6;border:2px solid " + INK + "}" +
-  ".lcp-end svg.big{width:150px;height:150px}" +
+  ".lcp-end svg.big{width:190px;height:190px;flex:none}" +
+  ".lcp-endname{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.lcp-endname svg{width:46px;height:54px}" +
+  ".lcp-seq{animation-fill-mode:both}" +
   ".lcp-end b{font:800 1.9rem/1.05 'Barlow Condensed','Arial Narrow',sans-serif;color:" + INK + "}" +
   "@media (max-width:600px){.lcp-strip{padding:8px 14px}.lcp-strip svg{width:84px;height:84px}.lcp-end{margin:14px 14px 0}}" +
   "@media (prefers-reduced-motion:reduce){.lcp-drop,.lcp-strip.wob svg{animation:none}}";
@@ -103,7 +107,8 @@ function drawStrip(fresh){
   if(!strip){ strip = document.createElement("div"); strip.className = "lcp-strip"; card.insertBefore(strip, card.firstChild); }
   var p = partOf(cur.k), m = modelOf(cur.k), n = m.b.length, built = Math.min(n, p.n);
   var pips = ""; for(var i = 0; i < n; i++) pips += '<i class="' + (i < built ? (p.gold && i === n - 1 ? "gold" : "on") : "") + '"></i>';
-  strip.innerHTML = modelSVG(m, built, p.gold, fresh) + '<span class="lcp-count" aria-label="' + built + ' of ' + n + ' bricks">' + pips + '</span><span class="lcp-bagno">' + bagSVG(cur.k + 1) + '</span>';
+  strip.setAttribute("aria-label", built + " of " + n + " bricks");
+  strip.innerHTML = modelSVG(m, built, p.gold, fresh) + '<span class="lcp-bagno">' + bagSVG(cur.k + 1) + '</span>';
 }
 
 function step(card, info){
@@ -126,8 +131,10 @@ function chunkEnd(card, info){
   var k = info.k || 0, p = partOf(k), m = modelOf(k);
   if(!p.gold){ p.n = m.b.length; p.gold = false; save(store); }
   [].forEach.call(card.querySelectorAll(".hp-trot,.hp-unlock,.hp-endhost,.lcp-end"), function(el){ el.remove(); });
+  /* "chunk" is our word, not LC's */
+  [].forEach.call(card.querySelectorAll("h1,h2,h3,p,b,strong"), function(el){ if(/^\s*Chunk done\.?\s*$/.test(el.textContent)) el.textContent = "Part done."; });
   var end = document.createElement("div"); end.className = "lcp-end";
-  end.innerHTML = modelSVG(m, m.b.length, p.gold, -1, true) + '<span>' + bagSVG(k + 1) + '<br><b>' + m.name + ' built</b></span>';
+  end.innerHTML = modelSVG(m, m.b.length, p.gold, -1, true) + '<span class="lcp-endname">' + bagSVG(k + 1) + '<b>' + m.name + ' built</b></span>';
   var wrap = card.querySelector(".stampwrap");
   if(wrap) wrap.parentNode.insertBefore(end, wrap.nextSibling); else card.appendChild(end);
   click(true);
