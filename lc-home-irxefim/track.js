@@ -22,12 +22,14 @@ Object.keys(P).forEach(function(s){ (P[s] || []).forEach(function(it){ SUBJ[it.i
 var busy = false, lastFree = null, lastTotal = null;
 function onSave(k, v){
   if(busy) return;
-  var m = /^b5\.lchome\.([a-z0-9\-]+)\.v1$/.exec(k);
+  /* the engine saves Autumn 2 activities as b5.lchome.a2-<id>.v1 */
+  var m = /^b5\.lchome\.(?:a2-)?([a-z0-9\-]+)\.v1$/.exec(k);
   if(!m || !SUBJ[m[1]]) return;
   var st = null; try{ st = JSON.parse(v); }catch(e){ return; }
   if(!st || !st.summary) return;
+  var sum = {}; Object.keys(st.summary).forEach(function(x){ sum[x] = st.summary[x]; }); sum.id = m[1];
   busy = true;
-  try{ var day = D.record(st.summary, SUBJ[m[1]], new Date()); if(day) refresh(day); }catch(e){}
+  try{ var day = D.record(sum, SUBJ[m[1]], new Date()); if(day) refresh(day); }catch(e){}
   busy = false;
 }
 try{
