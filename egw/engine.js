@@ -990,7 +990,7 @@ function chunkDone(k){
     $("chunkDoneH").textContent = pick(CHEERS);
     $("chunkDoneP").textContent = unitWord() + " " + (k + 1) + " of " + chunks.length + ": " + stripTags(c.topic).replace(/[.?!]+$/, "") + ". " +
       (sk ? "You skipped " + sk + "; they will be there whenever you fancy them." : "Nothing skipped.") +
-      (cfg.extra ? "" : " A new star is lit in your sky.");
+      (cfg.extra || HQ.sky === false ? "" : " A new star is lit in your sky.");
   }
   $("chunkTally").innerHTML = '<div class="tbox big"><b>+' + sp + '</b><span>sparks</span></div>' +
     (g1 ? tallyBox(g1, "first go") : "") + (g2 ? tallyBox(g2, "second go") : "") + (sh ? tallyBox(sh, "learnt from Show me") : "");
@@ -2168,6 +2168,7 @@ function finish(){
 
 /* ---------- Autumn 2 finish: who helped (only if you like), and a line about Jay's note ---------- */
 var HELPERS = ["EGW", "LP", "LW", "LC", "HK", "JT"];
+/* HQ.helpers (Dec 2026) replaces the whole list, e.g. for LC at home: ["On my own", "With a grown up at home"] */
 function a2Helped(){
   var host = $("a2With");
   if(!host){
@@ -2175,8 +2176,8 @@ function a2Helped(){
     var real = $("a2Real"); real.parentNode.insertBefore(host, real);
   }
   state.helped = Array.isArray(state.helped) ? state.helped : [];
-  var who = HELPERS.filter(function(x){ return x !== HQ.who; }).concat(["Jay", "HB", "Another adult"]);
-  host.innerHTML = '<p class="a2note">Jay gets a short note about what you did here, so he can see your work. No scores.</p>' +
+  var who = Array.isArray(HQ.helpers) ? HQ.helpers.slice() : HELPERS.filter(function(x){ return x !== HQ.who; }).concat(["Jay", "HB", "Another adult"]);
+  host.innerHTML = '<p class="a2note">' + (HQ.note || "Jay gets a short note about what you did here, so he can see your work. No scores.") + '</p>' +
     '<details class="a2helped"' + (state.helped.length ? " open" : "") + '><summary>Did anyone work on this with you? <small>Only if you like.</small></summary>' +
     '<div class="a2chips" role="group" aria-label="Who worked on this with you">' + who.map(function(w){
       return '<button type="button" data-w="' + w + '" aria-pressed="' + (state.helped.indexOf(w) >= 0) + '">' + w + '</button>';

@@ -48,7 +48,8 @@ var HQ = window.HQ || { who: "EGW", prefix: "b5.egw.", base: "/egw/" };
 var WHO = String(HQ.who || "EGW").toUpperCase();
 var PREFIX = HQ.prefix || "b5.egw.";
 var EASY = !!HQ.easyRead;
-var WID = { JT: "jt", HK: "hk", LC: "lc", LW: "lw", LP: "lp", EGW: "egw" }[WHO] || "egw";
+/* HQ.world (Dec 2026) picks a world other than the student's own: "SP" is the calm space port for LC at home */
+var WID = { JT: "jt", HK: "hk", LC: "lc", LW: "lw", LP: "lp", EGW: "egw", SP: "sp" }[String(HQ.world || WHO).toUpperCase()] || "egw";
 var d = document, NS = "http://www.w3.org/2000/svg";
 var MODE_KEY = PREFIX + "fun.mode.v1", FOUND_KEY = PREFIX + "fun.found.v1";
 function still(){ try{ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
@@ -193,6 +194,7 @@ var GOALS = {
   lc: { t: "Into the torch beam", svg: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 30l18-8v16z" fill="#3a4170" stroke="#141a33" stroke-width="2.5"/><path d="M26 22L56 8v44L26 38z" fill="#ffd23f" opacity=".55"/><rect x="2" y="26" width="8" height="8" rx="2" fill="#141a33"/></svg>' },
   lw: { t: "Into the spotlight", svg: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4L10 52h40z" fill="#ffd23f" opacity=".5"/><ellipse cx="30" cy="52" rx="22" ry="6" fill="#ffd23f" stroke="#141a33" stroke-width="2.5"/><rect x="24" y="2" width="12" height="8" rx="2" fill="#141a33"/></svg>' },
   lp: { t: "Into the in tray", svg: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 34h14l4 8h12l4-8h14v18H6z" fill="#19c39a" stroke="#141a33" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="12" width="28" height="22" fill="#fffdf8" stroke="#141a33" stroke-width="2" transform="rotate(-6 30 23)"/></svg>' },
+  sp: { t: "Into the cargo bay", svg: '<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="20" width="44" height="30" rx="6" fill="#007291" stroke="#141a33" stroke-width="2.5"/><rect x="18" y="30" width="24" height="20" fill="#0a2f38"/><path d="M8 20l22 -12l22 12" fill="#ef7724" stroke="#141a33" stroke-width="2.5" stroke-linejoin="round"/></svg>' },
   egw: { t: "Dunk it in the tea", svg: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 22h34v18a12 12 0 0 1-12 12h-10a12 12 0 0 1-12-12z" fill="#fffdf8" stroke="#141a33" stroke-width="2.5"/><path d="M44 27h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#141a33" stroke-width="2.5"/><path d="M13 26h28" stroke="#b5743c" stroke-width="5"/><path d="M20 16q3-5 0-9M30 16q3-5 0-9" fill="none" stroke="#141a33" stroke-width="1.6" opacity=".5"/></svg>' }
 };
 /* the token that walks the trail */
@@ -202,6 +204,7 @@ var TOKENS = {
   lc: '<rect x="-10" y="-5" width="12" height="10" rx="2" fill="#3a4170" stroke="#141a33" stroke-width="2"/><path d="M2 -6l9 -4v20l-9 -4z" fill="#ffd23f" stroke="#141a33" stroke-width="1.5"/>',
   lw: '<rect x="-11" y="-4" width="22" height="14" rx="2" fill="#141a33"/><path d="M-11 -4l22 -6v-2l-22 6z" fill="#fff" stroke="#141a33" stroke-width="1.5"/><path d="M-6 -6l3 -1M1 -8l3 -1" stroke="#141a33" stroke-width="2"/>',
   lp: '<path d="M-12 4L12 -8L2 10l-3-6z" fill="#fffdf8" stroke="#141a33" stroke-width="2" stroke-linejoin="round"/>',
+  sp: '<path d="M0 -12q7 7 7 16v4h-14v-4q0 -9 7 -16z" fill="#fffdf8" stroke="#141a33" stroke-width="2"/><circle cy="-2" r="3" fill="#007291"/><path d="M-7 4l-4 5h4zM7 4l4 5h-4z" fill="#ef7724"/>',
   egw: '<circle r="10" fill="#d9a066" stroke="#141a33" stroke-width="2"/><circle cx="-4" cy="-3" r="1.4" fill="#7a4c2c"/><circle cx="3" cy="-4" r="1.4" fill="#7a4c2c"/><circle cx="1" cy="3" r="1.4" fill="#7a4c2c"/><circle cx="5" cy="2" r="1.4" fill="#7a4c2c"/>'
 };
 
@@ -272,6 +275,11 @@ function fish(){
     '<g transform="translate(420 70)"><g class="fx-leap"><ellipse rx="22" ry="10" fill="#19c39a" stroke="#141a33" stroke-width="2"/><path d="M-22 0l-12 -10v20z" fill="#19c39a" stroke="#141a33" stroke-width="2"/>' +
     '<circle cx="12" cy="-3" r="2.2" fill="#141a33"/><path d="M14 4q4 2 6 -1" fill="none" stroke="#141a33" stroke-width="1.6"/></g></g>';
 }
+function satellite(){
+  return '<g transform="translate(690 50)"><g class="fx-peek"><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#fffdf8" stroke="#141a33" stroke-width="2"/>' +
+    '<rect x="-34" y="-5" width="22" height="10" fill="#007291" stroke="#141a33" stroke-width="2"/><rect x="12" y="-5" width="22" height="10" fill="#007291" stroke="#141a33" stroke-width="2"/>' +
+    '<circle cx="-3" cy="-1" r="1.8" fill="#141a33"/><circle cx="3" cy="-1" r="1.8" fill="#141a33"/><path d="M0 -8v-8" stroke="#141a33" stroke-width="2"/><circle cy="-17" r="2.5" fill="#ef7724"/></g></g>';
+}
 function ghost(){
   return '<g transform="translate(690 60)"><g class="fx-peek"><path d="M-22 40v-40a22 22 0 0 1 44 0v40l-8 -7-7 7-7 -7-7 7-7 -7z" fill="#fffdf8" stroke="#141a33" stroke-width="2"/>' +
     '<circle cx="-7" cy="-2" r="3" fill="#141a33"/><circle cx="7" cy="-2" r="3" fill="#141a33"/><ellipse cy="9" rx="4" ry="3" fill="#141a33"/>' +
@@ -302,9 +310,11 @@ var GAGS = {
   lc: { draw: ghost, cap: ["Just the caretaker's ghost. He says hi.", "Ghost Gary waves. Go again."] },
   lw: { draw: boom, cap: ["CUT. Take two.", "The boom mic fell in. Classic."] },
   lp: { draw: paperball, cap: ["Missed the bin as well.", "Paper ball 0, bin 1."] },
+  sp: { draw: satellite, cap: ["A satellite drifted past. It saw nothing.", "Houston, we have a wobble."] },
   egw: { draw: biscuit, cap: ["Biscuit down. We go again.", "Dunked too long. Happens."] }
 };
 var lastGag = "";
+function gagPool(){ return ["pigeon", "chicken", "cloud", "sneeze", "wobble", "bambi", WID, WID]; }
 function gag(card, caps){
   if(!card) return;
   addCss();
@@ -314,7 +324,7 @@ function gag(card, caps){
     band = el("div", "fx-gagband"); body.parentNode.insertBefore(band, body); host = band;
   }
   [].forEach.call(host.querySelectorAll(".fx-gag"), function(g){ g.remove(); });
-  var pool = ["pigeon", "chicken", "cloud", "sneeze", "wobble", "bambi", WID, WID];
+  var pool = gagPool();
   var id; do { id = pick(pool); } while(id === lastGag && pool.length > 1);
   lastGag = id;
   var G = GAGS[id];
@@ -868,6 +878,6 @@ function result(info){
   }
 }
 
-window.HQFun = { step: step, miss: miss, result: result, chunkEnd: chunkEnd, gag: gag,
+window.HQFun = { _pool: gagPool, step: step, miss: miss, result: result, chunkEnd: chunkEnd, gag: gag,
   types: { draw: drawType, find: findType }, v: 1 };
 })();

@@ -60,9 +60,12 @@ var WORLDS = {
   LP: { id: "lp", unit: "Sheet", game: "Neon Stack",
     unlocks: [[120, "Jelly"], [250, "Seaside"], [400, "Magnet"], [550, "Ice"], [750, "Rubber"], [950, "Canyon"], [1200, "Glue"], [1450, "Glass"], [1750, "Snowy peaks"], [2100, "Pump"], [2500, "Gold"], [3000, "Moon base"], [3500, "Safety net"], [4000, "Cake"]] },
   EGW: { id: "egw", unit: "Round", game: "Dunk",
-    unlocks: [[120, "Ginger nut"], [250, "Hot chocolate"], [400, "Jam ring"], [550, "Bunting"], [700, "Wafer"], [900, "Cup and saucer"], [1100, "Shortbread"], [1300, "Coffee"], [1500, "Rush hour"], [1750, "Chocolate cream"], [2000, "Fig roll"], [2300, "Piano corner"], [2600, "The Bucket"], [2900, "Posh tea"], [3200, "Stone Age rock"], [3500, "Iced star"], [3800, "Chandelier"], [4000, "Golden biscuit"]] }
+    unlocks: [[120, "Ginger nut"], [250, "Hot chocolate"], [400, "Jam ring"], [550, "Bunting"], [700, "Wafer"], [900, "Cup and saucer"], [1100, "Shortbread"], [1300, "Coffee"], [1500, "Rush hour"], [1750, "Chocolate cream"], [2000, "Fig roll"], [2300, "Piano corner"], [2600, "The Bucket"], [2900, "Posh tea"], [3200, "Stone Age rock"], [3500, "Iced star"], [3800, "Chandelier"], [4000, "Golden biscuit"]] },
+  /* LC at home (Dec 2026): a calm space port, picked by HQ.world = "SP". The break game is the brick
+     space port on the home page, earned by learning time rather than sparks, so there is no ladder here. */
+  SP: { id: "sp", unit: "Mission", game: "Space port", unlocks: [] }
 };
-var W = WORLDS[WHO] || WORLDS.EGW;
+var W = WORLDS[String(HQ.world || WHO).toUpperCase()] || WORLDS.EGW;
 
 var F = 'font-family="Verdana,Arial,sans-serif"';
 function rep(n, fn){ var s = ""; for(var i = 0; i < n; i++) s += fn(i); return s; }
@@ -158,6 +161,23 @@ SCENES.lc = function(){
     '<rect class="hp-dim" width="760" height="110" fill="#000"/>' +
     '<g class="hp-b"><path class="hp-torch" d="M380 112L300 40H460Z" fill="#fff3b0" opacity=".2"/></g>' +
     burst(380, 52, ["#39d98a", "#fbf8e4", "#ffd23f"]) + bonnie();
+};
+
+/* LC at home: a quiet night sky over a landing pad; a small rocket lifts off for a right answer,
+   and in a boss round the beacon on the pad blinks slowly. Nothing sudden, nothing spooky. */
+SCENES.sp = function(){
+  return '<defs><linearGradient id="hpSpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a3a"/><stop offset="1" stop-color="#1e5568"/></linearGradient></defs>' +
+    '<rect width="760" height="110" fill="url(#hpSpS)"/>' +
+    rep(26, function(i){ return '<circle class="hp-star" cx="' + ((i * 97) % 760) + '" cy="' + (6 + (i * 37) % 56) + '" r="' + (i % 3 ? 1.2 : 1.8) + '" fill="#fffdf8" opacity="' + (0.4 + (i % 4) * 0.15) + '"/>'; }) +
+    '<circle cx="640" cy="30" r="16" fill="#fef8f4" opacity=".85"/><circle cx="634" cy="26" r="3" fill="#e8dccf"/><circle cx="646" cy="35" r="2" fill="#e8dccf"/>' +
+    '<path d="M0 86Q120 72 260 84T520 80T760 86V110H0Z" fill="#163d4a"/>' +
+    '<rect x="300" y="88" width="160" height="10" rx="4" fill="#ef7724"/><rect x="316" y="98" width="10" height="12" fill="#0a2f38"/><rect x="434" y="98" width="10" height="12" fill="#0a2f38"/>' +
+    '<g class="hp-b"><circle class="hp-beacon" cx="460" cy="84" r="4" fill="#ffd23f"/></g>' +
+    '<rect x="120" y="58" width="34" height="30" rx="4" fill="#007291"/><rect x="128" y="64" width="18" height="10" rx="2" fill="#bfe6ef"/><rect x="134" y="44" width="6" height="16" fill="#0a2f38"/><circle cx="137" cy="42" r="4" fill="#20adca"/>' +
+    '<g class="hp-a"><g transform="translate(380 70)"><path d="M0 -26q10 10 10 26v10h-20v-10q0 -16 10 -26z" fill="#fffdf8" stroke="#0a2f38" stroke-width="2"/>' +
+      '<circle cx="0" cy="-6" r="5" fill="#007291"/><circle cx="-1.8" cy="-6.5" r="1.1" fill="#0a2f38"/><circle cx="1.8" cy="-6.5" r="1.1" fill="#0a2f38"/>' +
+      '<path d="M-10 4l-7 9h7zM10 4l7 9h-7z" fill="#ef7724"/><path class="hp-flame" d="M-5 11q5 12 10 0z" fill="#ffd23f"/></g></g>' +
+    burst(380, 40, ["#ffd23f", "#fffdf8", "#20adca"]) + bonnie();
 };
 
 SCENES.lw = function(){
@@ -270,6 +290,14 @@ var CSS = [
   "@keyframes hpTorch{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}",
   ".hp-lc.do-win .hp-a{animation:hpGhost 1.6s ease-in-out}",
 
+  /* LC at home: the rocket lifts off gently; boss: the pad beacon blinks slowly */
+  ".hp-sp{--hp-react:hpLift}",
+  ".hp-sp .hp-a{opacity:0}",
+  "@keyframes hpLift{0%{opacity:0;transform:translateY(8px)}20%{opacity:1;transform:none}80%{opacity:1;transform:translateY(-46px)}100%{opacity:0;transform:translateY(-60px)}}",
+  ".hp-sp.do-win .hp-a{animation:hpLift 1.6s ease-in-out}",
+  ".hp-sp.is-boss .hp-beacon{animation:hpBeacon 2.4s ease-in-out infinite}",
+  "@keyframes hpBeacon{0%,100%{opacity:.35}50%{opacity:1}}",
+
   /* LW: the spotlights swing in and stars pop; boss: the big finale at the mic */
   ".hp-lw{--hp-react:hpPop}",
   ".hp-lw .hp-a{opacity:0}",
@@ -355,7 +383,7 @@ function addCss(){
 }
 
 var CROWN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15l1-9 4 4 3-6 3 6 4-4 1 9z" fill="#ffd23f"/></svg>';
-var BOSS_LINE = { jt: "Penalty", hk: "Big one on the line", lc: "Lights out", lw: "The big finale", lp: "Final sign off", egw: "Catch the comet" };
+var BOSS_LINE = { jt: "Penalty", hk: "Big one on the line", lc: "Lights out", lw: "The big finale", lp: "Final sign off", egw: "Catch the comet", sp: "Steady landing" };
 
 var scene = null;
 function ensureScene(card){
@@ -438,7 +466,7 @@ function ladder(n){
   return { have: have, next: next, prev: prev };
 }
 function unlockBox(host){
-  if(!host || window.B5Site && window.B5Site.guest) return;
+  if(!host || window.B5Site && window.B5Site.guest || !W.unlocks.length) return;
   loadScript("/data/hqgame.js?v=1", function(){ return !!window.HQGame; }).then(function(){
     var n = gameSparks();
     if(n == null) return;
@@ -481,11 +509,14 @@ var RIVALS = {
   lp: { name: "The Glitch", line: "Debug The Glitch",
     art: '<rect x="-24" y="-60" width="48" height="48" fill="#ff3cac"/><rect x="-10" y="-74" width="22" height="16" fill="#7cf1ff"/><rect x="-14" y="-44" width="8" height="8" fill="#141a33"/><rect x="6" y="-44" width="8" height="8" fill="#141a33"/><rect x="-30" y="-30" width="12" height="12" fill="#7cf1ff"/><rect x="20" y="-24" width="10" height="10" fill="#ffd23f"/>' },
   egw: { name: "Soggy Biscuit", line: "Out-dunk the Soggy Biscuit",
-    art: '<path d="M-30 -6q-6 -50 30 -56q36 6 30 50q-14 14 -30 2q-16 12 -30 4z" fill="#c8915a" stroke="#141a33" stroke-width="3"/><circle cx="-10" cy="-36" r="3" fill="#141a33"/><circle cx="10" cy="-36" r="3" fill="#141a33"/><path d="M-8 -24q8 -6 16 0" stroke="#141a33" stroke-width="2.5" fill="none"/><path d="M-18 0q2 10 -2 16M18 0q-2 12 2 18" stroke="#c8915a" stroke-width="5" stroke-linecap="round"/>' }
+    art: '<path d="M-30 -6q-6 -50 30 -56q36 6 30 50q-14 14 -30 2q-16 12 -30 4z" fill="#c8915a" stroke="#141a33" stroke-width="3"/><circle cx="-10" cy="-36" r="3" fill="#141a33"/><circle cx="10" cy="-36" r="3" fill="#141a33"/><path d="M-8 -24q8 -6 16 0" stroke="#141a33" stroke-width="2.5" fill="none"/><path d="M-18 0q2 10 -2 16M18 0q-2 12 2 18" stroke="#c8915a" stroke-width="5" stroke-linecap="round"/>' },
+  /* LC at home: no fighting; the rocket steers through a meteor shower and the sky clears */
+  sp: { name: "Meteor shower", line: "Steer the rocket through the meteor shower",
+    art: '<circle cx="-14" cy="-60" r="16" fill="#8a7f72" stroke="#0a2f38" stroke-width="3"/><circle cx="-20" cy="-64" r="3" fill="#6e655a"/><circle cx="-8" cy="-54" r="2.5" fill="#6e655a"/><circle cx="18" cy="-30" r="11" fill="#9b9083" stroke="#0a2f38" stroke-width="3"/><path d="M-30 -48l-22 14M6 -22l-16 12" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" opacity=".6"/>' }
 };
 var RIVAL = RIVALS[W.id] || RIVALS.egw;
-var TAUNTS = ["Ha! Nice try.", "Is that all?", "Missed me!", "Too slow!"];
-var KO = { jt: "Goal! The Wall crumbles.", hk: "Landed! Old Snapjaw is in the net.", lc: "The Night Porter nods off.", lw: "The Critic stands and claps.", lp: "Glitch fixed.", egw: "The Soggy Biscuit falls apart." };
+var TAUNTS = W.id === "sp" ? ["Whoosh. Still flying.", "A small wobble.", "Steady on.", "Still on course."] : ["Ha! Nice try.", "Is that all?", "Missed me!", "Too slow!"];
+var KO = { jt: "Goal! The Wall crumbles.", hk: "Landed! Old Snapjaw is in the net.", lc: "The Night Porter nods off.", lw: "The Critic stands and claps.", lp: "Glitch fixed.", egw: "The Soggy Biscuit falls apart.", sp: "Clear skies. Safe landing." };
 function drawFight(f, mood){
   if(!scene) return;
   var box = scene.querySelector(".hp-fight");
