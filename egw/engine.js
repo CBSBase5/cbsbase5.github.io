@@ -2522,10 +2522,10 @@ function run(c){
     var sc = document.createElement("script"), started = false, left = 2;
     var start = function(){ if(started) return; started = true; run(c); };
     var one = function(){ if(--left <= 0) start(); };
-    sc.src = "/egw/play.js?v=2";
+    sc.src = "/egw/play.js?v=3";
     sc.onload = sc.onerror = one;
     var fs = document.createElement("script");
-    fs.src = "/egw/fun.js?v=1";
+    fs.src = "/egw/fun.js?v=2";
     fs.onload = fs.onerror = one;
     setTimeout(start, 2500);
     document.head.appendChild(sc);
