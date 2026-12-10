@@ -123,6 +123,7 @@ function brickMesh(step, ghostly){
     [0.66, 1.34].forEach(function(ex){ var e = new THREE.Mesh(eye, em); e.position.set(ex, h * 0.62, d - 0.01); e.scale.set(1, 1, 0.5); g.add(e); });
   }
   g.position.set(step.x * U, step.y * PH, step.z * U);
+  g.userData.brick = step.brick;
   return g;
 }
 window.LCBrickSVG = brickSVG;

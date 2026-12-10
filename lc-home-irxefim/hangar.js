@@ -21,11 +21,11 @@ function ready(){ return Math.max(0, crates.earned - crates.opened); }
 
 /* ---------- sound: the brick click ---------- */
 var AC = null;
-function click(){
+function click(hi, run){
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
-    o.type = "triangle"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(600, t + 0.08);
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime, up = Math.min(8, run || 0) * 55;
+    o.type = "triangle"; o.frequency.setValueAtTime(hi === false ? 520 : 900 + up, t); o.frequency.exponentialRampToValueAtTime(hi === false ? 300 : 600 + up, t + 0.08);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
     o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.14);
   }catch(e){}
@@ -48,7 +48,7 @@ function initThree(){
   size(); window.addEventListener("resize", size);
   var el = $("hgStage");
   el.addEventListener("pointerdown", function(e){ drag = { x: e.clientX }; });
-  window.addEventListener("pointermove", function(e){ if(!drag) return; pivot.rotation.y += (e.clientX - drag.x) * 0.012; drag.x = e.clientX; });
+  window.addEventListener("pointermove", function(e){ if(!drag || carry) return; pivot.rotation.y += (e.clientX - drag.x) * 0.012; drag.x = e.clientX; });
   window.addEventListener("pointerup", function(){ drag = null; });
   (function loop(){ frame(); requestAnimationFrame(loop); })();
 }
@@ -59,24 +59,144 @@ function size(){
   var dist = camera.aspect < 1 ? 19 : 13.5;
   camera.position.set(dist * 0.55, dist * 0.55, dist * 0.8); camera.lookAt(0, 1.6, 0);
 }
+var fit = null, ghost = null, puffs = [], spin = null, run = 0, puffGeo = null;
 function drawShip(newSlot){
   if(!three) return;
   if(model) pivot.remove(model);
   model = new THREE.Group(); model.position.set(-2, 0, -3); pivot.add(model);
-  H.build(ship.equip).forEach(function(s){
+  var eq = {}; Object.keys(ship.equip).forEach(function(k){ eq[k] = ship.equip[k]; });
+  if(fit) delete eq[fit.slot];
+  H.build(eq).forEach(function(s){
     var m = window.LCBrickMesh(s); model.add(m);
-    if(newSlot && s.slot === newSlot){ var y = m.position.y; m.position.y = y + 4; dropping.push({ m: m, y: y, t0: performance.now() + dropping.length * 180 }); }
+    if(newSlot && s.slot === newSlot){ var y = m.position.y; m.position.y = y + 4; dropping.push({ m: m, y: y, t0: performance.now() + dropping.length * 180, h: 4 }); }
   });
+  if(fit){
+    fit.steps.slice(0, fit.i).forEach(function(s){ model.add(window.LCBrickMesh(s)); });
+    var cur = fit.steps[fit.i];
+    if(cur){ ghost = window.LCBrickMesh(cur, true); model.add(ghost); } else ghost = null;
+  }else ghost = null;
+}
+/* dust where a brick lands */
+function puff(m){
+  puffGeo = puffGeo || new THREE.SphereGeometry(0.16, 8, 6);
+  var k = window.LCBRICKS[m.userData.brick] || { w: 1, d: 1 }, cx = m.position.x + k.w / 2, cz = m.position.z + k.d / 2;
+  for(var i = 0; i < 7; i++){
+    var a = i / 7 * Math.PI * 2, p = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }));
+    p.position.set(cx, m.position.y, cz); model.add(p);
+    puffs.push({ m: p, t0: performance.now(), x: cx, y: m.position.y, z: cz, dx: Math.cos(a), dz: Math.sin(a) });
+  }
 }
 function frame(){
   var t = performance.now();
+  if(ghost){ var gp = 0.5 + 0.5 * Math.sin(t / 260); ghost.children[0].material.opacity = 0.18 + 0.3 * gp; }
   dropping = dropping.filter(function(d){
-    var k = Math.max(0, Math.min(1, (t - d.t0) / 340)), e = 1 - Math.pow(1 - k, 3);
-    d.m.position.y = d.y + 4 * (1 - e);
-    if(k >= 1){ d.m.position.y = d.y; click(); return false; } return true;
+    var h = d.h || 4, k = Math.max(0, Math.min(1, (t - d.t0) / 300)), e = k * k;
+    d.m.position.y = d.y + h * (1 - e);
+    if(k >= 1 && !d.landed){ d.landed = t; d.m.position.y = d.y; puff(d.m); if(!d.quiet) click(true, run); }
+    if(d.landed){
+      var q = Math.min(1, (t - d.landed) / 260), sq = 1 - 0.18 * Math.sin(q * Math.PI) * (1 - q * 0.4);
+      d.m.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
+      if(q >= 1){ d.m.scale.set(1, 1, 1); return false; }
+    }
+    return true;
   });
-  if(pivot && !drag) pivot.rotation.y += 0.003;
+  puffs = puffs.filter(function(p){
+    var k = (t - p.t0) / 420; if(k >= 1){ if(model) model.remove(p.m); return false; }
+    p.m.position.x = p.x + p.dx * k * 1.6; p.m.position.z = p.z + p.dz * k * 1.6; p.m.position.y = p.y + k * 0.4;
+    p.m.material.opacity = 0.8 * (1 - k); p.m.scale.setScalar(1 + k * 1.5); return true;
+  });
+  if(spin){
+    var ks = Math.min(1, (t - spin.t0) / 900), es = ks < 0.5 ? 2 * ks * ks : 1 - Math.pow(-2 * ks + 2, 2) / 2;
+    pivot.rotation.y = spin.r0 + es * Math.PI * 2; pivot.position.y = Math.sin(ks * Math.PI) * 0.5;
+    if(ks >= 1){ spin = null; pivot.position.y = 0; }
+  }else if(pivot && !drag && !carry && !fit) pivot.rotation.y += 0.003;
   renderer.render(scene, camera);
+}
+function doSpin(){ spin = { t0: performance.now(), r0: pivot ? pivot.rotation.y : 0 }; }
+
+/* ---------- fitting a part: drag (or tap) each brick onto its glowing spot ---------- */
+function startFit(slotId, part){
+  fit = { slot: slotId, part: part.id, steps: part.steps, i: 0 };
+  run = 0; if(pivot) pivot.rotation.y = 0.5;
+  drawShip(); drawFit();
+}
+function drawFit(){
+  var box = $("hgFit");
+  if(!fit){ box.hidden = true; return; }
+  var cur = fit.steps[fit.i];
+  if(!cur){ endFit(); return; }
+  box.hidden = false;
+  $("hgFitNo").textContent = String(fit.i + 1);
+  $("hgCall").innerHTML = window.LCBrickSVG(cur.brick, cur.colour) + "<b>1x</b>";
+  var tray = window.LCTray(cur, crates.opened * 5 + fit.i);
+  $("hgTray").innerHTML = tray.map(function(t){
+    return '<button type="button" data-brick="' + t.brick + '" data-colour="' + t.colour + '"' + (t.right ? " data-right" : "") + ' aria-label="brick">' + window.LCBrickSVG(t.brick, t.colour) + '</button>';
+  }).join("");
+  [].forEach.call($("hgTray").querySelectorAll("button"), bindTray);
+}
+var busy = false;
+function place(btn, dropped){
+  if(!fit || busy) return;
+  var cur = fit.steps[fit.i]; if(!cur) return;
+  if(btn.getAttribute("data-brick") !== cur.brick || btn.getAttribute("data-colour") !== cur.colour){
+    btn.classList.remove("wob"); void btn.offsetWidth; btn.classList.add("wob"); click(false); run = 0; return;
+  }
+  busy = true; run++;
+  if(three && model){
+    if(ghost){ model.remove(ghost); ghost = null; }
+    var m = window.LCBrickMesh(cur), y = m.position.y; m.position.y = y + (dropped ? 0.6 : 3);
+    model.add(m); dropping.push({ m: m, y: y, t0: performance.now(), h: dropped ? 0.6 : 3 });
+  }else click(true, run);
+  fit.i++;
+  setTimeout(function(){
+    busy = false;
+    if(fit.i >= fit.steps.length){ endFit(); return; }
+    if(three){ var nx = fit.steps[fit.i]; ghost = window.LCBrickMesh(nx, true); model.add(ghost); }
+    drawFit();
+  }, 380);
+}
+function endFit(){
+  if(!fit) return;
+  ship.equip[fit.slot] = fit.part; writeJ("b5.lchangar.ship.v1", ship);
+  fit = null; $("hgFit").hidden = true;
+  drawShip(); shelf(); doSpin();
+}
+var carry = null, plane = null, ray = null;
+function bindTray(b){
+  b.onclick = function(){ if(b._skip){ b._skip = false; return; } place(b); };
+  b.addEventListener("pointerdown", function(e){
+    if(!three || !model || busy || !fit) return;
+    carry = { btn: b, x0: e.clientX, y0: e.clientY, moved: 0, mesh: null, snap: false };
+    try{ b.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  b.addEventListener("pointermove", function(e){
+    if(!carry || carry.btn !== b) return;
+    carry.moved = Math.max(carry.moved, Math.abs(e.clientX - carry.x0) + Math.abs(e.clientY - carry.y0));
+    if(carry.moved < 8) return;
+    if(!carry.mesh){ carry.mesh = window.LCBrickMesh({ brick: b.getAttribute("data-brick"), colour: b.getAttribute("data-colour"), x: 0, y: 0, z: 0 }); model.add(carry.mesh); b.classList.add("lifted"); }
+    moveCarry(e);
+  });
+  b.addEventListener("pointerup", function(){
+    if(!carry || carry.btn !== b) return;
+    var c = carry; carry = null; b.classList.remove("lifted");
+    if(!c.mesh) return;
+    b._skip = true; setTimeout(function(){ b._skip = false; }, 400);
+    model.remove(c.mesh);
+    if(c.snap) place(b, true);
+  });
+  b.addEventListener("pointercancel", function(){ if(carry && carry.mesh) model.remove(carry.mesh); carry = null; b.classList.remove("lifted"); });
+}
+function moveCarry(e){
+  var cur = fit && fit.steps[fit.i]; if(!cur || !carry || !carry.mesh) return;
+  ray = ray || new THREE.Raycaster(); plane = plane || new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  var rect = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+  var PH = window.LCBrickPH || 0.4, gy = cur.y * PH, wp = new THREE.Vector3(0, gy, 0); model.localToWorld(wp); plane.constant = -wp.y;
+  var hit = new THREE.Vector3(); if(!ray.ray.intersectPlane(plane, hit)) return;
+  var lp = model.worldToLocal(hit.clone()), kk = window.LCBRICKS[carry.btn.getAttribute("data-brick")];
+  var x = lp.x - kk.w / 2, z = lp.z - kk.d / 2, near = Math.abs(x - cur.x) + Math.abs(z - cur.z) < 2.2;
+  carry.snap = near;
+  if(near) carry.mesh.position.set(cur.x, gy + 0.15, cur.z); else carry.mesh.position.set(x, gy + 1.2, z);
 }
 
 /* ---------- pictures for parts ---------- */
@@ -132,12 +252,14 @@ function openCrate(){
   [].forEach.call($("hgOffer").querySelectorAll("button"), function(b){
     b.onclick = function(){
       var o = offer[+b.getAttribute("data-i")];
-      ship.owned[o.key] = 1; ship.equip[o.slot] = o.part.id;
-      crates.opened += 1;
+      ship.owned[o.key] = 1; crates.opened += 1;
+      if(o.slot === "paint") ship.equip.paint = o.part.id;
       writeJ("b5.lchangar.ship.v1", ship); writeJ("b5.lchangar.crates.v1", crates);
       $("hgCover").hidden = true;
-      crateRow(); shelf(); drawShip(o.slot === "paint" ? null : o.slot);
-      if(o.slot === "paint") click();
+      crateRow(); shelf();
+      if(o.slot === "paint"){ drawShip(); doSpin(); click(true); }
+      else if(three) startFit(o.slot, o.part);
+      else { ship.equip[o.slot] = o.part.id; writeJ("b5.lchangar.ship.v1", ship); shelf(); }
     };
   });
   var card = $("hgCover").querySelector(".hg-card"); card.classList.remove("hg-crateopen"); void card.offsetWidth; card.classList.add("hg-crateopen");
@@ -146,29 +268,37 @@ function openCrate(){
 $("lchOpenCrate").onclick = openCrate;
 $("hgCover").addEventListener("click", function(e){ if(e.target === $("hgCover")) $("hgCover").hidden = true; });
 
-/* ---------- Do a chunk: always something ready ----------
-   A hangar activity he has started and not finished comes first; otherwise one he has not tried in the
-   hangar, from whichever subject has had the fewest hangar chunks. Its own saves, so it never changes
+/* ---------- pick a chunk: always something ready, in the subject he fancies ----------
+   One card per subject plus Surprise me. In each subject a hangar activity he has started and not
+   finished comes first, then one he has not tried in the hangar. Its own saves, so it never changes
    where he is in the day. */
-function nextChunk(){
-  var list = [];
-  ["maths", "english", "pillar"].forEach(function(s){ (PLAN[s] || []).forEach(function(it){ list.push({ id: it.id, title: it.title, subj: s }); }); });
-  function st(it){ return readJ("b5.lchangar.a2-" + it.id + ".v1", null); }
-  var started = list.filter(function(it){ var s = st(it); return s && s.summary && !s.summary.finished && (s.summary.chunksDone || s.answers && Object.keys(s.answers).length); });
+var SUBJ = ["maths", "english", "pillar"];
+function hst(it){ return readJ("b5.lchangar.a2-" + it.id + ".v1", null); }
+function nextIn(subj){
+  var list = (PLAN[subj] || []).map(function(it){ return { id: it.id, title: it.title, subj: subj }; });
+  if(!list.length) return null;
+  var started = list.filter(function(it){ var s = hst(it); return s && s.summary && !s.summary.finished && (s.summary.chunksDone || s.answers && Object.keys(s.answers).length); });
   if(started.length) return started[0];
-  var count = { maths: 0, english: 0, pillar: 0 };
-  list.forEach(function(it){ var s = st(it); if(s && s.summary) count[it.subj] += +s.summary.chunksDone || 0; });
-  var fresh = list.filter(function(it){ var s = st(it); return !(s && s.summary && s.summary.finished); });
+  var fresh = list.filter(function(it){ var s = hst(it); return !(s && s.summary && s.summary.finished); });
   if(!fresh.length) fresh = list;
-  fresh.sort(function(a, b){ return count[a.subj] - count[b.subj]; });
-  var low = fresh.filter(function(it){ return count[it.subj] === count[fresh[0].subj]; });
-  return low[(crates.earned * 7) % low.length];
+  return fresh[(crates.earned * 7) % fresh.length];
 }
-var nx = nextChunk();
-if(nx){
-  $("lchChunk").href = "/lc-home-irxefim/h-" + nx.id + ".html";
-  $("lchChunkFor").textContent = nx.title + " (" + D.SUBJ_NAME[nx.subj] + ")";
-}
+var ICON = {
+  maths: '<svg viewBox="0 0 54 54" aria-hidden="true"><rect x="4" y="4" width="46" height="46" fill="#007291" stroke="#12304a" stroke-width="2.5"/><path d="M14 18h10M19 13v10M31 18h10M14 36l8-8M22 36l-8-8M31 33h10M31 39h10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  english: '<svg viewBox="0 0 54 54" aria-hidden="true"><rect x="4" y="4" width="46" height="46" fill="#ef7724" stroke="#12304a" stroke-width="2.5"/><path d="M12 38l8-22 8 22M15 31h10" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="37" cy="33" r="5.5" stroke="#fff" stroke-width="3.5" fill="none"/><path d="M42.5 27v11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  pillar: '<svg viewBox="0 0 54 54" aria-hidden="true"><rect x="4" y="4" width="46" height="46" fill="#f4c430" stroke="#12304a" stroke-width="2.5"/><circle cx="27" cy="27" r="15" stroke="#12304a" stroke-width="3" fill="none"/><path d="M27 15l5 12-5 12-5-12z" fill="#12304a"/></svg>',
+  any: '<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M8 22l19-9 19 9v22l-19 9-19-9z" fill="#c99a5b" stroke="#12304a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 22l19 9 19-9M27 31v22" fill="none" stroke="#12304a" stroke-width="2.5"/><text x="27" y="27" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="16" fill="#12304a">?</text></svg>'
+};
+(function(){
+  var picks = SUBJ.map(nextIn).filter(Boolean), out = "";
+  picks.forEach(function(it){
+    out += '<a class="hg-pick" data-subj="' + it.subj + '" href="/lc-home-irxefim/h-' + it.id + '.html">' + ICON[it.subj] +
+      '<span><b>' + D.SUBJ_NAME[it.subj] + '</b><small>' + it.title + '</small></span></a>';
+  });
+  var any = picks.length ? picks[(crates.earned * 5 + crates.opened) % picks.length] : null;
+  if(any) out += '<a class="hg-pick any" id="lchChunk" href="/lc-home-irxefim/h-' + any.id + '.html">' + ICON.any + '<span><b>Surprise me</b></span></a>';
+  $("hgPicks").innerHTML = out;
+})();
 
 /* ---------- for grown ups: extra chunks this week ---------- */
 (function(){
@@ -183,5 +313,7 @@ initThree();
 drawShip();
 shelf();
 crateRow();
-window.LCHangarPage = { ready: true, open: openCrate };
+window.LCHangarPage = { ready: true, open: openCrate,
+  equipped: function(){ return Object.keys(ship.equip).filter(function(k){ return k !== "paint"; }).length; },
+  fitAt: function(){ return fit ? fit.i : -1; } };
 })();
