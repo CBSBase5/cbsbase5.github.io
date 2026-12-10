@@ -18,7 +18,7 @@ var synth = window.speechSynthesis;
 if(!synth || !window.SpeechSynthesisUtterance) return;
 /* the speaking itself is done by /data/b5speak.js (sturdier on school Chromebooks) */
 if(!window.B5Speak && !document.querySelector('script[src^="/data/b5speak.js"]')){
-  var sp = document.createElement("script"); sp.src = "/data/b5speak.js?v=2"; (document.head || document.documentElement).appendChild(sp);
+  var sp = document.createElement("script"); sp.src = "/data/b5speak.js?v=3"; (document.head || document.documentElement).appendChild(sp);
 }
 var KEY = "b5.lc.read.v1";
 var on = false;

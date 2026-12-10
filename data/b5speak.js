@@ -45,7 +45,7 @@ function whenVoices(fn){
 }
 
 /* the best voice: on the device first, British first */
-function pick(localOnly){
+function pickLocal(localOnly){
   var en = voices.filter(function(v){ return /^en/i.test(v.lang); });
   var tests = [
     function(v){ return v.localService && /en[-_]GB/i.test(v.lang); },
@@ -54,6 +54,35 @@ function pick(localOnly){
   if(!localOnly) tests.push(function(v){ return /en[-_]GB/i.test(v.lang); }, function(){ return true; });
   for(var i = 0; i < tests.length; i++){ var f = en.filter(tests[i])[0]; if(f) return f; }
   return null;
+}
+/* Nicer voices (Dec 2026, LC at home): a page that sets window.B5SPEAK_NICE prefers the most natural
+   sounding English voice the device has (Edge's Natural voices, Apple's Premium and Enhanced voices,
+   Google's UK voices), British first. window.B5SPEAK_KEY names a localStorage key holding a voice the
+   person picked, which wins when it is on the device. School pages are unchanged: device voice first. */
+function score(v){
+  var n = v.name || "", s = 0;
+  if(/en[-_]GB/i.test(v.lang)) s += 40; else if(/en[-_](IE|AU|NZ)/i.test(v.lang)) s += 20; else if(/en[-_]US/i.test(v.lang)) s += 10;
+  if(/natural|neural/i.test(n)) s += 50;
+  else if(/premium/i.test(n)) s += 48;
+  else if(/enhanced/i.test(n)) s += 44;
+  else if(/^Google/i.test(n)) s += 35;
+  else if(/^(Daniel|Kate|Serena|Stephanie|Oliver|Martha|Arthur)\b/i.test(n)) s += 25;
+  if(/compact|espeak|robot|zarvox|bad news|bells|bubbles|whisper|trinoids|albert|jester|organ|superstar|wobble|cellos|boing/i.test(n)) s -= 80;
+  return s;
+}
+function ranked(){
+  return voices.filter(function(v){ return /^en/i.test(v.lang); }).slice().sort(function(a, b){ return score(b) - score(a); });
+}
+function chosen(){
+  var k = window.B5SPEAK_KEY, name = null;
+  if(!k) return null;
+  try{ name = (window.localStorage || localStorage).getItem(k); }catch(e){ name = null; }
+  if(!name) return null;
+  return voices.filter(function(v){ return v.name === name; })[0] || null;
+}
+function pick(localOnly){
+  if(localOnly || !window.B5SPEAK_NICE) return pickLocal(localOnly);
+  return chosen() || ranked()[0] || pickLocal(false);
 }
 
 /* sentences, joined up to about 180 characters a piece */
@@ -139,6 +168,9 @@ function say(text, opts){
 window.B5Speak = {
   ok: OK,
   say: say,
+  pick: function(){ load(); return pick(false); },
+  voices: function(){ load(); return window.B5SPEAK_NICE ? ranked() : voices.filter(function(v){ return /^en/i.test(v.lang); }); },
+  ready: function(fn){ if(OK) whenVoices(fn); else fn(); },
   stop: stop,
   busy: function(){ return !!current; }
 };

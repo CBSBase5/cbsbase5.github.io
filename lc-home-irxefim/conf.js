@@ -16,6 +16,9 @@ window.HQ = {
   helpers: ["On my own", "With a grown up at home"],
   note: "This goes in today's message to Jay when you send it."
 };
+/* reading voice: the most natural English voice on the device (British first), or the one a grown up picked */
+window.B5SPEAK_NICE = true;
+window.B5SPEAK_KEY = "b5.lchome.voice.v1";
 /* read it to me starts switched on the first time this device opens the page; after that it is LC's choice */
 (function(){
   try{

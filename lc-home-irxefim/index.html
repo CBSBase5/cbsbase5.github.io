@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<script src="/lc-home-irxefim/conf.js?v=3"></script>
+<script src="/lc-home-irxefim/conf.js?v=4"></script>
 <link rel="stylesheet" href="/lc-home-irxefim/home.css?v=3">
 <style>
 /* ==========================================================
@@ -94,6 +94,9 @@ body{margin:0}
 #lchTints{display:grid;grid-template-columns:repeat(3,48px);gap:8px}
 #lchTints button{width:48px;height:48px;border:2px solid var(--ink);padding:0;cursor:pointer}
 #lchTints button[aria-pressed=true]{outline:4px solid var(--orange);outline-offset:2px}
+.voicerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#lchVoice{font:700 1rem/1.2 var(--body);padding:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);max-width:220px;border-radius:0}
+#lchVoiceTry{font:700 1rem/1 var(--body);padding:11px 14px;border:2px solid var(--ink);background:var(--sheet);color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}
 
 /* the first time tour: a spotlight on one part of the page and a booklet call out */
 #lchTourAgain{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--ink);background:var(--sheet);color:var(--ink);box-shadow:0 3px 0 var(--ink);font:800 1.2rem/1 var(--num);cursor:pointer}
@@ -183,7 +186,10 @@ body{margin:0}
       <p class="lh-msg" id="lchMsg" role="status"></p>
       <details><summary>See the message</summary><textarea id="lchMail" readonly></textarea></details>
     </div>
-    <div class="tintrow"><h3>Page colour</h3><div id="lchTints"></div></div>
+    <div class="tintrow"><h3>Page colour</h3><div id="lchTints"></div>
+      <h3 style="margin-top:20px">Reading voice</h3>
+      <div class="voicerow"><select id="lchVoice" aria-label="Reading voice"></select><button type="button" id="lchVoiceTry">Try it</button></div>
+    </div>
   </section>
 </div>
 
@@ -448,6 +454,33 @@ if(!seen) setTimeout(open, 350);
 window.LCTour = { get length(){ return steps.length || STEPS.length; }, at: function(){ return at; }, open: open };
 })();
 </script>
-<script src="/lc/readaloud.js?v=2"></script>
+<script src="/data/b5speak.js?v=3"></script>
+<script>
+/* LC at home: pick the reading voice. The best sounding voices on this device come first;
+   the choice is saved on the device (b5.lchome.voice.v1) and used everywhere on LC's pages. */
+(function(){
+"use strict";
+var sel = document.getElementById("lchVoice"), KEY = window.B5SPEAK_KEY;
+if(!sel || !window.B5Speak || !window.B5Speak.ok){ if(sel) sel.parentNode.style.display = "none"; return; }
+function nice(v){
+  var n = v.name.replace(/^(Microsoft|Google|Apple)\s+/i, "").replace(/\s*Online\s*\(Natural\)/i, "").replace(/\s*-\s*English.*$/i, "").replace(/\s*\(.*?\)\s*$/, function(m){ return /premium|enhanced/i.test(m) ? m : ""; });
+  var where = /GB/i.test(v.lang) ? "UK" : /US/i.test(v.lang) ? "US" : /IE/i.test(v.lang) ? "Ireland" : /AU/i.test(v.lang) ? "Australia" : v.lang;
+  return n.trim() + " (" + where + ")";
+}
+function fill(){
+  var list = B5Speak.voices().slice(0, 8), mine = null;
+  try{ mine = localStorage.getItem(KEY); }catch(e){}
+  var best = B5Speak.pick();
+  sel.innerHTML = list.map(function(v){ return '<option value="' + v.name.replace(/"/g, "&quot;") + '">' + nice(v) + '</option>'; }).join("");
+  sel.value = mine && list.some(function(v){ return v.name === mine; }) ? mine : (best ? best.name : "");
+  if(!list.length) sel.parentNode.style.display = "none";
+}
+B5Speak.ready(fill);
+try{ speechSynthesis.addEventListener("voiceschanged", fill); }catch(e){}
+sel.onchange = function(){ try{ localStorage.setItem(KEY, sel.value); }catch(e){} B5Speak.say("Hi LC. This is how I sound."); };
+document.getElementById("lchVoiceTry").onclick = function(){ B5Speak.say("Hi LC. This is how I sound."); };
+})();
+</script>
+<script src="/lc/readaloud.js?v=3"></script>
 </body>
 </html>
