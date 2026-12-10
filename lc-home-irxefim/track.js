@@ -45,31 +45,31 @@ try{
 /* ---------- 2 and 3. the Home button and the bag note ---------- */
 var css = d.createElement("style");
 css.textContent =
-  ".lch-home{position:fixed;right:14px;bottom:14px;z-index:2147482400;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;" +
-    "background:#fffdf8;color:#0a2f38;border:3px solid #007291;box-shadow:0 4px 0 #0a2f38;font:700 1.05rem/1 'Atkinson Hyperlegible',Verdana,sans-serif;text-decoration:none}" +
-  ".lch-home svg{width:40px;height:40px}" +
-  ".lch-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:2147482600;width:min(92vw,420px);background:#fffdf8;color:#0a2f38;" +
-    "border:3px solid #ef7724;border-radius:22px 18px 24px 16px;box-shadow:0 8px 24px rgba(10,47,56,.25);padding:16px 18px;display:flex;gap:14px;align-items:center;" +
-    "font:700 1.15rem/1.4 'Atkinson Hyperlegible',Verdana,sans-serif;animation:lchUp .5s ease}" +
+  ".lch-home{position:fixed;right:14px;bottom:14px;z-index:2147482400;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;" +
+    "background:#f4f8fb;color:#12304a;border:2px solid #12304a;box-shadow:0 4px 0 #12304a;font:800 1.4rem/1 'Barlow Condensed','Arial Narrow',sans-serif;text-decoration:none}" +
+  ".lch-home svg{width:44px;height:44px}" +
+  ".lch-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:2147482600;width:min(92vw,440px);background:#f4f8fb;color:#12304a;" +
+    "border:2px solid #12304a;box-shadow:8px 8px 0 #8fa9bb;padding:14px 16px;display:flex;gap:14px;align-items:center;" +
+    "font:800 1.5rem/1.2 'Barlow Condensed','Arial Narrow',sans-serif;animation:lchUp .4s ease}" +
   ".lch-toast svg{width:64px;height:64px;flex:none}" +
-  ".lch-toast .lch-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}" +
-  ".lch-toast a,.lch-toast button{font:inherit;font-size:1rem;border-radius:999px;padding:9px 16px;border:3px solid #007291;cursor:pointer;text-decoration:none}" +
-  ".lch-toast a{background:#007291;color:#fffdf8}.lch-toast button{background:#fffdf8;color:#007291}" +
-  "@keyframes lchUp{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}" +
-  ".lch-mic{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 14px 8px 10px;border-radius:999px;border:3px solid #007291;background:#fffdf8;color:#007291;" +
+  ".lch-toast .lch-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}" +
+  ".lch-toast a,.lch-toast button{font:700 1.05rem/1 'Atkinson Hyperlegible',Verdana,sans-serif;padding:10px 16px;border:2px solid #12304a;box-shadow:0 3px 0 #12304a;cursor:pointer;text-decoration:none}" +
+  ".lch-toast a{background:#ef7724;color:#fff}.lch-toast button{background:#f4f8fb;color:#12304a}" +
+  "@keyframes lchUp{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}" +
+  ".lch-mic{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 14px 8px 10px;border:2px solid #12304a;background:#f4f8fb;color:#12304a;box-shadow:0 3px 0 #12304a;" +
     "font:700 1rem/1 'Atkinson Hyperlegible',Verdana,sans-serif;cursor:pointer}" +
-  ".lch-mic svg{width:22px;height:22px}.lch-mic.on{background:#007291;color:#fffdf8}" +
+  ".lch-mic svg{width:22px;height:22px}.lch-mic.on{background:#007291;color:#fff}" +
   "@media (prefers-reduced-motion:reduce){.lch-toast{animation:none}}";
 (d.head || d.documentElement).appendChild(css);
 
-var BAG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22h36l4 34H10z" fill="#ef7724" stroke="#0a2f38" stroke-width="3" stroke-linejoin="round"/>' +
-  '<path d="M24 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#0a2f38" stroke-width="3"/><rect x="22" y="34" width="20" height="12" rx="2" fill="#007291"/>' +
-  '<circle cx="27" cy="34" r="3" fill="#007291"/><circle cx="37" cy="34" r="3" fill="#007291"/></svg>';
+var BAG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22h36l4 34H10z" fill="#ef7724" stroke="#12304a" stroke-width="3" stroke-linejoin="round"/>' +
+  '<path d="M24 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#12304a" stroke-width="3"/></svg>';
 function ring(frac){
-  var r = 15, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
-  return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="' + r + '" fill="#fef8f4" stroke="#e3ddd2" stroke-width="6"/>' +
-    '<circle cx="20" cy="20" r="' + r + '" fill="none" stroke="#007291" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 20 20)"/>' +
-    '<path d="M13 22l7-6 7 6v6h-14z" fill="#ef7724"/></svg>';
+  /* a brick that fills from the bottom as today's three hours add up */
+  var f = Math.max(0, Math.min(1, frac)), h = 26 * f;
+  return '<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="12" width="34" height="26" fill="#f4f8fb" stroke="#12304a" stroke-width="2"/>' +
+    '<rect x="6" y="' + (37 - h).toFixed(1) + '" width="32" height="' + h.toFixed(1) + '" fill="#007291"/>' +
+    '<rect x="9" y="6" width="9" height="7" fill="#f4f8fb" stroke="#12304a" stroke-width="2"/><rect x="26" y="6" width="9" height="7" fill="#f4f8fb" stroke="#12304a" stroke-width="2"/></svg>';
 }
 var homeBtn = null;
 function mountHome(){
@@ -94,7 +94,7 @@ function refresh(day){
   if(lastFree !== null && free > lastFree && d.body){
     toast(BAG + '<div>A bag of bricks is ready.<div class="lch-row"><a href="/lc-home-irxefim/port.html">Build now</a><button type="button">Keep going</button></div></div>');
   }else if(lastTotal !== null && lastTotal < D.DAY_GOAL && tot >= D.DAY_GOAL && d.body){
-    toast(ring(1) + '<div>That is your three hours. Brilliant.<div class="lch-row"><a href="/lc-home-irxefim/">Home</a><button type="button">Keep going</button></div></div>');
+    toast(ring(1) + '<div>Today is built. Three hours.<div class="lch-row"><a href="/lc-home-irxefim/">Home</a><button type="button">Keep going</button></div></div>');
   }
   lastFree = free; lastTotal = tot;
 }

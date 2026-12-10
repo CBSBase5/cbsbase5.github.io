@@ -57,7 +57,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="icon" href="/lc-home-irxefim/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <script src="/lc-home-irxefim/conf.js?v={v_conf}"></script>
 <link rel="stylesheet" href="/egw/egw.css?v={v_egwcss}">
 <link rel="stylesheet" href="/data/a2/a2.css?v={v_a2css}">

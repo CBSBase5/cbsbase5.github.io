@@ -69,23 +69,23 @@ function brickSVG(key, colour){
     return '<svg viewBox="' + vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + side.toFixed(1) + ' ' + (side / 1.15).toFixed(1) + '" aria-hidden="true">' + inner + '</svg>';
   }
   var ox = -w / 2, oz = -d / 2, oy = -h / 2 + 0.2;
-  function poly(pts, fill){ return '<polygon points="' + pts.map(function(p){ return P(p[0] + ox, p[1] + oy, p[2] + oz).join(","); }).join(" ") + '" fill="' + fill + '" stroke="#0a2f38" stroke-width="1.6" stroke-linejoin="round"/>'; }
+  function poly(pts, fill){ return '<polygon points="' + pts.map(function(p){ return P(p[0] + ox, p[1] + oy, p[2] + oz).join(","); }).join(" ") + '" fill="' + fill + '" stroke="#12304a" stroke-width="1.6" stroke-linejoin="round"/>'; }
   var out = "", top = shade(col, 0.28), right = col, left = shade(col, -0.22);
   if(colour === "glass"){ top = "#e8f7fb"; right = "#bfe6ef"; left = "#9fd3e0"; }
   function stud(x, z, y){
     var a = P(x + ox, y + oy, z + oz), r = s * 2.2 * 0.32;
-    return '<ellipse cx="' + a[0] + '" cy="' + (+a[1] + 2) + '" rx="' + (r * 1.15).toFixed(1) + '" ry="' + (r * 0.62).toFixed(1) + '" fill="' + left + '" stroke="#0a2f38" stroke-width="1.2"/>' +
-      '<ellipse cx="' + a[0] + '" cy="' + (+a[1] - 1) + '" rx="' + (r * 1.15).toFixed(1) + '" ry="' + (r * 0.62).toFixed(1) + '" fill="' + top + '" stroke="#0a2f38" stroke-width="1.2"/>';
+    return '<ellipse cx="' + a[0] + '" cy="' + (+a[1] + 2) + '" rx="' + (r * 1.15).toFixed(1) + '" ry="' + (r * 0.62).toFixed(1) + '" fill="' + left + '" stroke="#12304a" stroke-width="1.2"/>' +
+      '<ellipse cx="' + a[0] + '" cy="' + (+a[1] - 1) + '" rx="' + (r * 1.15).toFixed(1) + '" ry="' + (r * 0.62).toFixed(1) + '" fill="' + top + '" stroke="#12304a" stroke-width="1.2"/>';
   }
   if(k.kind === "round" || k.kind === "cone" || k.kind === "dish"){
     var c0 = P(ox + w / 2, oy, oz + d / 2), c1 = P(ox + w / 2, oy + h, oz + d / 2), rx = s * 2.2 * (w * 0.5) * 0.95, ry = rx * 0.55;
     X0 = Math.min(X0, c0[0] - rx); X1 = Math.max(X1, +c0[0] + rx); Y1 = Math.max(Y1, +c0[1] + ry); Y0 = Math.min(Y0, c1[1] - ry - 4);
     if(k.kind === "cone"){
-      out += '<path d="M' + (c0[0] - rx) + ' ' + c0[1] + ' L' + c1[0] + ' ' + (c1[1] - 4) + ' L' + (+c0[0] + rx) + ' ' + c0[1] + ' A' + rx + ' ' + ry + ' 0 0 1 ' + (c0[0] - rx) + ' ' + c0[1] + 'Z" fill="' + right + '" stroke="#0a2f38" stroke-width="1.6"/>';
+      out += '<path d="M' + (c0[0] - rx) + ' ' + c0[1] + ' L' + c1[0] + ' ' + (c1[1] - 4) + ' L' + (+c0[0] + rx) + ' ' + c0[1] + ' A' + rx + ' ' + ry + ' 0 0 1 ' + (c0[0] - rx) + ' ' + c0[1] + 'Z" fill="' + right + '" stroke="#12304a" stroke-width="1.6"/>';
     }else{
       if(k.kind === "dish") rx *= 1.05;
-      out += '<path d="M' + (c0[0] - rx) + ' ' + c0[1] + ' L' + (c1[0] - rx) + ' ' + c1[1] + ' L' + (+c1[0] + rx) + ' ' + c1[1] + ' L' + (+c0[0] + rx) + ' ' + c0[1] + ' A' + rx + ' ' + ry + ' 0 0 1 ' + (c0[0] - rx) + ' ' + c0[1] + 'Z" fill="' + right + '" stroke="#0a2f38" stroke-width="1.6"/>' +
-        '<ellipse cx="' + c1[0] + '" cy="' + c1[1] + '" rx="' + rx + '" ry="' + ry + '" fill="' + top + '" stroke="#0a2f38" stroke-width="1.6"/>';
+      out += '<path d="M' + (c0[0] - rx) + ' ' + c0[1] + ' L' + (c1[0] - rx) + ' ' + c1[1] + ' L' + (+c1[0] + rx) + ' ' + c1[1] + ' L' + (+c0[0] + rx) + ' ' + c0[1] + ' A' + rx + ' ' + ry + ' 0 0 1 ' + (c0[0] - rx) + ' ' + c0[1] + 'Z" fill="' + right + '" stroke="#12304a" stroke-width="1.6"/>' +
+        '<ellipse cx="' + c1[0] + '" cy="' + c1[1] + '" rx="' + rx + '" ry="' + ry + '" fill="' + top + '" stroke="#12304a" stroke-width="1.6"/>';
       if(k.kind === "round") out += stud(0.5, 0.5, h);
     }
     return svgOf(out);
@@ -102,20 +102,20 @@ function brickSVG(key, colour){
   out += poly([[0, h, 0], [w, h, 0], [w, h, d], [0, h, d]], top);
   if(k.kind === "face"){
     var e1 = P(ox + w * 0.33, oy + h * 0.62, oz + d), e2 = P(ox + w * 0.67, oy + h * 0.62, oz + d);
-    out += '<circle cx="' + e1[0] + '" cy="' + e1[1] + '" r="3.4" fill="#0a2f38"/><circle cx="' + e2[0] + '" cy="' + e2[1] + '" r="3.4" fill="#0a2f38"/>';
+    out += '<circle cx="' + e1[0] + '" cy="' + e1[1] + '" r="3.4" fill="#12304a"/><circle cx="' + e2[0] + '" cy="' + e2[1] + '" r="3.4" fill="#12304a"/>';
   }
   if(k.kind === "window"){
     var g1 = P(ox + w, oy + h * 0.8, oz + 0.3), g2 = P(ox + w, oy + h * 0.3, oz + d * 0.6);
-    out += '<path d="M' + g1.join(" ") + 'L' + g2.join(" ") + '" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/>';
+    out += '<path d="M' + g1.join(" ") + 'L' + g2.join(" ") + '" stroke="#f4f8fb" stroke-width="3" stroke-linecap="round"/>';
   }
   if(k.kind !== "window") for(var x = 0; x < w; x++) for(var z = 0; z < d; z++) out += stud(x + 0.5, z + 0.5, h);
   Y0 -= 3;
   return svgOf(out);
 }
 function bagSVG(n){
-  return '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M7 11h20l2 19H5z" fill="#ef7724" stroke="#0a2f38" stroke-width="2" stroke-linejoin="round"/>' +
-    '<path d="M12 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#0a2f38" stroke-width="2"/>' +
-    '<text x="17" y="26" text-anchor="middle" font-family="Archivo,Verdana,sans-serif" font-weight="800" font-size="11" fill="#fffdf8">' + n + '</text></svg>';
+  return '<svg viewBox="0 0 46 54" aria-hidden="true"><path d="M7 17h32l4 34H3z" fill="#ef7724" stroke="#12304a" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M15 17v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#12304a" stroke-width="2.4"/>' +
+    '<text x="23" y="44" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="19" fill="#fff">' + n + '</text></svg>';
 }
 
 /* ---------- Three.js ---------- */
@@ -129,7 +129,8 @@ function mat(colour){
     new THREE.MeshLambertMaterial({ color: COL[colour] || "#888888" });
   return (matCache[colour] = m);
 }
-var studGeo = null;
+var studGeo = null, inkMat = null;
+function INKLINE(){ return inkMat || (inkMat = new THREE.LineBasicMaterial({ color: "#12304a" })); }
 function brickMesh(step, ghostly){
   var k = BR[step.brick], w = k.w * U, d = k.d * U, h = k.h * PH, g = new THREE.Group();
   var m = ghostly ? new THREE.MeshBasicMaterial({ color: "#ffc94a", transparent: true, opacity: 0.35, depthWrite: false }) : mat(step.colour);
@@ -148,6 +149,11 @@ function brickMesh(step, ghostly){
     body.position.set(w / 2, h / 2, d / 2);
   }
   g.add(body);
+  /* booklet line art: every brick gets an ink outline */
+  if(!ghostly && k.kind !== "round" && k.kind !== "cone" && k.kind !== "dish"){
+    var ol = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 30), INKLINE());
+    ol.position.copy(body.position); g.add(ol);
+  }
   if(ghostly){
     var edges = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), new THREE.LineBasicMaterial({ color: "#ef7724" }));
     edges.position.copy(body.position); g.add(edges);
@@ -193,16 +199,10 @@ function initThree(){
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   $("lcpStage").appendChild(renderer.domElement);
   scene = new THREE.Scene();
-  scene.background = new THREE.Color("#0d2a3a");
+  scene.background = new THREE.Color("#d6e4ee");
   camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
-  scene.add(new THREE.HemisphereLight(0xfff6e8, 0x1e5568, 0.95));
-  var sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(8, 14, 10); scene.add(sun);
-  var stars = new THREE.Group(), sg = new THREE.SphereGeometry(0.08, 6, 6), smat = new THREE.MeshBasicMaterial({ color: 0xfffdf8 });
-  for(var i = 0; i < 160; i++){
-    var a = i * 2.399, r = 60 + (i % 7) * 6, sp = new THREE.Mesh(sg, smat);
-    sp.position.set(Math.cos(a) * r, 8 + (i * 37 % 50), Math.sin(a) * r - 10); stars.add(sp);
-  }
-  scene.add(stars);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa9bb, 0.62));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(8, 14, 10); scene.add(sun);
   window.addEventListener("resize", size); size();
   return true;
 }
@@ -233,7 +233,7 @@ function showBuild(){
     var b = model.userData.b;
     model.position.set(-b.cx, 0, -b.cz);
     pivot.add(model);
-    var base = new THREE.Mesh(new THREE.CylinderGeometry(b.size * 0.75, b.size * 0.8, 0.3, 40), new THREE.MeshLambertMaterial({ color: "#163d4a" }));
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(b.size * 0.75, b.size * 0.8, 0.3, 40), new THREE.MeshLambertMaterial({ color: "#f4f8fb" }));
     base.position.y = -0.16; pivot.add(base);
     frameOn({ cx: 0, cz: 0, y1: b.y1, size: b.size });
     placeGhost();
@@ -249,7 +249,8 @@ function placeGhost(){
 var seed = 0;
 function drawStep(){
   var s = curStep(); if(!s) return;
-  $("lcpCall").innerHTML = brickSVG(s.brick, s.colour);
+  $("lcpCall").innerHTML = brickSVG(s.brick, s.colour) + "<b>1x</b>";
+  $("lcpStepNo").textContent = String(st.at.step + 1);
   seed = st.at.set * 31 + st.at.bag * 7 + st.at.step;
   var tray = window.LCTray(s, seed);
   $("lcpTray").innerHTML = tray.map(function(t){
@@ -296,7 +297,7 @@ function advance(){
 }
 function toast(html){
   var t = document.createElement("div"); t.className = "lcp-toast"; t.innerHTML = html;
-  var svg = t.querySelector("svg"); if(svg){ svg.style.width = "30px"; svg.style.height = "30px"; svg.style.verticalAlign = "middle"; }
+  var svg = t.querySelector("svg"); if(svg){ svg.style.width = "34px"; svg.style.height = "40px"; }
   document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 1800);
 }
 var lifting = null;
@@ -318,13 +319,12 @@ function photo(set){
   /* the photo is taken from the model as it was finished, before it lifts off */
   var c = document.createElement("canvas"); c.width = 900; c.height = 640;
   var x = c.getContext("2d");
-  x.fillStyle = "#fef8f4"; x.fillRect(0, 0, 900, 640);
-  x.fillStyle = "#0d2a3a"; x.fillRect(30, 30, 840, 480);
+  x.fillStyle = "#f4f8fb"; x.fillRect(0, 0, 900, 640);
+  x.fillStyle = "#d6e4ee"; x.fillRect(30, 30, 840, 480); x.strokeStyle = "#12304a"; x.lineWidth = 4; x.strokeRect(30, 30, 840, 480);
   if(shot) x.drawImage(shot, 30, 30, 840, 480);
-  x.fillStyle = "#0a2f38"; x.font = "800 40px Archivo, Verdana, sans-serif"; x.fillText(set.name, 40, 575);
-  x.font = "28px 'Atkinson Hyperlegible', Verdana, sans-serif"; x.fillStyle = "#35545c";
-  x.fillText("Built by LC, " + D.niceDate(D.dayKey(new Date())), 40, 615);
-  x.fillStyle = "#ef7724"; x.fillRect(740, 560, 120, 12);
+  x.fillStyle = "#12304a"; x.font = "800 52px 'Barlow Condensed', 'Arial Narrow', sans-serif"; x.fillText(set.name, 32, 580);
+  x.font = "26px 'Atkinson Hyperlegible', Verdana, sans-serif"; x.fillStyle = "#3d5a70";
+  x.fillText("Built by LC, " + D.niceDate(D.dayKey(new Date())), 34, 618);
   return c.toDataURL("image/png");
 }
 function grabShot(){
@@ -348,13 +348,13 @@ function showPort(){
     if(pivot){ scene.remove(pivot); pivot = null; model = null; }
     if(port) scene.remove(port);
     port = new THREE.Group(); ships = [];
-    var ground = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 1, 48), new THREE.MeshLambertMaterial({ color: "#163d4a" }));
+    var ground = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 1, 48), new THREE.MeshLambertMaterial({ color: "#9fb9ca" }));
     ground.position.y = -0.5; port.add(ground);
     var all = SETS.filter(function(s){ return !s.secret || st.secret; });
     var cols = camera.aspect < 0.8 ? 2 : 5, gap = 16, rows = Math.ceil(all.length / cols);
     all.forEach(function(set, i){
       var px = ((i % cols) - (cols - 1) / 2) * gap, pz = Math.floor(i / cols) * -gap;
-      var pad = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.4, 0.4, 32), new THREE.MeshLambertMaterial({ color: st.done.indexOf(set.id) >= 0 ? "#ef7724" : "#2f5866" }));
+      var pad = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.4, 0.4, 32), new THREE.MeshLambertMaterial({ color: st.done.indexOf(set.id) >= 0 ? "#ef7724" : "#dbe7ef" }));
       pad.position.set(px, 0.2, pz); port.add(pad);
       if(st.done.indexOf(set.id) >= 0){
         var g = modelGroup(set, 99, 0), b = g.userData.b, sc = Math.min(1, 9 / b.size);
@@ -371,9 +371,9 @@ function showPort(){
   var free = D.bagsFree(D.load(D.dayKey(new Date())));
   var idle = $("lcpIdle"); idle.hidden = false;
   if(LOOK || !curSet()){
-    idle.innerHTML = '<p>' + st.done.length + (st.done.length === 1 ? " ship" : " ships") + ' parked</p>' + (free && curSet() ? '<a class="lcp-go" href="/lc-home-irxefim/port.html">' + bagSVG(free).replace('viewBox', 'style="width:46px;height:46px" viewBox') + 'Open a bag</a>' : "");
+    idle.innerHTML = '<p>' + st.done.length + (st.done.length === 1 ? " ship" : " ships") + ' parked</p>' + (free && curSet() ? '<a class="lcp-go" href="/lc-home-irxefim/port.html">' + bagSVG(free) + 'Open a bag</a>' : "");
   }else if(free){
-    idle.innerHTML = '<button class="lcp-go" type="button" id="lcpOpen">' + bagSVG(free).replace('viewBox', 'style="width:50px;height:50px" viewBox') + 'Open a bag</button>';
+    idle.innerHTML = '<button class="lcp-go" type="button" id="lcpOpen">' + bagSVG(free) + 'Open a bag</button>';
     $("lcpOpen").onclick = openBag;
   }else{
     var day = D.load(D.dayKey(new Date())), tot = D.total(day);
@@ -391,10 +391,11 @@ function openBag(){
 
 /* ---------- the break clock: a ring that empties, no numbers ---------- */
 function ring(){
-  var left = Math.max(0, st.breakEnds - Date.now()), f = left / BREAK_MS, r = 24, c = 2 * Math.PI * r;
-  $("lcpRing").innerHTML = '<circle cx="29" cy="29" r="' + r + '" fill="#fffdf8" stroke="#e3ddd2" stroke-width="7"/>' +
-    '<circle cx="29" cy="29" r="' + r + '" fill="none" stroke="#20adca" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 29 29)"/>' +
-    '<path d="M29 14q6 6 6 15v4h-12v-4q0-9 6-15z" fill="#007291"/>';
+  /* five minutes shown as a brick that empties from the top: no numbers */
+  var left = Math.max(0, st.breakEnds - Date.now()), f = left / BREAK_MS, h = 38 * f;
+  $("lcpRing").innerHTML = '<rect x="6" y="16" width="48" height="40" fill="#f4f8fb" stroke="#12304a" stroke-width="2.5"/>' +
+    '<rect x="7.5" y="' + (54.5 - h).toFixed(1) + '" width="45" height="' + h.toFixed(1) + '" fill="#20adca"/>' +
+    '<rect x="12" y="7" width="12" height="10" fill="#f4f8fb" stroke="#12304a" stroke-width="2.5"/><rect x="36" y="7" width="12" height="10" fill="#f4f8fb" stroke="#12304a" stroke-width="2.5"/>';
 }
 var wasBuilding = false;
 function tick(){

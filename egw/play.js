@@ -166,18 +166,18 @@ SCENES.lc = function(){
 /* LC at home: a quiet night sky over a landing pad; a small rocket lifts off for a right answer,
    and in a boss round the beacon on the pad blinks slowly. Nothing sudden, nothing spooky. */
 SCENES.sp = function(){
-  return '<defs><linearGradient id="hpSpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a3a"/><stop offset="1" stop-color="#1e5568"/></linearGradient></defs>' +
-    '<rect width="760" height="110" fill="url(#hpSpS)"/>' +
-    rep(26, function(i){ return '<circle class="hp-star" cx="' + ((i * 97) % 760) + '" cy="' + (6 + (i * 37) % 56) + '" r="' + (i % 3 ? 1.2 : 1.8) + '" fill="#fffdf8" opacity="' + (0.4 + (i % 4) * 0.15) + '"/>'; }) +
-    '<circle cx="640" cy="30" r="16" fill="#fef8f4" opacity=".85"/><circle cx="634" cy="26" r="3" fill="#e8dccf"/><circle cx="646" cy="35" r="2" fill="#e8dccf"/>' +
-    '<path d="M0 86Q120 72 260 84T520 80T760 86V110H0Z" fill="#163d4a"/>' +
-    '<rect x="300" y="88" width="160" height="10" rx="4" fill="#ef7724"/><rect x="316" y="98" width="10" height="12" fill="#0a2f38"/><rect x="434" y="98" width="10" height="12" fill="#0a2f38"/>' +
-    '<g class="hp-b"><circle class="hp-beacon" cx="460" cy="84" r="4" fill="#ffd23f"/></g>' +
-    '<rect x="120" y="58" width="34" height="30" rx="4" fill="#007291"/><rect x="128" y="64" width="18" height="10" rx="2" fill="#bfe6ef"/><rect x="134" y="44" width="6" height="16" fill="#0a2f38"/><circle cx="137" cy="42" r="4" fill="#20adca"/>' +
-    '<g class="hp-a"><g transform="translate(380 70)"><path d="M0 -26q10 10 10 26v10h-20v-10q0 -16 10 -26z" fill="#fffdf8" stroke="#0a2f38" stroke-width="2"/>' +
-      '<circle cx="0" cy="-6" r="5" fill="#007291"/><circle cx="-1.8" cy="-6.5" r="1.1" fill="#0a2f38"/><circle cx="1.8" cy="-6.5" r="1.1" fill="#0a2f38"/>' +
-      '<path d="M-10 4l-7 9h7zM10 4l7 9h-7z" fill="#ef7724"/><path class="hp-flame" d="M-5 11q5 12 10 0z" fill="#ffd23f"/></g></g>' +
-    burst(380, 40, ["#ffd23f", "#fffdf8", "#20adca"]) + bonnie();
+  /* drawn like a page of a brick instruction booklet: pale page, ink outlines */
+  var K = 'stroke="#12304a" stroke-width="2" stroke-linejoin="round"';
+  return '<rect width="760" height="110" fill="#d6e4ee"/>' +
+    '<circle cx="640" cy="30" r="15" fill="#f4f8fb" ' + K + '/><circle cx="635" cy="26" r="3" fill="#c9dbe7"/><circle cx="646" cy="35" r="2" fill="#c9dbe7"/>' +
+    '<path d="M0 88H760V110H0Z" fill="#b3cad9"/><path d="M0 88H760" stroke="#12304a" stroke-width="2"/>' +
+    '<rect x="300" y="82" width="160" height="10" fill="#ef7724" ' + K + '/>' +
+    '<g class="hp-b"><circle class="hp-beacon" cx="460" cy="76" r="4" fill="#f4c430" ' + K + '/></g>' +
+    '<rect x="120" y="54" width="34" height="34" fill="#007291" ' + K + '/><rect x="128" y="62" width="18" height="10" fill="#e8f1f6" ' + K + '/><rect x="134" y="40" width="6" height="14" fill="#f4f8fb" ' + K + '/><circle cx="137" cy="38" r="4" fill="#ef7724" ' + K + '/>' +
+    '<g class="hp-a"><g transform="translate(380 64)"><path d="M0 -26q10 10 10 26v10h-20v-10q0 -16 10 -26z" fill="#f4f8fb" ' + K + '/>' +
+      '<circle cx="0" cy="-6" r="5" fill="#007291" ' + K + '/>' +
+      '<path d="M-10 4l-7 9h7zM10 4l7 9h-7z" fill="#ef7724" ' + K + '/><path class="hp-flame" d="M-5 11q5 12 10 0z" fill="#f4c430"/></g></g>' +
+    burst(380, 40, ["#f4c430", "#ef7724", "#007291"]) + bonnie();
 };
 
 SCENES.lw = function(){
