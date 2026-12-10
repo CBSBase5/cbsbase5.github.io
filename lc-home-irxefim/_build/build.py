@@ -91,6 +91,16 @@ PAGE = """<!DOCTYPE html>
 
 SUBJNAME = {"maths": "Maths", "english": "English", "pillar": "Explore"}
 
+# hangar pages: the same activities, kept apart from the day (own saves, no day tracker, crates instead)
+HANGAR = (PAGE
+          .replace('<script src="/lc-home-irxefim/conf.js?v={v_conf}"></script>',
+                   '<script src="/lc-home-irxefim/conf.js?v={v_conf}"></script>\n<script src="/lc-home-irxefim/hangar-conf.js?v={v_hconf}"></script>')
+          .replace(' - Home base</title>', ' - Hangar</title>')
+          .replace('<span class="hqname">Home base<small>{subjname}</small></span>', '<span class="hqname">Hangar<small>Extra chunk</small></span>')
+          .replace('href="/lc-home-irxefim/"><span class="hqlogo">', 'href="/lc-home-irxefim/hangar.html"><span class="hqlogo">')
+          .replace('<script src="/lc-home-irxefim/track.js?v={v_track}"></script>', '<script src="/lc-home-irxefim/hangar-track.js?v={v_htrack}"></script>')
+          .replace('<script src="/lc-home-irxefim/plan.js?v={v_plan}"></script>\n', ''))
+
 
 def main():
     out = acts()
@@ -103,7 +113,8 @@ def main():
         "v_conf": HOME + "/conf.js", "v_egwcss": "egw/egw.css", "v_a2css": "data/a2/a2.css",
         "v_homecss": HOME + "/home.css", "v_art": "data/a2/art.js", "v_clean": HOME + "/clean.js",
         "v_plan": HOME + "/plan.js", "v_day": HOME + "/day.js", "v_track": HOME + "/track.js",
-        "v_engine": "egw/engine.js", "v_read": "lc/readaloud.js"}.items()}
+        "v_engine": "egw/engine.js", "v_read": "lc/readaloud.js",
+        "v_hconf": HOME + "/hangar-conf.js", "v_htrack": HOME + "/hangar-track.js"}.items()}
     n = 0
     for subj, items in out.items():
         for it in items:
@@ -112,6 +123,11 @@ def main():
                                v_pack=ver_of("data/a2/" + it["id"] + ".js"), **v)
             with open(os.path.join(ROOT, HOME, "a2-" + it["id"] + ".html"), "w") as f:
                 f.write(page)
+            hpage = HANGAR.format(title=html.escape(it["title"]), slug=it["id"], subjname=SUBJNAME[subj],
+                                  bodysubj={"maths": "maths", "english": "eng", "pillar": "home"}[subj],
+                                  v_pack=ver_of("data/a2/" + it["id"] + ".js"), **v)
+            with open(os.path.join(ROOT, HOME, "h-" + it["id"] + ".html"), "w") as f:
+                f.write(hpage)
             n += 1
     print("built", n, "pages:", {k: len(x) for k, x in out.items()})
 
