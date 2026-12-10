@@ -139,6 +139,6 @@ function chunkEnd(card, info){
   if(wrap) wrap.parentNode.insertBefore(end, wrap.nextSibling); else card.appendChild(end);
   click(true);
 }
-window.HQPlay = { unit: function(){ return "Part"; }, step: step, result: result, chunkEnd: chunkEnd,
+window.HQPlay = { unit: function(){ return "Part"; }, step: step, result: result, chunkEnd: chunkEnd, click: click,
   world: { id: "lc", unit: "Part", game: "", unlocks: [] }, worlds: {}, rival: null, v: 1 };
 })();

@@ -95,6 +95,21 @@ function recordOffscreen(task, now){
   return save(d);
 }
 
+/* help LC chose to use inside an activity: remind me, a clue, take one away, show me */
+var HELP = ["remind", "clue", "away", "show"];
+function noteHelp(kind, now){
+  if(HELP.indexOf(kind) < 0) return null;
+  var d = load(now ? today(now) : today());
+  d.help = d.help || {}; HELP.forEach(function(h){ d.help[h] = +d.help[h] || 0; });
+  d.help[kind]++;
+  return save(d);
+}
+function helpLine(d){
+  var h = d.help || {}, W = { remind: ["reminder", "reminders"], clue: ["clue", "clues"], away: ["take one away", "take one away"], show: ["show me", "show me"] };
+  var bits = HELP.filter(function(k){ return +h[k] > 0; }).map(function(k){ return h[k] + " " + W[k][h[k] === 1 ? 0 : 1]; });
+  return "Help LC chose to use: " + (bits.length ? bits.join(", ") : "none");
+}
+
 function total(d){ return SUBJS.reduce(function(t, s){ return t + (+d.secs[s] || 0); }, 0); }
 function bagsEarned(d){ return Math.min(MAX_BAGS, Math.floor(total(d) / BAG_SECS)); }
 function bagsFree(d){ return Math.max(0, bagsEarned(d) - (d.bagsUsed || 0)); }
@@ -188,6 +203,8 @@ function emailText(d){
     helped.forEach(function(id){ L.push("- " + d.acts[id].title + ": " + d.acts[id].helped.join(", ")); });
   }
   L.push("");
+  L.push(helpLine(d));
+  L.push("");
   L.push("Space port: " + (d.bagsUsed || 0) + " of " + bagsEarned(d) + " bags of bricks opened" + (d.built && d.built.length ? "; built " + d.built.join(", ") : ""));
   L.push("");
   L.push("Sent from LC's home learning page.");
@@ -196,7 +213,7 @@ function emailText(d){
 
 var api = {
   DAY_GOAL: DAY_GOAL, SUBJ_GOAL: SUBJ_GOAL, BAG_SECS: BAG_SECS, MAX_BAGS: MAX_BAGS, SUBJS: SUBJS, SUBJ_NAME: SUBJ_NAME,
-  dayKey: dayKey, today: today, setToday: setToday, recordOffscreen: recordOffscreen, pickTwo: pickTwo, levelUp: levelUp, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
+  noteHelp: noteHelp, dayKey: dayKey, today: today, setToday: setToday, recordOffscreen: recordOffscreen, pickTwo: pickTwo, levelUp: levelUp, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
   load: load, save: save, record: record, total: total, bagsEarned: bagsEarned, bagsFree: bagsFree, spendBag: spendBag,
   markBuilt: markBuilt, pickNext: pickNext, emailText: emailText,
   useStore: function(s){ store = s; memo = {}; }
