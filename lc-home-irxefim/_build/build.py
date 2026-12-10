@@ -11,6 +11,7 @@ Writes:
 Do not edit the generated files by hand. ASCII only.
 """
 import hashlib, html, json, os, sys
+sys.dont_write_bytecode = True
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 HOME = "lc-home-irxefim"
