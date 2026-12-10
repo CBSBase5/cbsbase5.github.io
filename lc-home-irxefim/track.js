@@ -29,7 +29,17 @@ function onSave(k, v){
   if(!st || !st.summary) return;
   var sum = {}; Object.keys(st.summary).forEach(function(x){ sum[x] = st.summary[x]; }); sum.id = m[1];
   busy = true;
-  try{ var day = D.record(sum, SUBJ[m[1]], new Date()); if(day) refresh(day); }catch(e){}
+  try{ var day = D.record(sum, SUBJ[m[1]]); if(day) refresh(day); }catch(e){}
+  /* a strong chunk moves the activity up a level next time it opens (clean.js applies it) */
+  try{
+    var LV = "b5.lchome.chunks.v1", UP = "b5.lchome.levelup.v1";
+    var prev = JSON.parse(localStorage.getItem(LV) || "{}"), up = JSON.parse(localStorage.getItem(UP) || "{}");
+    var cfgLv = window.LCLEVELS && window.LCLEVELS[st.summary.id] || ["mild", "medium", "spicy"];
+    var nl = D.levelUp(prev[st.summary.id], st.summary, cfgLv);
+    prev[st.summary.id] = st.summary.chunkStates || [];
+    localStorage.setItem(LV, JSON.stringify(prev));
+    if(nl){ up[st.summary.id] = nl; localStorage.setItem(UP, JSON.stringify(up)); }
+  }catch(e){}
   busy = false;
 }
 try{

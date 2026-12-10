@@ -22,7 +22,7 @@ var B = {
   "p2x4": { w: 2, d: 4, h: 1, kind: "plate" }, "p4x2": { w: 4, d: 2, h: 1, kind: "plate" },
   "p2x2": { w: 2, d: 2, h: 1, kind: "plate" }, "p2x6": { w: 2, d: 6, h: 1, kind: "plate" },
   "p4x4": { w: 4, d: 4, h: 1, kind: "plate" }, "p4x6": { w: 4, d: 6, h: 1, kind: "plate" },
-  "p6x6": { w: 6, d: 6, h: 1, kind: "plate" },
+  "p6x6": { w: 6, d: 6, h: 1, kind: "plate" }, "p16x16": { w: 16, d: 16, h: 1, kind: "plate" },
   "slope": { w: 2, d: 2, h: 3, kind: "slope" },
   "round": { w: 1, d: 1, h: 3, kind: "round" },
   "cone":  { w: 1, d: 1, h: 3, kind: "cone" },

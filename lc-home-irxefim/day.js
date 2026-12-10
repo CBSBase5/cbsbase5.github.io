@@ -36,12 +36,17 @@ function writeJ(k, v){ set(k, JSON.stringify(v)); }
 
 function two(n){ return (n < 10 ? "0" : "") + n; }
 function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+/* today's key; a preview link can pretend it is another day (setToday) */
+var fakeToday = null;
+try{ if(root.LCPREVIEW_DATE && /^\d{4}-\d\d-\d\d$/.test(root.LCPREVIEW_DATE)) fakeToday = root.LCPREVIEW_DATE; }catch(e){}
+function today(d){ return fakeToday && !d ? fakeToday : dayKey(d || new Date()); }
+function setToday(k){ fakeToday = k || null; }
 function keyDate(k){ var p = String(k).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function isSchoolDay(k){ return SCHOOL.indexOf(k) >= 0; }
 function lastSchoolDay(){ return SCHOOL[SCHOOL.length - 1]; }
 function nextSchoolDay(k){ for(var i = 0; i < SCHOOL.length; i++) if(SCHOOL[i] > k) return SCHOOL[i]; return null; }
 
-function blank(k){ return { key: k, secs: { maths: 0, english: 0, pillar: 0 }, acts: {}, order: [], bagsUsed: 0, built: [] }; }
+function blank(k){ return { key: k, secs: { maths: 0, english: 0, pillar: 0 }, acts: {}, order: [], bagsUsed: 0, built: [], spare: { maths: 0, english: 0, pillar: 0 } }; }
 function load(k){
   var d = readJ(PRE + "day." + k + ".v1");
   if(!d || d.key !== k) return blank(k);
@@ -55,14 +60,15 @@ function save(d){ writeJ(PRE + "day." + d.key + ".v1", d); return d; }
 function record(sum, subj, now){
   if(!sum || !sum.id) return null;
   if(SUBJS.indexOf(subj) < 0) subj = "pillar";
-  var d = load(dayKey(now || new Date()));
+  var d = load(now ? today(now) : today());
   var seen = readJ(PRE + "seen.v1") || {};
-  var was = seen[sum.id] || { secs: 0, chunksDone: 0 };
+  var was = seen[sum.id] || { secs: 0, chunksDone: 0, finished: false };
   var secs = +sum.secs || 0, cd = +sum.chunksDone || 0;
   var addS = 0, addC = 0;
   if(secs < was.secs){ addS = 0; addC = 0; }          /* a fresh round: start counting again from here */
   else { addS = secs - was.secs; addC = Math.max(0, cd - was.chunksDone); }
-  seen[sum.id] = { secs: secs, chunksDone: cd };
+  var fresh = secs < was.secs, newlyDone = !!sum.finished && (fresh || !was.finished);
+  seen[sum.id] = { secs: secs, chunksDone: cd, finished: fresh ? !!sum.finished : (!!was.finished || !!sum.finished) };
   writeJ(PRE + "seen.v1", seen);
   var a = d.acts[sum.id];
   if(!a){ a = d.acts[sum.id] = { subj: subj, title: sum.title || sum.id, secs: 0, chunks: 0, finished: false }; d.order.push(sum.id); }
@@ -74,6 +80,18 @@ function record(sum, subj, now){
   if(sum.made) a.made = sum.made;
   if(sum.helped && sum.helped.length) a.helped = sum.helped.slice(0, 4);
   d.secs[subj] += addS;
+  /* a spare brick for every activity finished (once each time it is finished) */
+  if(newlyDone){ d.spare = d.spare || { maths: 0, english: 0, pillar: 0 }; d.spare[subj] = (d.spare[subj] || 0) + 1; }
+  return save(d);
+}
+
+/* an off screen booklet task a grown up has ticked: counts as Explore time, once a day */
+function recordOffscreen(task, now){
+  var d = load(now ? today(now) : today()), id = "off-" + task.id;
+  if(d.acts[id]) return d;
+  var secs = Math.round((+task.mins || 15) * 60);
+  d.acts[id] = { subj: "pillar", title: task.title, secs: secs, chunks: 1, finished: true, offscreen: true };
+  d.order.push(id); d.secs.pillar += secs;
   return save(d);
 }
 
@@ -106,6 +124,34 @@ function pickNext(d, plan, saves){
   return { id: pick.id, href: pick.href, title: pick.title, subj: subj };
 }
 
+/* two to choose from: the next subject, as pickNext decides, and its two best activities */
+function pickTwo(d, plan, saves){
+  var first = pickNext(d, plan, saves); if(!first) return [];
+  saves = saves || {};
+  var list = plan[first.subj], st = function(it){ return saves[it.id] || {}; };
+  var order = list.filter(function(it){ return st(it).started && !st(it).finished; })
+    .concat(list.filter(function(it){ return !st(it).started && !st(it).finished; }));
+  if(!order.length) order = list.slice();
+  var out = [], ids = {};
+  order.concat(list).forEach(function(it){ if(out.length < 2 && !ids[it.id]){ ids[it.id] = 1; out.push({ id: it.id, href: it.href, title: it.title, subj: first.subj }); } });
+  return out;
+}
+
+/* moving up by itself: a chunk that has just been finished with at least four in five right first go
+   moves the activity up one level next time it opens. Never moves down. Returns the new level or null. */
+function levelUp(prevStates, sum, levels){
+  if(!sum || !sum.level || !levels || !sum.chunkStates) return null;
+  var i = levels.indexOf(sum.level); if(i < 0 || i >= levels.length - 1) return null;
+  prevStates = prevStates || [];
+  for(var k = 0; k < sum.chunkStates.length; k++){
+    if(sum.chunkStates[k] === "done" && prevStates[k] !== "done"){
+      var t = (sum.chunkTally || [])[k] || [0, 0, 0, 0, 0];
+      if(t[4] >= 2 && t[0] / t[4] >= 0.8) return levels[i + 1];
+    }
+  }
+  return null;
+}
+
 function dur(s){
   var m = Math.floor((+s || 0) / 60), h = Math.floor(m / 60);
   return h ? h + " h " + (m % 60) + " m" : m + " m";
@@ -123,8 +169,8 @@ function emailText(d){
   if(!ids.length) L.push("- Nothing started yet today.");
   ids.forEach(function(id){
     var a = d.acts[id]; if(!a) return;
-    L.push("- " + a.title + " (" + SUBJ_NAME[a.subj] + "): " + a.chunks + (a.chunks === 1 ? " chunk" : " chunks") + ", " + dur(a.secs) +
-      (a.level ? ", level " + a.level : "") + (a.finished ? ", finished" : ""));
+    L.push("- " + a.title + " (" + SUBJ_NAME[a.subj] + "): " + (a.offscreen ? "" : a.chunks + (a.chunks === 1 ? " chunk" : " chunks") + ", ") + dur(a.secs) +
+      (a.level ? ", level " + a.level : "") + (a.offscreen ? " (off screen, ticked by a grown up)" : a.finished ? ", finished" : ""));
   });
   var quotes = ids.filter(function(id){ return d.acts[id] && d.acts[id].quote; });
   if(quotes.length){
@@ -150,7 +196,7 @@ function emailText(d){
 
 var api = {
   DAY_GOAL: DAY_GOAL, SUBJ_GOAL: SUBJ_GOAL, BAG_SECS: BAG_SECS, MAX_BAGS: MAX_BAGS, SUBJS: SUBJS, SUBJ_NAME: SUBJ_NAME,
-  dayKey: dayKey, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
+  dayKey: dayKey, today: today, setToday: setToday, recordOffscreen: recordOffscreen, pickTwo: pickTwo, levelUp: levelUp, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
   load: load, save: save, record: record, total: total, bagsEarned: bagsEarned, bagsFree: bagsFree, spendBag: spendBag,
   markBuilt: markBuilt, pickNext: pickNext, emailText: emailText,
   useStore: function(s){ store = s; memo = {}; }

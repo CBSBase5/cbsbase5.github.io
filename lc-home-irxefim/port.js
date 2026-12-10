@@ -35,7 +35,9 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
 var st = load();
 function curSet(){ return setById(st.queue[st.at.set]) || null; }
 function curStep(){ var s = curSet(); return s && s.bags[st.at.bag] ? s.bags[st.at.bag][st.at.step] : null; }
-function building(){ return !LOOK && st.breakEnds > Date.now() && !!curSet(); }
+function onBreak(){ return !LOOK && st.breakEnds > Date.now(); }
+function building(){ return onBreak() && !!curSet(); }
+function freeMode(){ return onBreak() && !curSet(); }
 
 /* ---------- little sound ---------- */
 var AC = null;
@@ -239,6 +241,22 @@ function showBuild(){
     placeGhost();
   }
   drawStep();
+  if(!st.demo) setTimeout(demo, 500);
+}
+/* the first build: a hand shows how it works, no words. Look at the part, tap the matching brick. */
+function demo(){
+  st.demo = true; save();
+  var right = $("lcpTray").querySelector("[data-right]"), call = $("lcpCall"); if(!right || !call) return;
+  var a = call.getBoundingClientRect(), b = right.getBoundingClientRect();
+  var hand = document.createElement("div"); hand.id = "lcpDemo";
+  hand.innerHTML = '<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M22 6a5 5 0 0 1 10 0v26l4-2a5 5 0 0 1 6 2l2-1a5 5 0 0 1 6 3l1 0a5 5 0 0 1 6 4v12c0 12-8 20-20 20h-4c-9 0-14-4-19-11l-10-14a5 5 0 0 1 8-6l10 9z" fill="#f4f8fb" stroke="#12304a" stroke-width="3" stroke-linejoin="round"/></svg>';
+  hand.style.cssText = "position:fixed;z-index:9;width:64px;height:74px;pointer-events:none;left:" + (a.left + a.width / 2 - 18) + "px;top:" + (a.top + a.height / 2 - 6) + "px;transition:left 1s ease,top 1s ease,transform .2s ease";
+  document.body.appendChild(hand);
+  call.style.outline = "4px solid #ef7724"; call.style.outlineOffset = "3px";
+  setTimeout(function(){ call.style.outline = ""; hand.style.left = (b.left + b.width / 2 - 18) + "px"; hand.style.top = (b.top + b.height / 2 - 6) + "px"; }, 1100);
+  setTimeout(function(){ hand.style.transform = "scale(.85)"; right.style.outline = "4px solid #ef7724"; right.style.outlineOffset = "3px"; }, 2200);
+  setTimeout(function(){ hand.style.transform = ""; }, 2500);
+  setTimeout(function(){ right.style.outline = ""; hand.remove(); }, 3400);
 }
 function placeGhost(){
   if(!three || !model) return;
@@ -284,7 +302,7 @@ function advance(){
     st.at.bag++; st.at.step = 0;
     if(st.at.bag >= set.bags.length){
       st.done.push(set.id); st.at = { set: st.at.set + 1, bag: 0, step: 0 }; save();
-      try{ D.markBuilt(D.load(D.dayKey(new Date())), set.name); }catch(e){}
+      try{ D.markBuilt(D.load(D.today()), set.name); }catch(e){}
       setTimeout(function(){ finishSet(set); }, 420);
       return;
     }
@@ -324,7 +342,7 @@ function photo(set){
   if(shot) x.drawImage(shot, 30, 30, 840, 480);
   x.fillStyle = "#12304a"; x.font = "800 52px 'Barlow Condensed', 'Arial Narrow', sans-serif"; x.fillText(set.name, 32, 580);
   x.font = "26px 'Atkinson Hyperlegible', Verdana, sans-serif"; x.fillStyle = "#3d5a70";
-  x.fillText("Built by LC, " + D.niceDate(D.dayKey(new Date())), 34, 618);
+  x.fillText("Built by LC, " + D.niceDate(D.today()), 34, 618);
   return c.toDataURL("image/png");
 }
 function grabShot(){
@@ -339,6 +357,64 @@ function grabShot(){
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(w0, h0); camera.aspect = a0; camera.updateProjectionMatrix(); camera.position.copy(p0);
     if(model){ var b2 = model.userData.b; frameOn({ cx: 0, cz: 0, y1: b2.y1, size: b2.size }); }
   }catch(e){ shot = null; }
+}
+
+/* ---------- free build: once every ship is built ----------
+   A big baseplate. Pick a brick and a colour, tap where it goes; it stacks on what is already there.
+   Undo takes the last one off. It is all saved (st.free), and a picture can be saved for Jay. */
+var FREE_BRICKS = ["2x4", "2x2", "1x2", "1x1", "slope", "round", "cone", "window", "p2x4"];
+var FREE_COLS = ["teal", "orange", "white", "yellow", "grey", "glass"];
+var sel = { brick: "2x4", colour: "teal" }, freeGroup = null;
+function freeTop(x, z, k){
+  var top = 1;   /* the baseplate is one plate high */
+  (st.free || []).forEach(function(f){ var q = BR[f.brick];
+    if(x < f.x + q.w && f.x < x + k.w && z < f.z + q.d && f.z < z + k.d) top = Math.max(top, f.y + q.h); });
+  return top;
+}
+function freePlace(x, z){
+  var k = BR[sel.brick]; x = Math.max(0, Math.min(16 - k.w, x)); z = Math.max(0, Math.min(16 - k.d, z));
+  var stp = { brick: sel.brick, colour: sel.colour, x: x, y: freeTop(x, z, k), z: z };
+  st.free = st.free || []; st.free.push(stp); save(); click(true);
+  if(three && freeGroup){ var m = brickMesh(stp), y = m.position.y; m.position.y = y + 3; freeGroup.add(m); dropping.push({ m: m, y: y, t0: performance.now() }); }
+}
+function showFree(){
+  $("lcpIdle").hidden = true; vis($("lcpMoon"), false); vis($("lcpRing"), true);
+  $("lcpName").hidden = false; $("lcpName").innerHTML = "<span>Free build</span>";
+  var panel = $("lcpBuild"); panel.hidden = false;
+  panel.innerHTML = '<div class="lcp-pal">' + FREE_BRICKS.map(function(b){ return '<button type="button" data-brick="' + b + '" aria-pressed="' + (b === sel.brick) + '">' + brickSVG(b, sel.colour) + '</button>'; }).join("") + '</div>' +
+    '<div class="lcp-cols">' + FREE_COLS.map(function(c){ return '<button type="button" data-colour="' + c + '" style="background:' + COL[c] + '" aria-label="' + c + '" aria-pressed="' + (c === sel.colour) + '"></button>'; }).join("") +
+    '<button type="button" id="lcpUndo" class="lcp-q">Undo</button><button type="button" id="lcpFreePic" class="lcp-q">Save picture</button></div>';
+  [].forEach.call(panel.querySelectorAll("[data-brick]"), function(b){ b.onclick = function(){ sel.brick = b.getAttribute("data-brick"); showFreePanelState(); }; });
+  [].forEach.call(panel.querySelectorAll("[data-colour]"), function(b){ b.onclick = function(){ sel.colour = b.getAttribute("data-colour"); showFreePanelState(true); }; });
+  $("lcpUndo").onclick = function(){ if(!(st.free || []).length) return; st.free.pop(); save(); if(freeGroup){ freeGroup.remove(freeGroup.children[freeGroup.children.length - 1]); } };
+  $("lcpFreePic").onclick = function(){
+    try{ renderer.render(scene, camera); var a = document.createElement("a"); a.href = renderer.domElement.toDataURL("image/png"); a.download = "lc-free-build.png"; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+  };
+  if(three){
+    if(port){ scene.remove(port); port = null; }
+    if(pivot) scene.remove(pivot);
+    pivot = new THREE.Group(); scene.add(pivot);
+    model = new THREE.Group(); model.position.set(-8, 0, -8); pivot.add(model);
+    var base = brickMesh({ brick: "p16x16", colour: "grey", x: 0, y: 0, z: 0 }); model.add(base);
+    freeGroup = new THREE.Group(); model.add(freeGroup);
+    (st.free || []).forEach(function(f){ freeGroup.add(brickMesh(f)); });
+    frameOn({ cx: 0, cz: 0, y1: 4, size: 14 });
+  }
+}
+function showFreePanelState(recolour){
+  [].forEach.call($("lcpBuild").querySelectorAll("[data-brick]"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-brick") === sel.brick ? "true" : "false");
+    if(recolour) b.innerHTML = brickSVG(b.getAttribute("data-brick"), sel.colour);
+  });
+  [].forEach.call($("lcpBuild").querySelectorAll("[data-colour]"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-colour") === sel.colour ? "true" : "false"); });
+}
+function tapFree(e){
+  ray = ray || new THREE.Raycaster();
+  var v = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(v, camera);
+  var hits = ray.intersectObject(model, true); if(!hits.length) return;
+  var p = model.worldToLocal(hits[0].point.clone()), k = BR[sel.brick];
+  freePlace(Math.floor(p.x - k.w / 2 + 0.5), Math.floor(p.z - k.d / 2 + 0.5));
 }
 
 /* ---------- the space port ---------- */
@@ -368,21 +444,21 @@ function showPort(){
     camera.position.set(0, dist * 0.8, cz + dist * 0.85); camera.lookAt(0, 0, cz + gap * (camera.aspect < 0.8 ? 1.1 : 0.35));
   }
   vis($("lcpMoon"), true);
-  var free = D.bagsFree(D.load(D.dayKey(new Date())));
+  var free = D.bagsFree(D.load(D.today()));
   var idle = $("lcpIdle"); idle.hidden = false;
-  if(LOOK || !curSet()){
-    idle.innerHTML = '<p>' + st.done.length + (st.done.length === 1 ? " ship" : " ships") + ' parked</p>' + (free && curSet() ? '<a class="lcp-go" href="/lc-home-irxefim/port.html">' + bagSVG(free) + 'Open a bag</a>' : "");
+  if(LOOK){
+    idle.innerHTML = '<p>' + st.done.length + (st.done.length === 1 ? " ship" : " ships") + ' parked</p>' + (free ? '<a class="lcp-go" href="/lc-home-irxefim/port.html">' + bagSVG(free) + 'Open a bag</a>' : "");
   }else if(free){
     idle.innerHTML = '<button class="lcp-go" type="button" id="lcpOpen">' + bagSVG(free) + 'Open a bag</button>';
     $("lcpOpen").onclick = openBag;
   }else{
-    var day = D.load(D.dayKey(new Date())), tot = D.total(day);
+    var day = D.load(D.today()), tot = D.total(day);
     idle.innerHTML = (D.bagsEarned(day) >= D.MAX_BAGS ? '<p>That is every bag for today</p>' : '<p>Next bag in ' + D.dur(D.BAG_SECS - (tot % D.BAG_SECS)) + '</p>') +
       '<a class="lcp-q" href="/lc-home-irxefim/">Home</a>';
   }
 }
 function openBag(){
-  var day = D.load(D.dayKey(new Date()));
+  var day = D.load(D.today());
   if(!D.spendBag(day)) { showPort(); return; }
   st.breakEnds = Date.now() + BREAK_MS; save();
   click(true);
@@ -399,11 +475,11 @@ function ring(){
 }
 var wasBuilding = false;
 function tick(){
-  if(wasBuilding && !building() && $("lcpDone").hidden){
+  if(wasBuilding && !onBreak() && $("lcpDone").hidden){
     wasBuilding = false;
     $("lcpBuild").hidden = true; $("lcpBack").hidden = false; vis($("lcpRing"), false);
   }
-  if(building()) ring();
+  if(onBreak()) ring();
 }
 
 /* ---------- spin the model by dragging ---------- */
@@ -418,6 +494,7 @@ function bindDrag(){
   window.addEventListener("pointerup", function(e){
     var wasTap = drag && drag.moved < 6; drag = null;
     if(wasTap && port && three) tapPort(e);
+    else if(wasTap && three && freeMode() && model && e.target && e.target.tagName === "CANVAS") tapFree(e);
   });
 }
 var ray = null;
@@ -470,6 +547,7 @@ function route(){
   shot = null;
   $("lcpBack").hidden = true;
   if(building()){ wasBuilding = true; ring(); showBuild(); }
+  else if(freeMode()){ wasBuilding = true; ring(); showFree(); }
   else { wasBuilding = false; showPort(); }
 }
 
@@ -482,7 +560,8 @@ if(three) loop();
 
 window.LCPort = {
   ready: true,
-  state: function(){ return { building: building(), done: st.done.slice(), at: { set: st.at.set, bag: st.at.bag, step: st.at.step } }; },
+  freeCount: function(){ return (st.free || []).length; },
+  state: function(){ return { building: building(), free: freeMode(), done: st.done.slice(), at: { set: st.at.set, bag: st.at.bag, step: st.at.step } }; },
   where: function(){ return st.queue[st.at.set] + ":" + st.at.bag + ":" + st.at.step; },
   brickSVG: brickSVG
 };

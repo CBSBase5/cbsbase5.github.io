@@ -16,6 +16,17 @@ window.LCClean = {
       tf.LC = cfg.themes.time ? "time" : Object.keys(cfg.themes)[0];
       cfg.themeFor = tf;
     }
+    /* moving up by itself: a level waiting from a strong chunk last time (track.js) is put on the save now,
+       before the engine reads it; the level list is kept so track.js knows what comes next */
+    try{
+      if(cfg.levels && cfg.id){ window.LCLEVELS = window.LCLEVELS || {}; window.LCLEVELS[cfg.id] = cfg.levels.map(function(l){ return l.id; }); }
+      var up = JSON.parse(localStorage.getItem("b5.lchome.levelup.v1") || "{}"), lv = up[cfg.id];
+      if(lv){
+        var k = "b5.lchome." + cfg.id + ".v1", stt = JSON.parse(localStorage.getItem(k) || "null");
+        if(stt){ stt.level = lv; localStorage.setItem(k, JSON.stringify(stt)); }
+        delete up[cfg.id]; localStorage.setItem("b5.lchome.levelup.v1", JSON.stringify(up));
+      }
+    }catch(e){}
     return cfg;
   }
 };
