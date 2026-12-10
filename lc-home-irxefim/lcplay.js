@@ -1,0 +1,137 @@
+/* ==========================================================
+   LC at home - the activity play layer, his own version
+   Same learning as the HQs (same activities, same questions,
+   same steps), told a different way: each part of an activity
+   is a small brick model on a booklet strip. Every right answer
+   snaps the next brick on; the last question of a part (the
+   boss round in the HQs) adds the gold top brick. At the end of
+   a part the finished model is shown with its bag number.
+   No sparks, no Bonnie, no rival. Replaces /egw/play.js and
+   /egw/fun.js on LC's pages (the engine skips loading those
+   when window.HQPlay already exists). ASCII only.
+   ========================================================== */
+(function(){
+"use strict";
+var INK = "#12304a";
+var C = { teal: "#007291", orange: "#ef7724", yellow: "#f4c430", white: "#f4f8fb", grey: "#8c979b", cyan: "#20adca", glass: "#bfe6ef" };
+/* small models, built bottom up: [w, d, h(plates), x, y, z, colour] */
+var MODELS = [
+  { name: "Rocket", b: [[2,2,1,0,0,0,"grey"],[2,2,3,0,1,0,"white"],[2,2,3,0,4,0,"teal"],[1,1,3,-1,1,0,"orange"],[1,1,3,2,1,1,"orange"],[2,2,3,0,7,0,"white"],[2,2,3,0,10,0,"glass"],[2,2,3,0,13,0,"orange"]] },
+  { name: "Robot", b: [[1,2,3,0,0,0,"grey"],[1,2,3,2,0,0,"grey"],[3,2,3,0,3,0,"teal"],[3,2,3,0,6,0,"teal"],[1,1,3,-1,6,0,"orange"],[1,1,3,3,6,1,"orange"],[2,2,3,0,9,0,"white"],[1,1,3,1,12,1,"yellow"]] },
+  { name: "Rover", b: [[4,2,1,0,1,0,"grey"],[1,1,3,-1,0,0,"grey"],[1,1,3,4,0,1,"grey"],[4,2,3,0,2,0,"white"],[2,2,3,1,5,0,"teal"],[1,2,3,0,5,0,"glass"],[1,1,3,3,5,0,"orange"],[2,1,1,1,8,0,"yellow"]] },
+  { name: "Tower", b: [[3,3,1,0,0,0,"grey"],[2,2,3,0,1,0,"teal"],[2,2,3,0,4,0,"white"],[2,2,3,0,7,0,"teal"],[2,2,3,0,10,0,"glass"],[2,2,1,0,13,0,"orange"],[1,1,3,0,14,0,"white"],[1,1,3,1,14,1,"yellow"]] }
+];
+function shade(hex, f){
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  function c(v){ return Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); }
+  return "rgb(" + c(r) + "," + c(g) + "," + c(b) + ")";
+}
+var S = 15, PH = 0.4;
+function P(x, y, z, ox, oy){ return [(ox + (x - z) * 0.866 * S).toFixed(1), (oy + (x + z) * 0.5 * S - y * S).toFixed(1)]; }
+function brick(b, ox, oy, mode, cls){
+  /* mode: "on" built, "ghost" still to come, "gold" the top brick */
+  var w = b[0], d = b[1], h = b[2] * PH * 3 / 3 * (1 / 1), x = b[3], y = b[4] * PH, z = b[5];
+  h = b[2] * PH;
+  var col = mode === "gold" ? "#f4c430" : C[b[6]] || "#888", ghost = mode === "ghost";
+  var line = ghost ? "#8fa9bb" : INK, dash = ghost ? ' stroke-dasharray="3 3"' : "";
+  function poly(pts, fill){ return '<polygon points="' + pts.map(function(p){ return P(p[0] + x, p[1] + y, p[2] + z, ox, oy).join(","); }).join(" ") + '" fill="' + fill + '" stroke="' + line + '" stroke-width="1.5" stroke-linejoin="round"' + dash + '/>'; }
+  var top = ghost ? "none" : shade(col, 0.3), right = ghost ? "none" : col, left = ghost ? "none" : shade(col, -0.25);
+  if(b[6] === "glass" && !ghost){ top = "#e8f7fb"; right = "#bfe6ef"; left = "#9fd3e0"; }
+  var s = '<g' + (cls ? ' class="' + cls + '"' : '') + '>' + poly([[w, 0, 0], [w, 0, d], [w, h, d], [w, h, 0]], right) + poly([[0, 0, d], [w, 0, d], [w, h, d], [0, h, d]], left) + poly([[0, h, 0], [w, h, 0], [w, h, d], [0, h, d]], top);
+  if(!ghost) for(var i = 0; i < w; i++) for(var k = 0; k < d; k++){
+    var a = P(x + i + 0.5, y + h, z + k + 0.5, ox, oy);
+    s += '<ellipse cx="' + a[0] + '" cy="' + a[1] + '" rx="3.6" ry="2" fill="' + top + '" stroke="' + INK + '" stroke-width="1.1"/>';
+  }
+  return s + '</g>';
+}
+function modelSVG(m, built, gold, fresh, big){
+  var out = "", n = m.b.length;
+  m.b.forEach(function(b, i){
+    var mode = i < built ? (gold && i === n - 1 ? "gold" : "on") : "ghost";
+    out += brick(b, 72, 108, mode, i === fresh ? "lcp-drop" : "");
+  });
+  return '<svg viewBox="0 0 150 150"' + (big ? ' class="big"' : '') + ' aria-hidden="true">' + out + '</svg>';
+}
+
+/* how many bricks each part of this activity has, kept on the device with the activity's own saves */
+var KEY = (window.HQ && window.HQ.prefix || "b5.lchome.") + "build." + location.pathname.replace(/^.*\//, "").replace(/\.html$/, "") + ".v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ return {}; } }
+function save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+var store = load(), cur = { k: 0, boss: false, card: null };
+function partOf(k){ var p = store[k] || (store[k] = { n: 0, gold: false }); return p; }
+function modelOf(k){ return MODELS[k % MODELS.length]; }
+
+/* sound: the same brick click as the space port */
+var AC = null;
+function click(hi){
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = "triangle"; o.frequency.setValueAtTime(hi ? 960 : 520, t); o.frequency.exponentialRampToValueAtTime(hi ? 620 : 300, t + 0.08);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.14);
+  }catch(e){}
+}
+
+var css = document.createElement("style");
+css.textContent =
+  ".lcp-strip{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:10px 28px;border-bottom:2px solid " + INK + ";background:#e8f1f6}" +
+  ".lcp-strip svg{width:120px;height:120px;flex:none}" +
+  ".lcp-strip .lcp-bagno{margin-left:auto;display:flex;align-items:center;gap:8px}" +
+  ".lcp-strip .lcp-bagno svg{width:44px;height:52px}" +
+  ".lcp-strip .lcp-count{display:flex;gap:4px;flex-wrap:wrap;max-width:240px}" +
+  ".lcp-strip .lcp-count i{width:18px;height:12px;border:2px solid " + INK + ";background:#f4f8fb}" +
+  ".lcp-strip .lcp-count i.on{background:#007291}.lcp-strip .lcp-count i.gold{background:#f4c430}" +
+  ".lcp-drop{animation:lcpDrop .38s cubic-bezier(.2,.9,.3,1.3)}" +
+  "@keyframes lcpDrop{0%{transform:translateY(-40px);opacity:0}70%{transform:translateY(3px);opacity:1}100%{transform:none}}" +
+  ".lcp-strip.wob svg{animation:lcpWob .4s ease}@keyframes lcpWob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}" +
+  ".lcp-end{display:flex;align-items:center;gap:18px;margin:16px 28px 0;padding:14px;background:#e8f1f6;border:2px solid " + INK + "}" +
+  ".lcp-end svg.big{width:150px;height:150px}" +
+  ".lcp-end b{font:800 1.9rem/1.05 'Barlow Condensed','Arial Narrow',sans-serif;color:" + INK + "}" +
+  "@media (max-width:600px){.lcp-strip{padding:8px 14px}.lcp-strip svg{width:84px;height:84px}.lcp-end{margin:14px 14px 0}}" +
+  "@media (prefers-reduced-motion:reduce){.lcp-drop,.lcp-strip.wob svg{animation:none}}";
+(document.head || document.documentElement).appendChild(css);
+
+function bagSVG(n){
+  return '<svg viewBox="0 0 46 54" aria-hidden="true"><path d="M7 17h32l4 34H3z" fill="#ef7724" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M15 17v-5a8 8 0 0 1 16 0v5" fill="none" stroke="' + INK + '" stroke-width="2.4"/>' +
+    '<text x="23" y="44" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="19" fill="#fff">' + n + '</text></svg>';
+}
+function drawStrip(fresh){
+  var card = cur.card; if(!card) return;
+  var strip = card.querySelector(".lcp-strip");
+  if(!strip){ strip = document.createElement("div"); strip.className = "lcp-strip"; card.insertBefore(strip, card.firstChild); }
+  var p = partOf(cur.k), m = modelOf(cur.k), n = m.b.length, built = Math.min(n, p.n);
+  var pips = ""; for(var i = 0; i < n; i++) pips += '<i class="' + (i < built ? (p.gold && i === n - 1 ? "gold" : "on") : "") + '"></i>';
+  strip.innerHTML = modelSVG(m, built, p.gold, fresh) + '<span class="lcp-count" aria-label="' + built + ' of ' + n + ' bricks">' + pips + '</span><span class="lcp-bagno">' + bagSVG(cur.k + 1) + '</span>';
+}
+
+function step(card, info){
+  cur.card = card; cur.k = info.k || 0; cur.boss = !!info.boss;
+  var old = card.querySelector(".hp-scene"); if(old) old.remove();
+  drawStrip(-1);
+}
+function result(info){
+  var p = partOf(cur.k), m = modelOf(cur.k), n = m.b.length;
+  if(info.status === "right1" || info.status === "right2"){
+    var fresh = Math.min(n - 1, p.n);
+    if(info.boss){ p.n = n; p.gold = true; fresh = n - 1; } else p.n = Math.min(n - 1, p.n + 1);
+    save(store); drawStrip(fresh); click(true);
+  }else{
+    var s = cur.card && cur.card.querySelector(".lcp-strip");
+    if(s){ s.classList.remove("wob"); void s.offsetWidth; s.classList.add("wob"); }
+  }
+}
+function chunkEnd(card, info){
+  var k = info.k || 0, p = partOf(k), m = modelOf(k);
+  if(!p.gold){ p.n = m.b.length; p.gold = false; save(store); }
+  [].forEach.call(card.querySelectorAll(".hp-trot,.hp-unlock,.hp-endhost,.lcp-end"), function(el){ el.remove(); });
+  var end = document.createElement("div"); end.className = "lcp-end";
+  end.innerHTML = modelSVG(m, m.b.length, p.gold, -1, true) + '<span>' + bagSVG(k + 1) + '<br><b>' + m.name + ' built</b></span>';
+  var wrap = card.querySelector(".stampwrap");
+  if(wrap) wrap.parentNode.insertBefore(end, wrap.nextSibling); else card.appendChild(end);
+  click(true);
+}
+window.HQPlay = { unit: function(){ return "Part"; }, step: step, result: result, chunkEnd: chunkEnd,
+  world: { id: "lc", unit: "Part", game: "", unlocks: [] }, worlds: {}, rival: null, v: 1 };
+})();
