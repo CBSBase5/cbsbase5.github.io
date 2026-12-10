@@ -62,6 +62,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/egw/egw.css?v={v_egwcss}">
 <link rel="stylesheet" href="/data/a2/a2.css?v={v_a2css}">
 <link rel="stylesheet" href="/lc-home-irxefim/home.css?v={v_homecss}">
+<link rel="stylesheet" href="/lc-home-irxefim/act.css?v={v_actcss}">
 </head>
 <body class="subj-{bodysubj} lch-act">
 <header class="hq lch-top">
@@ -84,6 +85,7 @@ PAGE = """<!DOCTYPE html>
 <script src="/lc-home-irxefim/track.js?v={v_track}"></script>
 <script src="/egw/engine.js?v={v_engine}"></script>
 <script>EGW.run(LCClean.pack(window.A2PACKS["{slug}"]));</script>
+<script src="/lc-home-irxefim/act.js?v={v_actjs}"></script>
 <script src="/lc/readaloud.js?v={v_read}"></script>
 </body>
 </html>
@@ -114,6 +116,7 @@ def main():
         "v_homecss": HOME + "/home.css", "v_art": "data/a2/art.js", "v_clean": HOME + "/clean.js",
         "v_plan": HOME + "/plan.js", "v_day": HOME + "/day.js", "v_track": HOME + "/track.js",
         "v_engine": "egw/engine.js", "v_read": "lc/readaloud.js",
+        "v_actcss": HOME + "/act.css", "v_actjs": HOME + "/act.js",
         "v_hconf": HOME + "/hangar-conf.js", "v_htrack": HOME + "/hangar-track.js"}.items()}
     n = 0
     for subj, items in out.items():

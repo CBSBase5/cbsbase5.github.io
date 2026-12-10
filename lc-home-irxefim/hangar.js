@@ -96,7 +96,7 @@ function shelf(){
       return '<button type="button" data-slot="' + sl.id + '" data-part="' + p.id + '" aria-label="' + p.name + '" aria-pressed="' + (ship.equip[sl.id] === p.id) + '">' + partPic(sl.id, p) + '</button>';
     }).join("") : '<span class="empty" aria-hidden="true"></span>') + "</span>";
   });
-  if(!out) out = '<span style="grid-column:1/-1;font-size:1.05rem;color:var(--ink2)">Parts from your crates land here. Tap one to put it on or take it off.</span>';
+  if(!out) out = '<span style="grid-column:1/-1;font-size:1.05rem;color:var(--ink2)">Crate parts land here.</span>';
   var paints = H.paints.filter(function(p){ return p.id === "white" || ship.owned["paint:" + p.id]; });
   out += "<b>Paint</b><span class=\"row\">" + paints.map(function(p){
     return '<button type="button" class="paint" data-slot="paint" data-part="' + p.id + '" aria-label="' + p.name + '" aria-pressed="' + ((ship.equip.paint || "white") === p.id) + '" style="background:' + COL[p.main] + '"></button>';
@@ -117,7 +117,7 @@ var CRATE = function(open){ return '<svg viewBox="0 0 64 64" aria-hidden="true">
 function crateRow(){
   var n = ready();
   $("lchCrates").setAttribute("data-ready", String(n));
-  $("lchCrates").innerHTML = n ? Array(Math.min(n, 8) + 1).join(CRATE(false)) + (n > 8 ? '<b style="font:800 1.6rem var(--num)">+' + (n - 8) + '</b>' : "") : '<span class="none">No crates yet. Do a chunk to earn one.</span>';
+  $("lchCrates").innerHTML = n ? Array(Math.min(n, 8) + 1).join(CRATE(false)) + (n > 8 ? '<b style="font:800 1.6rem var(--num)">+' + (n - 8) + '</b>' : "") : '<span class="none">No crates yet.</span>';
   var left = H.offer(ship.owned, crates.opened + 1).length;
   $("lchOpenCrate").hidden = !n || !left;
   if(n && !left) $("lchCrates").insertAdjacentHTML("beforeend", '<span class="none">Every part is yours. Brilliant.</span>');
@@ -176,7 +176,7 @@ if(nx){
   var mon = new Date(dt); mon.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
   var ch = 0, secs = 0;
   for(var i = 0; i < 7; i++){ var dd = new Date(mon); dd.setDate(mon.getDate() + i); var k = D.dayKey(dd); if(log[k]){ ch += log[k].chunks; secs += log[k].secs; } }
-  $("hgGrown").innerHTML = "<b>For grown ups</b>Extra chunks this week: " + ch + " (" + D.dur(secs) + "). These are on top of the three hours and are not in the daily email.";
+  $("hgGrown").innerHTML = "<b>For grown ups</b>Extra chunks this week: " + ch + " (" + D.dur(secs) + "), on top of the three hours.";
 })();
 
 initThree();
