@@ -27,7 +27,7 @@ import plan
 
 ENGINE_V = "28"
 A2CSS_V = "4"
-ART_V = "1"
+ART_V = "a3cacc"  # bump when art.js changes (Dec 2026: Jay's new look)
 # pillar activities say which whole group lesson leads into them (/lessons/tie.js)
 LESSON_TIE = '<script src="/lessons/plan.js?v=18"></script>\n<script src="/lessons/tie.js?v=2"></script>\n'
 

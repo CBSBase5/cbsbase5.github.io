@@ -447,6 +447,8 @@ function finishSet(set){
     $("lcpSave").onclick = function(){ var a = document.createElement("a"); a.href = url; a.download = "lc-" + set.id + ".png"; document.body.appendChild(a); a.click(); a.remove(); };
     $("lcpCarry").textContent = curSet() ? "Keep building" : "See your space port";
     $("lcpCarry").onclick = function(){ $("lcpDone").hidden = true; lifting = null; route(); };
+    var fi = $("lcpFlyIt");
+    if(fi){ vis(fi, three && !!window.LCFly && onBreak()); fi.onclick = function(){ $("lcpDone").hidden = true; lifting = null; route(); LCFly.start(set.id); }; }
     $("lcpDone").hidden = false;
   }, three ? 1500 : 200);
 }
@@ -598,7 +600,15 @@ function ring(){
     '<rect x="12" y="7" width="12" height="10" fill="#f4f8fb" stroke="#12304a" stroke-width="2.5"/><rect x="36" y="7" width="12" height="10" fill="#f4f8fb" stroke="#12304a" stroke-width="2.5"/>';
 }
 var wasBuilding = false;
+/* flying a finished build is part of a break: the Fly button shows only while one runs */
+function flyBtn(){
+  var b = $("lcpFly"); if(!b) return;
+  var can = three && !!window.LCFly && onBreak() && st.done.length > 0 && !LCFly.on() && $("lcpDone").hidden && $("lcpChoose").hidden;
+  vis(b, can);
+}
 function tick(){
+  if(window.LCFly && LCFly.on() && !onBreak()) LCFly.end("time");
+  flyBtn();
   if(wasBuilding && !onBreak() && $("lcpDone").hidden){
     wasBuilding = false;
     $("lcpBuild").hidden = true; $("lcpBack").hidden = false; vis($("lcpRing"), false);
@@ -644,6 +654,7 @@ function moonTap(){
 var lastT = 0;
 function frame(){
   if(!three || !renderer) return;
+  if(window.LCFly && LCFly.on()) return;
   var t = performance.now();
   if(ghost){ var p = 0.5 + 0.5 * Math.sin(t / 260); ghost.children[0].material.opacity = 0.18 + 0.3 * p; }
   dropping = dropping.filter(function(d){
@@ -689,6 +700,7 @@ function route(){
   if(building()){ wasBuilding = true; ring(); showBuild(); }
   else if(freeMode()){ wasBuilding = true; ring(); showFree(); }
   else { wasBuilding = false; showPort(); }
+  flyBtn();
 }
 
 initThree();
@@ -698,7 +710,21 @@ route();
 setInterval(tick, 500);
 if(three) loop();
 
+/* what the flight (fly.js) borrows from the port */
+window.LCPortKit = {
+  renderer: function(){ return renderer; }, three: function(){ return three; },
+  modelGroup: modelGroup, setById: setById, coverURL: coverURL, brickMesh: brickMesh,
+  state: function(){ return st; }, save: save, onBreak: onBreak, click: click, route: route,
+  breakLeft: function(){ return Math.max(0, st.breakEnds - Date.now()); }, BREAK_MS: BREAK_MS, ring: ring
+};
+if($("lcpFly")) $("lcpFly").addEventListener("click", function(){
+  if(!window.LCFly || !onBreak()) return;
+  if(st.done.length === 1) LCFly.start(st.done[0]); else LCFly.pick();
+});
+flyBtn();
+
 window.LCPort = {
+  _breakOver: function(){ st.breakEnds = Date.now() - 1; save(); },
   ready: true,
   freeCount: function(){ return (st.free || []).length; },
   choosing: function(){ return !$("lcpChoose").hidden; },

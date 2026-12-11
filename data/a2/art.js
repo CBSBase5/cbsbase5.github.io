@@ -6,7 +6,8 @@
    so they also work inside "make something" pictures.
 
      A2ART.jay(x, y, s, mood)     Jay's head and shoulders. Messy
-                                  brown hair, big eyebrows. mood:
+                                  brown hair on top, skin fade, short
+                                  ginger beard, big eyebrows. mood:
                                   "smile" | "wow" | "hmm" | "wink"
      A2ART.bonnie(x, y, s, pose)  Bonnie, a brown toy poodle with
                                   no tail. pose: "sit" | "stand"
@@ -44,12 +45,31 @@ A2ART.jay = function(x, y, s, mood){
     '<path d="M-10 52l10 14 10 -14z" fill="#fff"/>' +
     '<rect x="-9" y="34" width="18" height="18" fill="#f0c4a0"/>' +
     '<ellipse cx="0" cy="6" rx="31" ry="36" fill="#f6d1b0"/>' +
+    FADE + BEARD +
     '<ellipse cx="-31" cy="8" rx="5" ry="8" fill="#f0c4a0"/><ellipse cx="31" cy="8" rx="5" ry="8" fill="#f0c4a0"/>' +
-    '<path d="M-34 -6q-8 -30 12 -40q4 -12 20 -8q10 -10 22 0q18 0 16 18q10 10 0 30q-4 -16 -12 -18q-6 8 -16 2q-8 10 -20 2q-6 10 -16 2q-4 6 -6 12z" fill="#6b3f1f"/>' +
-    '<path d="M-20 -36l-6 -10M2 -42l2 -12M20 -36l8 -9" stroke="#6b3f1f" stroke-width="5" stroke-linecap="round"/>' +
+    TOP +
     brows + eyes +
     '<path d="M0 2q-4 10 2 12" fill="none" stroke="#d9a07c" stroke-width="2.5" stroke-linecap="round"/>' + mouth);
 };
+/* Jay's look (Dec 2026): messy brown hair on top, skin fade at the back and sides,
+   short ginger beard. The fade is two soft bands that hug the head edge, and the top
+   hair sits on the head (its lower edge inside the face), so nothing floats. */
+function band(t0, t1, inset, op){
+  var o = [], i = [], n = 10, k;
+  for(k = 0; k <= n; k++){ var t = (t0 + (t1 - t0) * k / n) * Math.PI / 180; o.push((31 * Math.cos(t)).toFixed(1) + " " + (6 + 36 * Math.sin(t)).toFixed(1)); }
+  for(k = n; k >= 0; k--){ var u = (t0 + (t1 - t0) * k / n) * Math.PI / 180; i.push(((31 - inset) * Math.cos(u)).toFixed(1) + " " + (6 + (36 - inset) * Math.sin(u)).toFixed(1)); }
+  return '<path d="M' + o.join("L") + "L" + i.join("L") + 'z" fill="#6b3f1f" opacity="' + op + '"/>';
+}
+var FADE = band(186, 246, 7, 0.22) + band(200, 246, 4, 0.42) + band(294, 354, 7, 0.22) + band(294, 340, 4, 0.42);
+var BEARD =
+  '<path d="M-30.5 -1q-1 38 30.5 45q31.5 -7 30.5 -45q-3 13 -12 16q-9 -5 -19 -3q-10 -2 -19 3q-9 -3 -11 -16z" fill="#c4622d" stroke="#9e4b20" stroke-width="1.6" stroke-linejoin="round"/>' +
+  '<path d="M-20 26l-2 4M-10 31l-1 4M2 33v4M13 30l1 4M22 25l2 3" stroke="#9e4b20" stroke-width="1.6" stroke-linecap="round"/>' +
+  '<ellipse cx="0" cy="19.5" rx="10.5" ry="5" fill="#e8a98a"/>';
+var TOP =
+  '<path d="M-25 -14Q-32 -28 -26 -38Q-23 -47 -12 -46Q-6 -53 4 -50Q14 -53 20 -45Q30 -43 28 -34Q32 -24 25 -14' +
+  'Q20 -21 15 -16Q10 -23 4 -18Q-1 -24 -6 -18Q-11 -23 -16 -17Q-21 -22 -25 -14z" fill="#6b3f1f"/>' +
+  '<path d="M-14 -45l-4 -5M2 -50l1 -6M17 -46l5 -5" stroke="#6b3f1f" stroke-width="4.5" stroke-linecap="round"/>' +
+  '<path d="M-15 -35q7 -6 14 -3M5 -40q7 -3 12 2" fill="none" stroke="#8a5530" stroke-width="2.4" stroke-linecap="round"/>';
 
 A2ART.bonnie = function(x, y, s, pose){
   var legs = pose === "stand" ?
