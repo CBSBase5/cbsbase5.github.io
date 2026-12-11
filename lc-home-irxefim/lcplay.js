@@ -104,7 +104,8 @@ css.textContent =
   ".lcp-mini svg{width:50px;height:50px;flex:none}" +
   ".lcp-mini b{font:800 1.5rem/1 'Barlow Condensed',sans-serif;color:" + INK + "}.lcp-mini b span{color:#007291;font-size:1.8rem}" +
   ".lcp-mini.lcp-pop{animation:lcpPop .45s cubic-bezier(.2,.9,.3,1.4)}@keyframes lcpPop{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}" +
-  ".lcp-flybrick{position:fixed !important;z-index:2147482600 !important;width:48px;height:36px;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(18,48,74,.25))}.lcp-flybrick svg{width:48px;height:36px;display:block}" +
+  ".lcp-flybrick{position:fixed !important;z-index:2147482600 !important;width:50px;height:42px;pointer-events:none;filter:drop-shadow(0 5px 0 rgba(18,48,74,.28)) drop-shadow(0 0 10px rgba(255,255,255,.9))}.lcp-flybrick svg{width:50px;height:42px;display:block}" +
+  "@media (min-width:900px){.lcp-mini{top:4px;height:60px}.lcp-mini svg{width:56px;height:56px}.lcp-mini b{font-size:1.7rem}.lcp-mini b span{font-size:2rem}}" +
   "@keyframes lcpDrop{0%{transform:translateY(-40px);opacity:0}70%{transform:translateY(3px);opacity:1}100%{transform:none}}" +
   ".lcp-strip.wob svg{animation:lcpWob .4s ease}@keyframes lcpWob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}" +
   ".lcp-end{display:flex;align-items:center;gap:18px;margin:16px 28px 0;padding:14px;background:#e8f1f6;border:2px solid " + INK + "}" +
@@ -154,8 +155,16 @@ function fly(fresh){
   var a = from.getBoundingClientRect(), z = to.getBoundingClientRect();
   if(a.bottom < 0 || a.top > innerHeight) a = { left: innerWidth / 2 - 20, top: innerHeight * 0.6, width: 40, height: 30 };
   var fx = document.createElement("div"); fx.className = "lcp-flybrick";
-  fx.innerHTML = '<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="7" y="2" width="8" height="6" fill="' + col + '" stroke="#12304a" stroke-width="2"/><rect x="25" y="2" width="8" height="6" fill="' + col + '" stroke="#12304a" stroke-width="2"/><rect x="2" y="8" width="36" height="20" fill="' + col + '" stroke="#12304a" stroke-width="2.4"/></svg>';
-  var sx = a.left + a.width / 2 - 24, sy = a.top + a.height / 2 - 18, ex = z.left + z.width / 2 - 24, ey = z.top + z.height / 2 - 18;
+  /* a solid 3D brick (top, front and side faces) so even a white or grey brick reads against the page */
+  var tp = shade(col, 0.3), sd = shade(col, -0.25), K = 'stroke="#12304a" stroke-width="2" stroke-linejoin="round"';
+  if(col === "#ffffff" || col === "#fff"){ tp = "#ffffff"; sd = "#c9d6df"; }
+  fx.innerHTML = '<svg viewBox="0 0 50 42" aria-hidden="true">' +
+    '<path d="M3 15 L13 5 L47 5 L37 15 Z" fill="' + tp + '" ' + K + '/>' +
+    '<path d="M37 15 L47 5 L47 27 L37 37 Z" fill="' + sd + '" ' + K + '/>' +
+    '<rect x="3" y="15" width="34" height="22" fill="' + col + '" ' + K + '/>' +
+    '<ellipse cx="17" cy="10" rx="5" ry="2.4" fill="' + col + '" ' + K + '/><ellipse cx="33" cy="10" rx="5" ry="2.4" fill="' + col + '" ' + K + '/>' +
+    '<path d="M7 19 L7 32" stroke="#ffffff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var sx = a.left + a.width / 2 - 25, sy = a.top + a.height / 2 - 21, ex = z.left + 34 - 25, ey = z.top + z.height / 2 - 21;
   fx.style.left = sx + "px"; fx.style.top = sy + "px";
   document.body.appendChild(fx);
   var dx = ex - sx, dy = ey - sy, an = fx.animate([
