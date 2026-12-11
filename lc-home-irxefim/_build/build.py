@@ -64,6 +64,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/lc-home-irxefim/home.css?v={v_homecss}">
 <link rel="stylesheet" href="/lc-home-irxefim/act.css?v={v_actcss}">
 <link rel="stylesheet" href="/lc-home-irxefim/lcq.css?v={v_lcqcss}">
+<link rel="stylesheet" href="/lc-home-irxefim/lckit.css?v={v_lckitcss}">
 </head>
 <body class="subj-{bodysubj} lch-act">
 <header class="hq lch-top">
@@ -85,6 +86,8 @@ PAGE = """<!DOCTYPE html>
 <script src="/lc-home-irxefim/day.js?v={v_day}"></script>
 <script src="/lc-home-irxefim/track.js?v={v_track}"></script>
 <script src="/lc-home-irxefim/lcplay.js?v={v_lcplay}"></script>
+<script src="/lc-home-irxefim/lctools.js?v={v_lctools}"></script>
+<script src="/lc-home-irxefim/lckit.js?v={v_lckit}"></script>
 <script src="/lc-home-irxefim/lcfun.js?v={v_lcfun}"></script>
 <script src="/lc-home-irxefim/lcmini.js?v={v_lcmini}"></script>
 <script src="/egw/engine.js?v={v_engine}"></script>
@@ -120,7 +123,7 @@ def main():
         "v_homecss": HOME + "/home.css", "v_art": "data/a2/art.js", "v_clean": HOME + "/clean.js",
         "v_plan": HOME + "/plan.js", "v_day": HOME + "/day.js", "v_track": HOME + "/track.js",
         "v_engine": "egw/engine.js", "v_read": "lc/readaloud.js",
-        "v_actcss": HOME + "/act.css", "v_lcplay": HOME + "/lcplay.js", "v_lcfun": HOME + "/lcfun.js", "v_lcmini": HOME + "/lcmini.js", "v_lcqcss": HOME + "/lcq.css", "v_actjs": HOME + "/act.js",
+        "v_actcss": HOME + "/act.css", "v_lcplay": HOME + "/lcplay.js", "v_lcfun": HOME + "/lcfun.js", "v_lctools": HOME + "/lctools.js", "v_lckit": HOME + "/lckit.js", "v_lckitcss": HOME + "/lckit.css", "v_lcmini": HOME + "/lcmini.js", "v_lcqcss": HOME + "/lcq.css", "v_actjs": HOME + "/act.js",
         "v_hconf": HOME + "/hangar-conf.js", "v_htrack": HOME + "/hangar-track.js"}.items()}
     n = 0
     for subj, items in out.items():

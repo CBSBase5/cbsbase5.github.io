@@ -28,6 +28,8 @@ if(window.HQFun) return;
 var HQ = window.HQ || {}, PREFIX = HQ.prefix || "b5.lchome.", DAYPAGE = PREFIX === "b5.lchome.";
 var d = document;
 var SEEN_KEY = PREFIX + "lcq.seen.v1";
+/* which activity this page is (a2-<id>.html on the day, h-<id>.html in the hangar) */
+var ACT = ((location.pathname.match(/\/(?:a2|h)-([a-z0-9\-]+)\.html/) || [])[1]) || "";
 
 function el(tag, cls, html){ var e = d.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
 function still(){ try{ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
@@ -801,6 +803,10 @@ function step(info){
   if(make) try{ h = make(s, info.body); }catch(e){ h = null; }
   S.h = h;
   if(h){ info.body.classList.add("lcq-on"); if(h.restore) h.restore(); }
+  /* a hands-on tool matched to the question (lctools.js, lckit.js) */
+  if(window.LCTools && LCTools.mount && ["write", "widget", "unlock"].indexOf(s.type) < 0){
+    try{ S.tool = LCTools.mount(info.body, ACT, s); }catch(e){}
+  }
   if(["write", "widget", "unlock"].indexOf(s.type) < 0) ladder(info);
   pin(info.body);
   glow();
@@ -837,6 +843,6 @@ if(window.MutationObserver) try{
     .observe(d.documentElement, { childList: true, subtree: true, characterData: true });
 }catch(e){}
 
-window.LCAnswer = { _debug: function(){ var o = S && S.h && S.h.debug ? S.h.debug() : {}; if(S){ o.kind = S.h && S.h.kind; o.type = S.s.type; o.resolved = S.api.resolved(); } return o; }, makers: MAKERS };
+window.LCAnswer = { _debug: function(){ var o = S && S.h && S.h.debug ? S.h.debug() : {}; if(S){ o.kind = S.h && S.h.kind; o.type = S.s.type; o.resolved = S.api.resolved(); o.tool = S.tool ? S.tool.tool : null; o.deck = S.tool ? S.tool.deck || null : null; } return o; }, makers: MAKERS };
 window.HQFun = { step: step, miss: miss, result: result, chunkEnd: function(card, info){ clear(); if(window.LCMini) try{ LCMini.offer(card, info); }catch(e){} }, types: {}, v: 1 };
 })();
