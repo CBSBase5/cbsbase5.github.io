@@ -145,10 +145,10 @@ function tNumline(host, p){
       '<path d="M' + x + ' 72v20" stroke="' + INK + '" stroke-width="2.4"/><text x="' + x + '" y="112" text-anchor="middle">' + v + (p.temp ? "&#176;" : "") + '</text></g>';
   }
   (p.mark || []).forEach(function(m){ var x = X(m); h += '<path d="M' + x + ' 70v-18l14 6 -14 6" fill="' + ORANGE + '" stroke="' + INK + '" stroke-width="1.6"/>'; });
-  h += '<circle class="lct-hopper" cx="-40" cy="70" r="9" fill="' + YELLOW + '" stroke="' + INK + '" stroke-width="2.4"/>';
+  h += '<circle class="lct-hopper" cx="' + x0 + '" cy="70" r="9" fill="' + YELLOW + '" stroke="' + INK + '" stroke-width="2.4" visibility="hidden"/>';
   svg.innerHTML = h; wrap.appendChild(svg); host.appendChild(wrap);
   var info = el("div", "lct-total"); host.appendChild(info);
-  var row = el("div", "lct-row"); row.appendChild(btn("lct-quiet", "&#8634;", "Start again", function(){ at = null; hops = 0; svg.querySelector(".lct-arcs").innerHTML = ""; svg.querySelector(".lct-hopper").setAttribute("cx", -40); info.innerHTML = ""; })); host.appendChild(row);
+  var row = el("div", "lct-row"); row.appendChild(btn("lct-quiet", "&#8634;", "Start again", function(){ at = null; hops = 0; svg.querySelector(".lct-arcs").innerHTML = ""; svg.querySelector(".lct-hopper").setAttribute("visibility", "hidden"); info.innerHTML = ""; })); host.appendChild(row);
   [].forEach.call(svg.querySelectorAll(".lct-tick"), function(g){
     function go(){
       var v = +g.getAttribute("data-v"), hp = svg.querySelector(".lct-hopper");
@@ -159,7 +159,7 @@ function tNumline(host, p){
         hops++;
         info.innerHTML = hops > 1 ? "" : "";
       }
-      at = v; hp.setAttribute("cx", X(v)); click(true, hops); pop(hp);
+      at = v; hp.setAttribute("cx", X(v)); hp.setAttribute("visibility", "visible"); click(true, hops); pop(hp);
     }
     g.addEventListener("click", go); g.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
   });

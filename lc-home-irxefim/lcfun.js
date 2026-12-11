@@ -786,8 +786,24 @@ function clear(){
   var c = d.getElementById("checkBtn"); if(c) c.classList.remove("lcq-go");
   S = null;
 }
+/* the activity pictures: if a drawing runs past its picture box, widen the box so nothing is cut off */
+function fitPics(root){
+  [].forEach.call((root || d).querySelectorAll(".fig svg[viewBox], .a2startfig svg[viewBox], .a2preview svg[viewBox], #qBody svg[viewBox]"), function(svg){
+    if(svg.dataset.fit || !svg.getClientRects().length || svg.closest(".lct, .lcq, .lcp-strip, .lcp-end")) return;
+    var vb = svg.viewBox.baseVal, b; if(!vb || !vb.width) return;
+    try{ b = svg.getBBox(); }catch(e){ return; }
+    if(!b.width) return;
+    var m = 3, x0 = Math.min(vb.x, b.x - m), y0 = Math.min(vb.y, b.y - m), x1 = Math.max(vb.x + vb.width, b.x + b.width + m), y1 = Math.max(vb.y + vb.height, b.y + b.height + m);
+    svg.dataset.fit = "1";
+    if(x0 < vb.x - 0.5 || y0 < vb.y - 0.5 || x1 > vb.x + vb.width + 0.5 || y1 > vb.y + vb.height + 0.5) svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(function(v){ return +v.toFixed(1); }).join(" "));
+  });
+}
+setTimeout(function(){ fitPics(); }, 300);
+d.addEventListener("click", function(){ setTimeout(function(){ fitPics(); }, 60); }, true);
+
 function step(info){
   clear();
+  setTimeout(function(){ fitPics(info.body); }, 0);
   var s = info.s || {};
   if(s.type === "learn"){
     LEARN[info.k] = { title: s.title || "", html: s.html || (s.routes && s.routes[0] && s.routes[0].html) || "", fig: s.fig || (s.routes && s.routes[0] && s.routes[0].fig) || "" };

@@ -75,6 +75,7 @@ function buildShip(id){
 }
 
 /* ---------- things in the sky ---------- */
+var nextRing = null, nextMat;
 var ringGeo, ringMat, goldMat, doneMat, rockGeo, rockEdge, rockMat, inkLine;
 function mats(){
   if(ringGeo) return;
@@ -82,6 +83,7 @@ function mats(){
   ringMat = new THREE.MeshLambertMaterial({ color: 0xef7724 });
   goldMat = new THREE.MeshLambertMaterial({ color: 0xf4c430, emissive: 0x332200 });
   doneMat = new THREE.MeshLambertMaterial({ color: 0x007291, transparent: true, opacity: 1 });
+  nextMat = new THREE.MeshLambertMaterial({ color: 0xff8a3d, emissive: 0x7a2e00 });
   rockGeo = new THREE.DodecahedronGeometry(1, 0);
   rockEdge = new THREE.EdgesGeometry(rockGeo);
   rockMat = new THREE.MeshLambertMaterial({ color: 0x9aa9b5, flatShading: true });
@@ -245,6 +247,18 @@ function step(dt){
   run.wob = Math.max(0, run.wob - dt);
   if(run.rollT >= 0){ run.rollT += dt; if(run.rollT > 0.6) run.rollT = -1; }
   var dz = run.speed * dt;
+  /* the next ring glows, and a gentle pull helps when he is nearly lined up with it */
+  var nx = null;
+  rings.forEach(function(r){ if(!r.userData.passed && r.position.z < -1 && (!nx || r.position.z > nx.position.z)) nx = r; });
+  if(nx !== nextRing){
+    if(nextRing && !nextRing.userData.passed) nextRing.material = nextRing.userData.gold ? goldMat : ringMat;
+    nextRing = nx; if(nx && !nx.userData.gold) nx.material = nextMat;
+  }
+  if(nx && nx.position.z > -28 && !run.wob){
+    var ax = nx.position.x - run.tx, ay = nx.position.y - run.ty;
+    if(ax * ax + ay * ay < 4.5 * 4.5){ run.tx += ax * Math.min(1, dt * 2.2); run.ty += ay * Math.min(1, dt * 2.2); }
+  }
+  if(nx){ var pulse = 1 + Math.sin(run.t * 8) * 0.06; if(!nx.userData.passed) nx.scale.set(pulse, pulse, pulse); }
   /* the world comes towards the ship */
   rings.forEach(function(r){
     var z0 = r.position.z; r.position.z += dz;

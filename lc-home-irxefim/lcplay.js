@@ -52,7 +52,21 @@ function modelSVG(m, built, gold, fresh, big){
     var cls = big ? "lcp-drop lcp-seq" : (i === fresh ? "lcp-drop" : "");
     out += brick(b, 72, 108, mode, cls).replace('<g class="lcp-drop lcp-seq">', '<g class="lcp-drop lcp-seq" style="animation-delay:' + (i * 0.12).toFixed(2) + 's">');
   });
-  return '<svg viewBox="0 0 150 150"' + (big ? ' class="big"' : '') + ' aria-hidden="true">' + out + '</svg>';
+  return '<svg viewBox="' + fitBox(m) + '"' + (big ? ' class="big"' : '') + ' aria-hidden="true">' + out + '</svg>';
+}
+/* a square picture box that holds the whole model (every brick, studs and outline), so nothing is cut off */
+function fitBox(m){
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  m.b.forEach(function(b){
+    var w = b[0], d = b[1], h = b[2] * PH, x = b[3], y = b[4] * PH, z = b[5];
+    [0, w].forEach(function(dx){ [0, d].forEach(function(dz){ [0, h].forEach(function(dy){
+      var p = P(x + dx, y + dy, z + dz, 72, 108), px = +p[0], py = +p[1];
+      if(px < x0) x0 = px; if(px > x1) x1 = px; if(py < y0) y0 = py; if(py > y1) y1 = py;
+    }); }); });
+  });
+  y0 -= 4; /* studs stand a little proud of the top */
+  var side = Math.max(x1 - x0, y1 - y0) + 10, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return [(cx - side / 2).toFixed(1), (cy - side / 2).toFixed(1), side.toFixed(1), side.toFixed(1)].join(" ");
 }
 
 /* how many bricks each part of this activity has, kept on the device with the activity's own saves */
@@ -85,6 +99,12 @@ css.textContent =
   ".lcp-strip .lcp-count i{width:18px;height:12px;border:2px solid " + INK + ";background:#f4f8fb}" +
   ".lcp-strip .lcp-count i.on{background:#007291}.lcp-strip .lcp-count i.gold{background:#f4c430}" +
   ".lcp-drop{animation:lcpDrop .38s cubic-bezier(.2,.9,.3,1.3)}" +
+  ".lcp-mini{position:fixed !important;z-index:2147482500 !important;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:54px;padding:0 12px 0 4px;background:#f4f8fb;border:2px solid " + INK + ";box-shadow:0 3px 0 " + INK + ";border-radius:3px}" +
+  ".lcp-mini[hidden]{display:none !important}" +
+  ".lcp-mini svg{width:50px;height:50px;flex:none}" +
+  ".lcp-mini b{font:800 1.5rem/1 'Barlow Condensed',sans-serif;color:" + INK + "}.lcp-mini b span{color:#007291;font-size:1.8rem}" +
+  ".lcp-mini.lcp-pop{animation:lcpPop .45s cubic-bezier(.2,.9,.3,1.4)}@keyframes lcpPop{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}" +
+  ".lcp-flybrick{position:fixed !important;z-index:2147482600 !important;width:48px;height:36px;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(18,48,74,.25))}.lcp-flybrick svg{width:48px;height:36px;display:block}" +
   "@keyframes lcpDrop{0%{transform:translateY(-40px);opacity:0}70%{transform:translateY(3px);opacity:1}100%{transform:none}}" +
   ".lcp-strip.wob svg{animation:lcpWob .4s ease}@keyframes lcpWob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}" +
   ".lcp-end{display:flex;align-items:center;gap:18px;margin:16px 28px 0;padding:14px;background:#e8f1f6;border:2px solid " + INK + "}" +
@@ -93,7 +113,7 @@ css.textContent =
   ".lcp-seq{animation-fill-mode:both}" +
   ".lcp-end b{font:800 1.9rem/1.05 'Barlow Condensed','Arial Narrow',sans-serif;color:" + INK + "}" +
   "@media (max-width:600px){.lcp-strip{padding:8px 14px}.lcp-strip svg{width:84px;height:84px}.lcp-end{margin:14px 14px 0}}" +
-  "@media (prefers-reduced-motion:reduce){.lcp-drop,.lcp-strip.wob svg{animation:none}}";
+  "@media (prefers-reduced-motion:reduce){.lcp-drop,.lcp-strip.wob svg,.lcp-mini.lcp-pop{animation:none}}";
 (document.head || document.documentElement).appendChild(css);
 
 function bagSVG(n){
@@ -111,17 +131,54 @@ function drawStrip(fresh){
   strip.innerHTML = modelSVG(m, built, p.gold, fresh) + '<span class="lcp-bagno">' + bagSVG(cur.k + 1) + '</span>';
 }
 
+/* the part's model, always in view: pinned in the middle of the top bar */
+function miniEl(){
+  var el = document.querySelector(".lcp-mini");
+  if(!el){ el = document.createElement("div"); el.className = "lcp-mini"; el.setAttribute("role", "img"); document.body.appendChild(el); }
+  return el;
+}
+function drawMini(fresh){
+  var el = miniEl(), p = partOf(cur.k), m = modelOf(cur.k), n = m.b.length, built = Math.min(n, p.n);
+  el.hidden = false;
+  el.setAttribute("aria-label", m.name + ": " + built + " of " + n + " bricks");
+  el.innerHTML = modelSVG(m, built, p.gold, fresh) + '<b><span>' + built + '</span>/' + n + '</b>';
+}
+/* a right answer: a brick of the model's own colour pops out of the answer and flies up into the model */
+function fly(fresh){
+  window.__lcpFlew = (window.__lcpFlew || 0) + 1;
+  var m = modelOf(cur.k), b = m.b[fresh] || m.b[0], col = (cur.gold && fresh === m.b.length - 1) ? "#f4c430" : (b && C[b[6]]) || "#007291";
+  var from = document.querySelector(".lcq-slot .lcq-tile.lcq-ok, .lcq-ok, #checkBtn, #nextBtn"), to = miniEl();
+  var still = false; try{ still = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  function land(){ drawMini(fresh); to.classList.remove("lcp-pop"); void to.offsetWidth; to.classList.add("lcp-pop"); click(true); }
+  if(!from || still || !document.body.animate){ land(); return; }
+  var a = from.getBoundingClientRect(), z = to.getBoundingClientRect();
+  if(a.bottom < 0 || a.top > innerHeight) a = { left: innerWidth / 2 - 20, top: innerHeight * 0.6, width: 40, height: 30 };
+  var fx = document.createElement("div"); fx.className = "lcp-flybrick";
+  fx.innerHTML = '<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="7" y="2" width="8" height="6" fill="' + col + '" stroke="#12304a" stroke-width="2"/><rect x="25" y="2" width="8" height="6" fill="' + col + '" stroke="#12304a" stroke-width="2"/><rect x="2" y="8" width="36" height="20" fill="' + col + '" stroke="#12304a" stroke-width="2.4"/></svg>';
+  var sx = a.left + a.width / 2 - 24, sy = a.top + a.height / 2 - 18, ex = z.left + z.width / 2 - 24, ey = z.top + z.height / 2 - 18;
+  fx.style.left = sx + "px"; fx.style.top = sy + "px";
+  document.body.appendChild(fx);
+  var dx = ex - sx, dy = ey - sy, an = fx.animate([
+    { transform: "translate(0,0) scale(.6) rotate(0deg)", opacity: 0 },
+    { transform: "translate(0,-26px) scale(1.25) rotate(-10deg)", opacity: 1, offset: .18 },
+    { transform: "translate(" + (dx * .55) + "px," + (dy * .55 - 40) + "px) scale(1.05) rotate(8deg)", offset: .6 },
+    { transform: "translate(" + dx + "px," + dy + "px) scale(.5) rotate(0deg)", opacity: 1 }
+  ], { duration: 760, easing: "cubic-bezier(.3,.7,.4,1)" });
+  an.onfinish = function(){ fx.remove(); land(); };
+}
+
 function step(card, info){
   cur.card = card; cur.k = info.k || 0; cur.boss = !!info.boss;
   var old = card.querySelector(".hp-scene"); if(old) old.remove();
-  drawStrip(-1);
+  drawStrip(-1); drawMini(-1);
 }
 function result(info){
   var p = partOf(cur.k), m = modelOf(cur.k), n = m.b.length;
   if(info.status === "right1" || info.status === "right2"){
     var fresh = Math.min(n - 1, p.n);
     if(info.boss){ p.n = n; p.gold = true; fresh = n - 1; } else p.n = Math.min(n - 1, p.n + 1);
-    save(store); drawStrip(fresh); click(true);
+    cur.gold = p.gold;
+    save(store); drawStrip(fresh); fly(fresh);
   }else{
     var s = cur.card && cur.card.querySelector(".lcp-strip");
     if(s){ s.classList.remove("wob"); void s.offsetWidth; s.classList.add("wob"); }
@@ -129,6 +186,7 @@ function result(info){
 }
 function chunkEnd(card, info){
   var k = info.k || 0, p = partOf(k), m = modelOf(k);
+  var mi = document.querySelector(".lcp-mini"); if(mi) mi.hidden = true;
   if(!p.gold){ p.n = m.b.length; p.gold = false; save(store); }
   [].forEach.call(card.querySelectorAll(".hp-trot,.hp-unlock,.hp-endhost,.lcp-end"), function(el){ el.remove(); });
   /* "chunk" is our word, not LC's */

@@ -239,15 +239,17 @@ function boxSVG(w, d, h, col, s, ox, oy, ghost, studs){
   return out;
 }
 /* the part for a step: a 2x4 brick in the step's colour */
-function partSVG(subj){ return '<svg viewBox="0 0 160 110" aria-hidden="true">' + boxSVG(4, 2, 1.25, COLOUR[subj], 18, 56, 60, false, true) + '</svg>'; }
+/* fits inside its box: the lowest corner sits at y 108, the left edge at x 28 (11 Dec 2026: no clipped corners) */
+function partSVG(subj){ return '<svg viewBox="0 0 150 116" aria-hidden="true">' + boxSVG(4, 2, 1.25, COLOUR[subj], 18, 59, 54, false, true) + '</svg>'; }
 /* a tower of six 2x2 bricks: one for every ten minutes of the hour */
 function towerSVG(subj, filled, spare){
   /* six bricks for the hour (ghosts until earned), plus a gold spare brick for each finished activity */
   spare = Math.min(4, spare || 0);
-  var s = 22, out = "", h = 1.15, n = Math.max(6, filled + spare), H = 120 + n * h * s;
+  /* the base brick's lowest corner is 2 * s below its origin, so the tower stands fully inside the picture */
+  var s = 22, out = "", h = 1.15, n = Math.max(6, filled + spare), H = 76 + n * h * s;
   for(var i = 0; i < n; i++){
     var isSpare = i >= filled && i < filled + spare, ghost = !isSpare && i >= filled, top = i === filled + spare - 1;
-    out += boxSVG(2, 2, h, isSpare ? "#f4c430" : COLOUR[subj], s, 75, H - 20 - i * h * s, ghost, top);
+    out += boxSVG(2, 2, h, isSpare ? "#f4c430" : COLOUR[subj], s, 75, H - 4 - 2 * s - i * h * s, ghost, top);
   }
   return '<svg class="tower" viewBox="0 0 150 ' + Math.round(H) + '" aria-hidden="true">' + out + '</svg>';
 }

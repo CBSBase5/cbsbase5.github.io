@@ -543,6 +543,19 @@ function showPort(){
   if(three){
     if(pivot){ scene.remove(pivot); pivot = null; model = null; }
     if(port) scene.remove(port);
+    /* a landing pad top drawn like the booklet: studs round the rim, a dashed ring and a landing cross */
+    function padTex(done){
+      var key = done ? "done" : "wait"; padTex.c = padTex.c || {};
+      if(padTex.c[key]) return padTex.c[key];
+      var cv = document.createElement("canvas"); cv.width = cv.height = 256; var g = cv.getContext("2d");
+      g.fillStyle = done ? "#ef7724" : "#e6eef4"; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = "#12304a"; g.lineWidth = 3;
+      for(var i = 0; i < 16; i++){ var an = i / 16 * Math.PI * 2, x = 128 + Math.cos(an) * 104, y = 128 + Math.sin(an) * 104; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = done ? "#f6a46a" : "#ffffff"; g.fill(); g.stroke(); }
+      g.setLineDash(done ? [] : [14, 10]); g.lineWidth = 6; g.strokeStyle = done ? "#12304a" : "#007291";
+      g.beginPath(); g.arc(128, 128, 76, 0, 7); g.stroke(); g.setLineDash([]);
+      if(!done){ g.strokeStyle = "#ef7724"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(128, 88); g.lineTo(128, 168); g.moveTo(88, 128); g.lineTo(168, 128); g.stroke(); }
+      var t = new THREE.CanvasTexture(cv); padTex.c[key] = t; return t;
+    }
     port = new THREE.Group(); ships = [];
     var ground = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 1, 48), new THREE.MeshLambertMaterial({ color: "#9fb9ca" }));
     ground.position.y = -0.5; port.add(ground);
@@ -550,7 +563,8 @@ function showPort(){
     var cols = camera.aspect < 0.8 ? 2 : 5, gap = 16, rows = Math.ceil(all.length / cols);
     all.forEach(function(set, i){
       var px = ((i % cols) - (cols - 1) / 2) * gap, pz = Math.floor(i / cols) * -gap;
-      var pad = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.4, 0.4, 32), new THREE.MeshLambertMaterial({ color: st.done.indexOf(set.id) >= 0 ? "#ef7724" : "#dbe7ef" }));
+      var padDone = st.done.indexOf(set.id) >= 0, side = new THREE.MeshLambertMaterial({ color: padDone ? "#ef7724" : "#b9ccd9" });
+      var pad = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.4, 0.4, 32), [side, new THREE.MeshLambertMaterial({ map: padTex(padDone) }), side]);
       pad.position.set(px, 0.2, pz); port.add(pad);
       /* an ink rim, like the booklet drawings: solid when a ship is parked, dashed when the pad is waiting */
       var pts = []; for(var a = 0; a <= 48; a++){ var an = a / 48 * Math.PI * 2; pts.push(new THREE.Vector3(px + Math.cos(an) * 6.2, 0.42, pz + Math.sin(an) * 6.2)); }
