@@ -181,7 +181,6 @@ d.addEventListener("click", function(e){
     if(S.h.ready && !S.h.ready()){ e.stopPropagation(); e.preventDefault(); nudge(S.h.emptyMsg || "Pop an answer in first."); return; }
     if(S.h.before) S.h.before();
   }
-  if(t.closest("#showBtn") && !S.fromLadder) noteHelp("show");
 }, true);
 
 /* ---------- multiple choice and pick more than one: bricks into slots ---------- */
@@ -257,7 +256,9 @@ function hChoice(s, body){
     restore: function(){ if(order.some(function(k){ return eng[k].classList.contains("ok"); })) settle(true); },
     away: function(){
       var c = order.filter(function(k){ return right.indexOf(k) < 0 && !out[k]; });
-      if(!c.length) return false;
+      var live = order.filter(function(k){ return !out[k]; }).length;
+      /* never narrow it down to just the answer: that would be the answer */
+      if(!c.length || live - 1 < need + 1) return false;
       var k = c[Math.floor(Math.random() * c.length)];
       out[k] = true; tiles[k].classList.add("lcq-out"); if(inSlot.indexOf(k) >= 0){ back(k); push(); } wobble(tiles[k]); glow();
       return true;
@@ -602,7 +603,7 @@ function hNum(s, body){
 function words(t){ return strip(t).split(/\s+/).map(function(w){ return w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, ""); }).filter(Boolean); }
 function hText(s, body){
   var ta = body.querySelector(".shortans"); if(!ta) return null;
-  var need = s.need || [], exact = !!s.exact, bank = [], key = "text:" + strip(s.q);
+  var need = s.need || [], exact = !!s.exact, bank = [], key = "text:" + strip(s.q), fromPassage = false;
   if(exact){
     var target = String((need[0] || [])[0] || "");
     if(!target) return null;
@@ -610,14 +611,21 @@ function hText(s, body){
     var spare = "aeilnorst".split("").filter(function(ch){ return target.toLowerCase().indexOf(ch) < 0; }).slice(0, 2);
     bank = shuffle(letters.concat(spare), key);
   }else{
-    var seen = {}, list = [];
-    function add(w){ var l = w.toLowerCase(); if(!w || seen[l]) return; seen[l] = 1; list.push(w); }
-    if(s.model) words(s.model).forEach(add);
-    else need.forEach(function(g){ if(g && g[0]) words(g[0]).forEach(add); });
-    var dis = 0;
-    (s.slips || []).forEach(function(sl){ var g = Array.isArray(sl) ? sl[0] : null; if(Array.isArray(g) && g[0] && dis < 3){ var n0 = list.length; words(g[0]).forEach(add); if(list.length > n0) dis++; } });
-    if(list.length < 3) return null;
-    bank = shuffle(list, key);
+    /* word bricks: the key words, mixed in with words from the passage and a few joining words,
+       so he has to find the right ones (the model answer is never laid out for him) */
+    var seen = {}, list = [], keyw = [];
+    function add(w, arr){ var l = w.toLowerCase(); if(!w || seen[l]) return false; seen[l] = 1; (arr || list).push(w); return true; }
+    need.forEach(function(g){ if(g && g[0]) words(g[0]).forEach(function(w){ add(w, keyw); }); });
+    var src = body.querySelector(".a2task") || d.getElementById("psgBody");
+    var psg = src && !(src.closest && src.closest(".hidden")) ? words(src.textContent || "") : [];
+    fromPassage = psg.length >= 6;
+    var pool = fromPassage ? psg.filter(function(w){ return w.length > 2; }) : (s.model ? words(s.model) : []);
+    (s.slips || []).forEach(function(sl){ var g = Array.isArray(sl) ? sl[0] : null; if(Array.isArray(g) && g[0]) pool = words(g[0]).concat(pool); });
+    var picked = 0;
+    shuffle(pool, key + ":pool").forEach(function(w){ if(picked < 9 && add(w)) picked++; });
+    ["it", "is", "about", "because", "the", "and", "they", "was"].forEach(function(w){ if(list.length + keyw.length < 15) add(w); });
+    if(keyw.length + list.length < 3) return null;
+    bank = shuffle(keyw.concat(list), key);
   }
   var wrap = el("div", "lcq lcq-text" + (exact ? " lcq-spell" : ""));
   var bankEl = el("div", "lcq-bank");
@@ -666,18 +674,23 @@ function hText(s, body){
       [].forEach.call(bankEl.querySelectorAll(".lcq-chip"), function(c){ var w = c.dataset.w.toLowerCase(); if(keys.some(function(k){ return k === w || k.split(" ")[0] === w; })){ c.classList.add("lcq-key-word"); pop(c); hit++; } });
       return hit ? { note: "The glowing brick is a key word." } : false;
     },
-    debug: function(){ return { bank: bank.slice() }; }
+    debug: function(){ return { bank: bank.slice(), fromPassage: fromPassage }; }
   };
 }
 
 var MAKERS = { mc: hChoice, multi: hChoice, sort: hSort, order: hOrder, match: hMatch, num: hNum, text: hText };
 
-/* ---------- the help ladder ---------- */
+/* ---------- the help ladder ----------
+   Remind me and Clue are free, any time. Take one away opens after a first go.
+   There is no Show me: the engine shows the answer after two real goes, and a
+   question that needed that comes back later. After a slip the question
+   narrows by itself (one wrong answer goes) and the clue appears, unasked. */
 var RUNG = {
   remind: { icon: ICON.book, word: "Remind me" },
   clue: { icon: ICON.bulb, word: "Clue" },
   away: { icon: ICON.away, word: "Take one away" },
-  show: { icon: ICON.help, word: "Show me" }
+  auto: { icon: ICON.away, word: "One less to choose from" },
+  wait: { icon: ICON.help, word: "Have a go first" }
 };
 function ladder(info){
   var nav = d.querySelector("#qCard .qnav"), check = d.getElementById("checkBtn");
@@ -686,55 +699,83 @@ function ladder(info){
   if(LEARN[info.k]) rungs.push("remind");
   rungs.push("clue");
   if(S.h && S.h.away) rungs.push("away");
-  rungs.push("show");
-  var used = 0;
+  var done = {};
   var btn = el("button", "btn lcq-helpbtn"); btn.type = "button";
   var box = el("div", "lcq-helpbox hidden"); box.setAttribute("aria-live", "polite");
   var host = S.h && S.h.wrap ? S.h.wrap : null;
   if(host) host.parentNode.insertBefore(box, host); else S.body.appendChild(box);
+  function next(){ for(var j = 0; j < rungs.length; j++) if(!done[rungs[j]]) return rungs[j]; return null; }
   function draw(){
-    var next = rungs[used];
-    btn.dataset.rung = next || "done";
-    btn.innerHTML = ICON.help + '<span>' + (next ? (used ? "More help" : "Help") : "Help") + '</span><span class="lcq-pips">' +
-      rungs.map(function(r, j){ return '<i class="' + (j < used ? "on" : "") + '"></i>'; }).join("") + '</span>';
-    btn.disabled = !next || S.api.resolved();
-    btn.setAttribute("aria-label", next ? "Help: " + RUNG[next].word : "No more help on this one");
+    var n = next(), waiting = n === "away" && !S.tried;
+    btn.dataset.rung = n || "done";
+    var used = rungs.filter(function(r){ return done[r]; }).length;
+    btn.innerHTML = ICON.help + '<span>' + (used ? "More help" : "Help") + '</span><span class="lcq-pips">' +
+      rungs.map(function(r){ return '<i class="' + (done[r] ? "on" : "") + '"></i>'; }).join("") + '</span>';
+    btn.disabled = !n || waiting || S.api.resolved();
+    btn.setAttribute("aria-label", !n ? "No more help on this one" : waiting ? "Have a go first, then more help opens" : "Help: " + RUNG[n].word);
+    var w = box.querySelector(".lcq-h-wait");
+    if(waiting && used && !w) show("wait", "<p>Then I can take one away.</p>");
+    if(!waiting && w) w.remove();
   }
   function show(kind, html){
     box.classList.remove("hidden");
     var part = el("div", "lcq-hpart lcq-h-" + kind, '<div class="lcq-hh">' + RUNG[kind].icon + '<b>' + RUNG[kind].word + '</b></div>' + (html || ""));
     var txt = strip(html);
-    if(txt){ var sp = speaker(txt); sp.classList.add("lcq-hspk"); part.querySelector(".lcq-hh").appendChild(sp); }
+    if(txt && kind !== "wait"){ var sp = speaker(txt); sp.classList.add("lcq-hspk"); part.querySelector(".lcq-hh").appendChild(sp); }
     box.appendChild(part); pop(part);
-    if(txt && d.querySelector(".lcr-btn[aria-pressed=true]")) say(txt);
+    if(txt && kind === "clue" && d.querySelector(".lcr-btn[aria-pressed=true]")) say(txt);
+    return part;
+  }
+  function clue(){
+    done.clue = true;
+    show("clue", '<p>' + (S.s.hint || "Read the question again, slowly. Tap the speaker to hear it.") + '</p>');
   }
   btn.addEventListener("click", function(){
     if(S.api.resolved()) return;
-    var kind = rungs[used]; if(!kind) return;
-    used++;
+    var kind = next(); if(!kind) return;
+    if(kind === "away" && !S.tried) return;
+    done[kind] = true; S.helped = true;
     if(kind === "remind"){
       var L = LEARN[info.k];
       show("remind", '<div class="lcq-remind">' + (L.fig ? '<div class="lcq-rfig">' + L.fig + '</div>' : "") + '<p class="lcq-rt">' + (L.title || "") + '</p>' + (L.html ? '<div class="lcq-rh">' + L.html + '</div>' : "") + '</div>');
       noteHelp("remind");
     }else if(kind === "clue"){
-      show("clue", '<p>' + (S.s.hint || "Read the question again, slowly. Tap the speaker to hear it.") + '</p>');
-      noteHelp("clue");
+      clue(); noteHelp("clue");
     }else if(kind === "away"){
       var r = S.h.away();
       if(r){ show("away", r.note ? '<p>' + r.note + '</p>' : ""); noteHelp("away"); }
-      else { used++; kind = "show"; }
-    }
-    if(kind === "show"){
-      S.fromLadder = true;
-      var sb = d.getElementById("showBtn"); if(sb) sb.click();
-      S.fromLadder = false;
-      noteHelp("show");
     }
     sound(false); draw();
   });
   nav.insertBefore(btn, check);
   S.helpBtn = btn; S.helpBox = box; S.redraw = draw;
+  /* after a slip: narrow the question and give the clue, without being asked */
+  S.afterSlip = function(){
+    var r = S.h && S.h.away ? S.h.away(true) : null;
+    if(r) show("auto", r.note ? '<p>' + r.note + '</p>' : "");
+    if(!done.clue) clue();
+    draw();
+  };
   draw();
+}
+
+/* ---------- the passage stays in view ----------
+   A question with a text keeps that text (and the question) pinned under the
+   top bar while he scrolls down to answer. One tap makes it bigger to read. */
+var PIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function pin(body){
+  var pr = body && body.querySelector(":scope > .prompt");
+  if(!pr || !pr.querySelector(".a2task") || pr.querySelector(".lcq-psgtog")) return;
+  pr.classList.add("lcq-stick");
+  var t = el("button", "lcq-psgtog", PIN_ICON); t.type = "button";
+  t.setAttribute("aria-label", "Make the text bigger"); t.setAttribute("aria-expanded", "false");
+  t.addEventListener("click", function(){
+    var big = pr.classList.toggle("lcq-big");
+    t.setAttribute("aria-expanded", big ? "true" : "false");
+    t.setAttribute("aria-label", big ? "Make the text smaller" : "Make the text bigger");
+    sound(false);
+  });
+  pr.appendChild(t);
 }
 
 /* ---------- the engine's calls ---------- */
@@ -752,18 +793,31 @@ function step(info){
   }
   var make = MAKERS[s.type];
   S = { s: s, i: info.i, k: info.k, body: info.body, api: info.api || { resolved: function(){ return false; } } };
+  /* a question already tried once (coming back to it): the engine has its Show me button showing */
+  var sb = d.getElementById("showBtn");
+  S.tried = !!(sb && !sb.classList.contains("hidden"));
+  S.helped = S.tried;
   var h = null;
   if(make) try{ h = make(s, info.body); }catch(e){ h = null; }
   S.h = h;
   if(h){ info.body.classList.add("lcq-on"); if(h.restore) h.restore(); }
   if(["write", "widget", "unlock"].indexOf(s.type) < 0) ladder(info);
+  pin(info.body);
   glow();
   if(h && h.demo && !S.api.resolved()) setTimeout(function(){ if(S && S.h === h) h.demo(); }, 450);
 }
-function miss(info){ if(S && S.h && S.h.miss) try{ S.h.miss(info); }catch(e){} glow(); }
+function miss(info){
+  if(!S) return;
+  S.tried = true; S.helped = true;
+  if(S.h && S.h.miss) try{ S.h.miss(info); }catch(e){}
+  if(S.afterSlip) try{ S.afterSlip(); }catch(e){}
+  glow();
+}
 function result(info){
-  if(S && S.h && S.h.result) try{ S.h.result(info); }catch(e){}
-  if(S && S.redraw) S.redraw();
+  if(!S) return;
+  if(S.h && S.h.result) try{ S.h.result(info); }catch(e){}
+  if(S.redraw) S.redraw();
+  if(DAYPAGE && window.LCDay && LCDay.noteResult && info && info.status) try{ LCDay.noteResult(info.status, !!S.helped); }catch(e){}
   glow();
 }
 
@@ -784,5 +838,5 @@ if(window.MutationObserver) try{
 }catch(e){}
 
 window.LCAnswer = { _debug: function(){ var o = S && S.h && S.h.debug ? S.h.debug() : {}; if(S){ o.kind = S.h && S.h.kind; o.type = S.s.type; o.resolved = S.api.resolved(); } return o; }, makers: MAKERS };
-window.HQFun = { step: step, miss: miss, result: result, chunkEnd: function(){ clear(); }, types: {}, v: 1 };
+window.HQFun = { step: step, miss: miss, result: result, chunkEnd: function(card, info){ clear(); if(window.LCMini) try{ LCMini.offer(card, info); }catch(e){} }, types: {}, v: 1 };
 })();

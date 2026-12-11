@@ -104,6 +104,32 @@ function noteHelp(kind, now){
   d.help[kind]++;
   return save(d);
 }
+/* each question once it is settled: on his own (right first time, no help), right with help, or shown */
+function noteResult(status, helped, now){
+  var kind = status === "shown" ? "shown" : (status === "right1" && !helped) ? "own" : (status === "right1" || status === "right2") ? "helped" : null;
+  if(!kind) return null;
+  var d = load(now ? today(now) : today());
+  d.qs = d.qs || { own: 0, helped: 0, shown: 0 };
+  d.qs[kind] = (+d.qs[kind] || 0) + 1;
+  return save(d);
+}
+/* a mini challenge at the end of a part: counted, and its time shown, so the learning time stays honest */
+function noteMini(secs, now){
+  secs = Math.round(+secs || 0); if(secs <= 0) return null;
+  var d = load(now ? today(now) : today());
+  d.mini = d.mini || { n: 0, secs: 0 };
+  d.mini.n++; d.mini.secs += secs;
+  return save(d);
+}
+function miniLine(d){
+  var m = d.mini; if(!m || !m.n) return "";
+  return "Mini challenges: " + m.n + " played (" + Math.max(1, Math.round(m.secs / 60)) + " min, inside the time above)";
+}
+function qsLine(d){
+  var q = d.qs || {};
+  if(!(+q.own || +q.helped || +q.shown)) return "";
+  return "Questions: " + (+q.own || 0) + " worked out on his own, " + (+q.helped || 0) + " right with help, " + (+q.shown || 0) + " shown the answer";
+}
 function helpLine(d){
   var h = d.help || {}, W = { remind: ["reminder", "reminders"], clue: ["clue", "clues"], away: ["take one away", "take one away"], show: ["show me", "show me"] };
   var bits = HELP.filter(function(k){ return +h[k] > 0; }).map(function(k){ return h[k] + " " + W[k][h[k] === 1 ? 0 : 1]; });
@@ -203,7 +229,9 @@ function emailText(d){
     helped.forEach(function(id){ L.push("- " + d.acts[id].title + ": " + d.acts[id].helped.join(", ")); });
   }
   L.push("");
+  if(qsLine(d)) L.push(qsLine(d));
   L.push(helpLine(d));
+  if(miniLine(d)) L.push(miniLine(d));
   L.push("");
   L.push("Space port: " + (d.bagsUsed || 0) + " of " + bagsEarned(d) + " bags of bricks opened" + (d.built && d.built.length ? "; built " + d.built.join(", ") : ""));
   L.push("");
@@ -213,7 +241,7 @@ function emailText(d){
 
 var api = {
   DAY_GOAL: DAY_GOAL, SUBJ_GOAL: SUBJ_GOAL, BAG_SECS: BAG_SECS, MAX_BAGS: MAX_BAGS, SUBJS: SUBJS, SUBJ_NAME: SUBJ_NAME,
-  noteHelp: noteHelp, dayKey: dayKey, today: today, setToday: setToday, recordOffscreen: recordOffscreen, pickTwo: pickTwo, levelUp: levelUp, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
+  noteHelp: noteHelp, noteResult: noteResult, noteMini: noteMini, dayKey: dayKey, today: today, setToday: setToday, recordOffscreen: recordOffscreen, pickTwo: pickTwo, levelUp: levelUp, isSchoolDay: isSchoolDay, lastSchoolDay: lastSchoolDay, nextSchoolDay: nextSchoolDay, niceDate: niceDate, dur: dur,
   load: load, save: save, record: record, total: total, bagsEarned: bagsEarned, bagsFree: bagsFree, spendBag: spendBag,
   markBuilt: markBuilt, pickNext: pickNext, emailText: emailText,
   useStore: function(s){ store = s; memo = {}; }
