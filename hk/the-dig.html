@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="/hk/conf.js?v=2"></script>
 <script src="/data/b5site.js?v=8"></script>
 <!--
@@ -18,6 +19,9 @@
   of, roughly how old it is and how it ended up underground.
   The museum at the end builds a PowerPoint (B5Pptx, no library)
   for his evidence deck, and Send to Jay sends a written copy.
+  Pin it: a Leaflet map of Chilton Cantelo House (aerial or map
+  tiles); the museum shows every pin and the PowerPoint gets a
+  still map drawn from the tiles.
   Saves under b5.hk.dig.v1, so it follows HK through the sync.
   ASCII only.
 -->
@@ -163,6 +167,14 @@ textarea:focus,input:focus{border-color:var(--teal)}
 .yrline span:first-child{transform:none}.yrline span:last-child{transform:translateX(-100%)}
 .era{color:var(--mute);font-size:.95rem;min-height:1.5em}
 @media(max-width:820px){.find{grid-template-columns:1fr}.photo{position:static;max-width:320px}}
+.mapbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 10px}
+.mapbar .tile{min-height:44px;padding:8px 14px}
+.dmap{height:min(460px,62vh);border-radius:18px;border:3px solid var(--line);background:#dfe8d6;z-index:0}
+.dmap .nomap{padding:24px;color:var(--mute)}
+.pinst{font-weight:700;color:var(--teal);min-height:1.5em;margin:8px 0 0}
+.dpin{background:none;border:0}
+.leaflet-popup-content{font-family:"Atkinson Hyperlegible",sans-serif;font-size:15px;margin:10px}
+.leaflet-popup-content img{display:block;width:120px;height:160px;object-fit:cover;border-radius:4px;margin-bottom:6px}
 .zoom{position:fixed;inset:0;background:rgba(10,47,56,.85);display:grid;place-items:center;z-index:20;border:0;padding:20px}
 .zoom img{max-width:100%;max-height:90vh;border-radius:6px}
 </style>
@@ -211,6 +223,7 @@ textarea:focus,input:focus{border-color:var(--teal)}
 
 <main id="main" class="wrap" aria-live="polite"></main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/data/minipptx.js"></script>
 <script src="/data/b5speak.js"></script>
 <script src="/data/jaypix.js"></script>
@@ -298,7 +311,8 @@ var FINDS = [
 FINDS.forEach(function(f, i){ f.n = i + 1; f.img = "/hk/img/dig/find-" + (i < 9 ? "0" : "") + (i + 1) + ".jpg"; });
 
 var AXIS = [[1900, "1900"], [1950, "1950"], [2000, "2000"], [2026, "Now"]].map(function(a){ return '<span style="left:' + ((a[0] - 1900) / 126 * 100).toFixed(1) + '%">' + a[1] + '</span>'; }).join("");
-var STEPS = ["First look", "Dig for clues", "Crack it", "Metal and age", "Its story", "Best bit"];
+var STEPS = ["First look", "Dig for clues", "Crack it", "Metal and age", "Pin it", "Its story", "Best bit"];
+var PIN_STEP = 4;
 var DEPTH = { topsoil: "Topsoil: tap and go", subsoil: "Subsoil: a bit more writing", bedrock: "Bedrock: deep digging" };
 
 /* ---------- save ---------- */
@@ -366,6 +380,7 @@ function sceneSvg(){
 /* ---------- screens ---------- */
 function go(view){ S.view = view; save(); render(); window.scrollTo(0, 0); }
 function render(){
+  killMap();
   document.querySelectorAll("#depth button").forEach(function(b){ b.classList.toggle("on", b.dataset.d === S.depth); b.title = DEPTH[b.dataset.d]; });
   if(S.view === "find" && find(S.cur)) return renderFind();
   if(S.view === "museum") return renderMuseum();
@@ -406,6 +421,7 @@ function renderTray(){
 
 /* one find, one step at a time */
 function renderFind(){
+  killMap();
   var F = find(S.cur), a = ans(F.id), st = Math.max(0, Math.min(STEPS.length - 1, S.step || 0));
   if(S.depth === "topsoil" && st === 1 && a.clues < 1) a.clues = 1;
   var path = STEPS.map(function(n, i){
@@ -419,6 +435,7 @@ function renderFind(){
     (st > 0 ? '<button class="btn ghost" data-act="step" data-s="' + (st - 1) + '">Back a step</button>' : "") + '</span>' +
     (st < STEPS.length - 1 ? '<button class="btn" data-act="step" data-s="' + (st + 1) + '">Next</button>' : '<button class="btn teal" data-act="log">Log this find</button>') +
     '</div></div></section>';
+  if(st === PIN_STEP) pinMap(F, a);
 }
 
 function stepHtml(F, a, st){
@@ -459,15 +476,23 @@ function stepHtml(F, a, st){
       '<div class="yrline">' + AXIS + '</div><p class="era" id="era">' + esc(era(a.year)) + '</p></div>' +
       (deep ? '<div class="q"><b>What makes you think that?</b>' + box("whyyear", a, "The design, the rust, the type of ring pull...", 2) + '</div>' : "");
   }
-  if(st === 4){
-    return h(STEPS[4], "What was it for, and how did it end up underground?") +
+  if(st === PIN_STEP){
+    return h(STEPS[st], "Where did it come out of the ground?") +
+      '<p style="margin:8px 0 0;color:var(--mute)">Tap the map where it was found. You can drag the pin to move it.</p>' +
+      '<div class="mapbar">' + ["aerial", "map"].map(function(k){ return '<button class="tile' + (mapLayer() === k ? " on" : "") + '" data-act="layer" data-v="' + k + '">' + (k === "aerial" ? "From above" : "Map") + '</button>'; }).join("") +
+      '<button class="tile" data-act="pinmid">Pin the middle of the map</button><button class="tile" data-act="home">Back to school</button></div>' +
+      '<div class="dmap" id="map"></div><p class="pinst" id="pinst" aria-live="polite">' + (a.pin ? "Pinned." : "") + '</p>' +
+      '<div class="q"><b>Where exactly? (if you fancy)</b>' + box("where", a, "By the hedge, near the bins, in the flower bed...", 2) + '</div>';
+  }
+  if(st === PIN_STEP + 1){
+    return h(STEPS[st], "What was it for, and how did it end up underground?") +
       '<div class="q"><b>Used for</b>' + (deep ? "" : tiles("use", ["Building", "Gardening", "Food and drink", "Fixing things", "Cars or bikes"], a)) +
       (deep || mid ? box("usemore", a, "It was used to...", 2) : "") + '</div>' +
       '<div class="q"><b>How did it get there?</b>' + (deep ? "" : tiles("got", ["Dropped by accident", "Thrown away", "Fell off something", "Buried on purpose", "A fox took it"], a, false, true)) +
       (deep || mid ? box("gotmore", a, "I think it got there because...", 2) : "") + '</div>' +
       (deep ? '<div class="q"><b>Who might have dropped it, and when?</b>' + box("who", a, "Make your best case", 2) + '</div>' : "");
   }
-  return h(STEPS[5], "What is the best thing you found out?") +
+  return h(STEPS[st], "What is the best thing you found out?") +
     '<div class="q">' + box("fact", a, "The best thing I found out was...", 3) + '</div>' +
     '<div class="q"><b>How did you find it out?</b>' + tiles("src", ["Google search", "Google Lens", "Asked someone", "Tested or measured it", "A book"], a, true) + '</div>' +
     (deep ? '<div class="q"><b>Someone digs this up in 2126. What might they think it was?</b>' + box("future", a, "They might think...", 2) + '</div>' : "");
@@ -482,8 +507,109 @@ function era(y){
   return "Pretty recent. Was it really down there long?";
 }
 
+/* ---------- the map: Chilton Cantelo House and its grounds ---------- */
+var SCHOOL = [50.9971, -2.6148];
+var LAYERS = {
+  aerial: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", att: "Imagery: Esri, Maxar, Earthstar Geographics", max: 19 },
+  map: { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", att: "Map data: OpenStreetMap contributors", max: 19 }
+};
+var MAP = null, TILES = null, PLACE = null;
+function mapLayer(){ return LAYERS[S.layer] ? S.layer : "aerial"; }
+function killMap(){ if(MAP){ try{ MAP.remove(); }catch(e){} } MAP = null; TILES = null; PLACE = null; }
+function setLayer(){
+  if(!MAP) return;
+  if(TILES) MAP.removeLayer(TILES);
+  var l = LAYERS[mapLayer()];
+  TILES = L.tileLayer(l.url, { maxZoom: 20, maxNativeZoom: l.max, attribution: l.att }).addTo(MAP);
+}
+var PIN_PATH = "M17 45C17 45 2 27 2 16a15 15 0 0130 0c0 11-15 29-15 29z";
+function pinIcon(n, now){
+  return L.divIcon({ className: "dpin", iconSize: [34, 46], iconAnchor: [17, 45], popupAnchor: [0, -40],
+    html: '<svg viewBox="0 0 34 46" width="34" height="46"><path d="' + PIN_PATH + '" fill="' + (now ? "#ef7724" : "#007291") + '" stroke="#fff" stroke-width="3"/><text x="17" y="21" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="14" fill="#fff">' + n + '</text></svg>' });
+}
+function newMap(id){
+  var el = document.getElementById(id);
+  if(!window.L){ el.innerHTML = '<p class="nomap">The map did not load on this computer. You can still say where it was in the box below, and Jay can sort the map out.</p>'; return null; }
+  var v = S.mapView && S.mapView.c ? S.mapView : { c: SCHOOL, z: 18 };
+  MAP = L.map(el, { zoomControl: true, maxZoom: 20 }).setView(v.c, v.z);
+  try{ MAP.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'); }catch(e){}
+  setLayer();
+  return MAP;
+}
+function pinMap(F, a){
+  if(!newMap("map")) return;
+  if(a.pin) MAP.setView(a.pin, Math.max(MAP.getZoom(), 18));
+  FINDS.forEach(function(f){ var o = S.f[f.id]; if(f.id !== F.id && o && o.pin) L.marker(o.pin, { icon: pinIcon(f.n, false), interactive: false, opacity: 0.75 }).addTo(MAP); });
+  var mk = null, st = document.getElementById("pinst");
+  PLACE = function(ll){
+    a.pin = [+ll.lat.toFixed(6), +ll.lng.toFixed(6)];
+    if(!mk){ mk = L.marker(ll, { icon: pinIcon(F.n, true), draggable: true, keyboard: true }).addTo(MAP); mk.on("dragend", function(){ PLACE(mk.getLatLng()); }); }
+    else mk.setLatLng(ll);
+    save(); st.textContent = "Pinned. Drag it or tap somewhere else to move it.";
+  };
+  if(a.pin){ mk = L.marker(a.pin, { icon: pinIcon(F.n, true), draggable: true, keyboard: true }).addTo(MAP); mk.on("dragend", function(){ PLACE(mk.getLatLng()); }); }
+  MAP.on("click", function(e){ PLACE(e.latlng); });
+  MAP.on("moveend", function(){ var c = MAP.getCenter(); S.mapView = { c: [+c.lat.toFixed(6), +c.lng.toFixed(6)], z: MAP.getZoom() }; save(); });
+}
+function museumMap(D){
+  var pins = D.filter(function(f){ return S.f[f.id] && S.f[f.id].pin; });
+  if(!newMap("mmap")) return;
+  pins.forEach(function(f){
+    var a = S.f[f.id];
+    L.marker(a.pin, { icon: pinIcon(f.n, false) }).addTo(MAP).bindPopup('<img src="' + f.img + '" alt=""><b>' + esc(f.name) + '</b>' + (a.where ? '<br>' + esc(a.where) : ""));
+  });
+  if(pins.length > 1) MAP.fitBounds(pins.map(function(f){ return S.f[f.id].pin; }), { padding: [40, 40], maxZoom: 19 });
+  else if(pins.length) MAP.setView(S.f[pins[0].id].pin, 18);
+  else MAP.setView(SCHOOL, 17);
+}
+
+/* a still picture of the pins for the PowerPoint, drawn from map tiles */
+function staticMap(pins){
+  return new Promise(function(res){
+    if(!pins.length) return res(null);
+    var W = 1600, H = 900, lay = LAYERS[mapLayer()], done = false;
+    function fin(v){ if(!done){ done = true; res(v); } }
+    function px(lat, lng, z){ var s = 256 * Math.pow(2, z), r = lat * Math.PI / 180; return [(lng + 180) / 360 * s, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s]; }
+    var lats = pins.map(function(p){ return p.lat; }), lngs = pins.map(function(p){ return p.lng; });
+    var n = Math.max.apply(null, lats), so = Math.min.apply(null, lats), w = Math.min.apply(null, lngs), e = Math.max.apply(null, lngs);
+    var z = lay.max;
+    for(; z > 12; z--){ var a = px(n, w, z), b = px(so, e, z); if(b[0] - a[0] < W * 0.7 && b[1] - a[1] < H * 0.7) break; }
+    if(pins.length === 1) z = Math.min(z, 18);
+    var p1 = px(n, w, z), p2 = px(so, e, z), cx = (p1[0] + p2[0]) / 2, cy = (p1[1] + p2[1]) / 2, x0 = cx - W / 2, y0 = cy - H / 2;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var g = cv.getContext("2d"); g.fillStyle = "#dfe8d6"; g.fillRect(0, 0, W, H);
+    var jobs = [], tx0 = Math.floor(x0 / 256), tx1 = Math.floor((x0 + W) / 256), ty0 = Math.floor(y0 / 256), ty1 = Math.floor((y0 + H) / 256);
+    for(var tx = tx0; tx <= tx1; tx++) for(var ty = ty0; ty <= ty1; ty++) jobs.push([tx, ty]);
+    var left = jobs.length, ok = 0;
+    setTimeout(function(){ fin(null); }, 15000);
+    jobs.forEach(function(j){
+      var im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = function(){ g.drawImage(im, j[0] * 256 - x0, j[1] * 256 - y0); ok++; if(!--left) draw(); };
+      im.onerror = function(){ if(!--left) draw(); };
+      im.src = lay.url.replace("{z}", z).replace("{x}", j[0]).replace("{y}", j[1]);
+    });
+    function draw(){
+      if(!ok) return fin(null);
+      var path = new Path2D(PIN_PATH);
+      pins.forEach(function(p){
+        var q = px(p.lat, p.lng, z), x = q[0] - x0, y = q[1] - y0;
+        g.save(); g.translate(x - 34, y - 90); g.scale(2, 2);
+        g.fillStyle = "#ef7724"; g.strokeStyle = "#ffffff"; g.lineWidth = 3; g.fill(path); g.stroke(path);
+        g.fillStyle = "#ffffff"; g.font = "900 15px Archivo, Arial, sans-serif"; g.textAlign = "center"; g.fillText(String(p.n), 17, 21);
+        g.restore();
+      });
+      g.font = "16px Arial, sans-serif"; var t = lay.att, tw = g.measureText(t).width;
+      g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(W - tw - 20, H - 30, tw + 20, 30); g.fillStyle = "#0a2f38"; g.textAlign = "left"; g.fillText(t, W - tw - 10, H - 10);
+      try{
+        cv.toBlob(function(bl){ if(!bl) return fin(null); bl.arrayBuffer().then(function(ab){ fin(new Uint8Array(ab)); }, function(){ fin(null); }); }, "image/jpeg", 0.86);
+      }catch(err){ fin(null); }
+    }
+  });
+}
+
 /* ---------- museum and PowerPoint ---------- */
 function renderMuseum(){
+  killMap();
   var D = doneList();
   if(!D.length){
     MAIN.innerHTML = '<section class="mus"><h2>Your dig museum</h2><p>Nothing logged yet. Pick any find from the tray and it will turn up here.</p><button class="btn" data-act="tray">To the tray</button></section>';
@@ -506,12 +632,15 @@ function renderMuseum(){
     '<div class="sec"><h3>When were they made?</h3><p class="sub">Your best guesses, oldest first.</p><div class="tl">' +
     (rows || '<p>Pick a year for a find and it will land on the timeline.</p>') +
     (rows ? '<div class="tlax"><span></span><div>' + AXIS + '</div><span></span></div>' : "") + '</div></div>' +
+    '<div class="sec"><h3>The dig map</h3><p class="sub">Where each find came out of the ground. Tap a pin to see it.</p><div class="mapbar">' +
+    ["aerial", "map"].map(function(k){ return '<button class="tile' + (mapLayer() === k ? " on" : "") + '" data-act="layer" data-v="' + k + '">' + (k === "aerial" ? "From above" : "Map") + '</button>'; }).join("") + '</div><div class="dmap" id="mmap"></div></div>' +
     '<div class="sec"><h3>The 2126 dig</h3><p class="sub">Someone digs here in a hundred years. Which finds will still be there?</p><div class="fut">' + fut + '</div>' +
     (anySort ? '<div class="expert">' + TROWEL + '<div><b>What the experts reckon</b><br>It depends a lot on the soil. Wet or acidic soil eats metal faster. Aluminium cans do not rust like steel, so they can hang around for a very long time. Iron and steel rust away, but slowly: archaeologists still dig up Roman iron nails nearly 2000 years old.<br><br><b>Where you would use this:</b> this is how archaeologists date a dig. The metal, the rust and the design on each find tell them roughly when that layer was made. Time travel with a trowel.</div></div>' : "") + '</div>' +
     '<div class="sec"><h3>A question for Jay?</h3><p class="sub">If you fancy, write a question about the dig. It goes on the last slide.</p>' + box("q", S, "I wonder...", 2) + '</div>' +
-    '<div class="make"><div><h3>Make my PowerPoint</h3><p>One slide for every logged find with its photo and what you found out, plus your timeline and the 2126 dig.</p><p class="st" id="pst" aria-live="polite"></p></div>' +
+    '<div class="make"><div><h3>Make my PowerPoint</h3><p>One slide for every logged find with its photo and what you found out, plus your dig map, your timeline and the 2126 dig.</p><p class="st" id="pst" aria-live="polite"></p></div>' +
     '<button class="btn big" data-act="pptx">Make it</button></div>' +
     '<div class="sec"><h3>Send it to Jay</h3><div id="sendBox"></div></div></section>';
+  museumMap(D);
   var sb = document.getElementById("sendBox");
   try{ if(!localStorage.getItem("base5.who.v1")) localStorage.setItem("base5.who.v1", WHO); }catch(e){}
   if(window.Base5Send && Base5Send.mount){ try{ Base5Send.mount(sb, { tool: "The Dig", getText: summaryText, filename: "the-dig" }); }catch(e){} }
@@ -525,6 +654,7 @@ function fields(F){
   add("What it is", [a.what, a.sure ? "(" + a.sure.toLowerCase() + ")" : ""].join(" "));
   add("Made from", a.made);
   add("Made around", a.year ? a.year + (a.whyyear ? ". " + a.whyyear : "") : "");
+  add("Where I found it", a.where || (a.pin ? "Pinned on the map" : ""));
   add("Used for", [a.use, a.usemore].filter(Boolean).join(". "));
   add("How it got there", [a.got, a.gotmore].filter(Boolean).join(". "));
   add("Who dropped it", a.who);
@@ -555,7 +685,9 @@ function imgBytes(src){ return fetch(src).then(function(r){ return r.arrayBuffer
 
 function buildSlides(){
   var D = doneList();
-  return Promise.all(D.map(function(f){ return imgBytes(f.img); })).then(function(imgs){
+  var pins = D.filter(function(f){ return S.f[f.id] && S.f[f.id].pin; }).map(function(f){ return { n: f.n, lat: S.f[f.id].pin[0], lng: S.f[f.id].pin[1], f: f }; });
+  return Promise.all(D.map(function(f){ return imgBytes(f.img); }).concat([staticMap(pins)])).then(function(imgs){
+    var mapImg = imgs.pop();
     var IMG = {}; D.forEach(function(f, i){ IMG[f.id] = imgs[i]; });
     var slides = [];
     /* title */
@@ -598,6 +730,15 @@ function buildSlides(){
       soilBand(s); foot(s);
       slides.push({ bg: C.paper, shapes: s });
     });
+    /* map */
+    if(mapImg){
+      var sm = [T(0.6, 0.35, 12, 0.9, [P("Where I found them", 32, C.teal, true)]),
+        { t: "rect", x: 0.5, y: 1.3, w: 8.75, h: 4.98, fill: C.white },
+        { t: "img", x: 0.6, y: 1.4, w: 8.55, h: 4.78, data: mapImg, ext: "jpeg" },
+        T(9.55, 1.4, 3.3, 5.3, pins.map(function(p){ var w = (S.f[p.f.id].where || "").trim(); return { align: "l", after: 8, runs: [{ text: p.n + "  ", size: 14, color: C.orange, bold: true }, { text: p.f.name, size: 13, color: C.ink, bold: true }, { text: w ? "  " + w : "", size: 12, color: C.mute }] }; }))];
+      soilBand(sm); foot(sm);
+      slides.push({ bg: C.paper, shapes: sm });
+    }
     /* timeline */
     var dated = D.filter(function(f){ return ans(f.id).year; }).sort(function(x, y){ return ans(x.id).year - ans(y.id).year; });
     if(dated.length){
@@ -686,6 +827,9 @@ document.addEventListener("click", function(e){
     try{ if(window.B5Evidence) B5Evidence.flush(); }catch(err){}
     return;
   }
+  if(act === "layer"){ S.layer = b.dataset.v; save(); document.querySelectorAll('[data-act="layer"]').forEach(function(x){ x.classList.toggle("on", x.dataset.v === S.layer); }); setLayer(); return; }
+  if(act === "pinmid"){ if(MAP && PLACE) PLACE(MAP.getCenter()); return; }
+  if(act === "home"){ if(MAP) MAP.setView(SCHOOL, 18); return; }
   if(act === "sort"){ S.sort[b.dataset.id] = S.sort[b.dataset.id] === b.dataset.v ? "" : b.dataset.v; save(); renderMuseum(); return; }
   if(act === "pptx"){ makePptx(b); return; }
   if(act === "robin"){
