@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Dig - HK Tackle Ops HQ</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/hk/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="/hk/conf.js?v=2"></script>
+<script src="/data/b5site.js?v=8"></script>
+<!--
+  The Dig: a research activity for HK (Dec 2026).
+  Ten real objects dug out of the ground. For each one HK guesses,
+  digs for clues, researches, then logs what it is, what it is made
+  of, roughly how old it is and how it ended up underground.
+  The museum at the end builds a PowerPoint (B5Pptx, no library)
+  for his evidence deck, and Send to Jay sends a written copy.
+  Saves under b5.hk.dig.v1, so it follows HK through the sync.
+  ASCII only.
+-->
+<style>
+:root{--paper:#fef8f4;--tile:#fffdf8;--ink:#0a2f38;--teal:#007291;--teal2:#20adca;--orange:#ef7724;--soil:#6b4a2f;--soil2:#8a6440;--rock:#b9b0a4;--grass:#5e9a3c;--mute:#4d6670;--line:#e8dccf;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Archivo,"Arial Black",sans-serif;font-weight:900;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal2);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border:0;border-radius:16px 20px 14px 22px;background:var(--orange);color:#fff;font-family:Archivo,sans-serif;font-weight:900;font-size:1.1rem;box-shadow:0 4px 0 #b9520f;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9520f}
+.btn.big{font-size:1.4rem;padding:14px 30px;min-height:60px}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 #004b60}
+.btn.ghost{background:var(--tile);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:58px;padding-block:6px}
+.top a.home{color:#fff;text-decoration:none;font-family:Archivo,sans-serif;font-weight:700;display:flex;align-items:center;gap:8px;min-height:44px}
+.top a.home b{background:var(--orange);border-radius:8px;padding:2px 8px;font-weight:900}
+.top .sp{flex:1}
+.depth{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:14px;padding:4px}
+.depth button{border:0;background:none;color:#cfe3e8;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:700;font-size:.92rem}
+.depth button.on{background:var(--paper);color:var(--ink)}
+.saved{font-size:.85rem;color:#9fc6cf;min-width:4em}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="/hk/"><b>HK</b> Tackle Ops HQ</a>
+    <span class="sp"></span>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <div class="depth" id="depth" role="group" aria-label="How deep do you fancy digging?">
+      <button data-d="topsoil">Topsoil</button><button data-d="subsoil">Subsoil</button><button data-d="bedrock">Bedrock</button>
+    </div>
+  </div>
+</header>
+
+<style>
+#main{min-height:70vh;padding-bottom:80px}
+/* intro */
+.intro{padding:22px 0 40px}
+.scene{position:relative;border-radius:26px 34px 22px 30px;overflow:hidden;background:#fff6ec;box-shadow:0 10px 30px rgba(10,47,56,.12)}
+.scene svg{display:block;width:100%;height:auto}
+.intro-txt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:end;margin-top:22px}
+.intro h1{font-size:clamp(3rem,9vw,5.6rem);color:var(--ink)}
+.intro h1 span{color:var(--orange)}
+.intro p.lead{font-size:1.2rem;max-width:34ch;margin:12px 0 0}
+.intro .go{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.intro .small{color:var(--mute);font-size:.95rem}
+@media(max-width:720px){.intro-txt{grid-template-columns:1fr}}
+.trowel{transform-origin:600px 140px;animation:dig 2.6s ease-in-out infinite}
+@keyframes dig{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) translate(-6px,22px)}60%{transform:rotate(6deg) translate(4px,-6px)}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+.bob.b2{animation-delay:-1.2s}.bob.b3{animation-delay:-2.1s}.bob.b4{animation-delay:-.6s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#pile{cursor:pointer}
+#nugget{opacity:0;transition:opacity .4s,transform .6s cubic-bezier(.2,1.6,.4,1);transform:translateY(30px)}
+#nugget.up{opacity:1;transform:translateY(0)}
+</style>
+
+<style>
+/* tray */
+.tray{padding:24px 0 48px}
+.tray-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.tray h2{font-size:clamp(2.2rem,6vw,3.4rem)}
+.jay{display:flex;gap:12px;align-items:center;margin-top:10px}
+.jay .pix{width:64px;height:64px;flex:none}
+.jay .pix svg{width:100%;height:100%}
+.bubble{background:var(--tile);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;max-width:46ch}
+.next{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-top:18px;padding:22px;border-radius:26px 20px 30px 22px;background:repeating-linear-gradient(135deg,#7a5534 0 14px,#734f30 14px 28px);box-shadow:inset 0 0 0 6px #5c3d23}
+.card{position:relative;background:var(--tile);border:0;border-radius:6px;padding:10px 10px 12px;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.3);transition:transform .15s}
+.card:nth-child(odd){transform:rotate(-1.6deg)}.card:nth-child(even){transform:rotate(1.4deg)}
+.card:hover{transform:rotate(0) scale(1.03)}
+.card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;background:#ddd}
+.card .tag{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:700;color:var(--teal)}
+.card .nm{display:block;font-family:Archivo,sans-serif;font-weight:900;font-size:1.05rem;line-height:1.15}
+.stamp{position:absolute;top:18px;right:6px;transform:rotate(-12deg);border:3px solid var(--teal);color:var(--teal);background:rgba(255,253,248,.92);font-family:Archivo,sans-serif;font-weight:900;padding:2px 10px;border-radius:8px;font-size:1rem}
+.robin{position:absolute;right:20px;top:-46px;width:62px;cursor:pointer;background:none;border:0;padding:0}
+.robin svg{width:100%;height:auto;display:block}
+.robin.hop{animation:hop .6s ease}
+@keyframes hop{30%{transform:translateY(-18px) rotate(-8deg)}60%{transform:translateY(0)}}
+.gridwrap{position:relative;margin-top:54px}
+.safe{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:.95rem;margin-top:14px}
+.safe svg{width:34px;height:34px;flex:none}
+@media(max-width:600px){.tray-head{grid-template-columns:1fr}}
+</style>
+
+<style>
+/* one find */
+.find{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding:22px 0 50px;align-items:start}
+.photo{position:sticky;top:14px}
+.photo button{display:block;border:0;padding:12px 12px 16px;background:var(--tile);box-shadow:0 10px 24px rgba(10,47,56,.18);transform:rotate(-1.5deg);border-radius:4px;width:100%}
+.photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px}
+.photo .cap{font-family:Archivo,sans-serif;font-weight:900;font-size:1.3rem;margin-top:10px;text-align:left}
+.photo .cap small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700;font-size:.85rem;color:var(--teal)}
+.photo .hint{font-size:.85rem;color:var(--mute);margin-top:8px}
+.path{display:flex;align-items:center;gap:0;margin:2px 0 14px}
+.path button{position:relative;border:0;background:none;padding:0;width:44px;height:44px;flex:none}
+.path button i{position:absolute;inset:10px;border-radius:50% 45% 50% 40%;background:#e5d6c6;box-shadow:inset 0 3px 0 rgba(0,0,0,.15)}
+.path button.done i{background:var(--soil2)}
+.path button.now i{background:var(--orange);inset:6px}
+.path .seg{flex:1;height:6px;border-radius:4px;background:repeating-linear-gradient(90deg,#d9c6b1 0 10px,transparent 10px 16px)}
+.step{background:var(--tile);border-radius:24px 30px 20px 28px;padding:24px;box-shadow:0 8px 24px rgba(10,47,56,.08);border:2px solid var(--line)}
+.step h3{font-size:clamp(1.6rem,4vw,2.2rem);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.step h3 small{font-family:"Atkinson Hyperlegible",sans-serif;font-size:.9rem;font-weight:700;color:var(--orange);display:block;width:100%}
+.say{border:2px solid var(--line);background:#fff;border-radius:50%;width:44px;height:44px;display:inline-grid;place-items:center;flex:none}
+.say svg{width:22px;height:22px}
+.q{margin-top:20px}
+.q > b{display:block;font-size:1.1rem;margin-bottom:8px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
+.tile{border:2px solid var(--line);background:#fff;border-radius:14px 18px 12px 16px;padding:10px 16px;min-height:48px;font-weight:700;text-align:left}
+.tile.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.tile.silly{border-style:dashed}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;font-size:17px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--teal)}
+.nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:24px}
+.layers{display:flex;flex-direction:column;gap:0;border-radius:18px;overflow:hidden;margin-top:14px}
+.layer{border:0;text-align:left;padding:16px 18px;min-height:64px;color:#fff;font-weight:700;display:flex;gap:12px;align-items:center}
+.layer.l0{background:var(--soil)}.layer.l1{background:var(--soil2)}.layer.l2{background:#8f877d}
+.layer.open{background:#fff8ee;color:var(--ink);font-weight:400;border-bottom:2px dashed var(--line);cursor:default}
+.layer .k{font-family:Archivo,sans-serif;font-weight:900;font-size:.8rem;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.2);flex:none}
+.layer.open .k{background:var(--orange);color:#fff}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.tipc{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px}
+.tipc svg{width:44px;height:44px;flex:none}
+.tipc a{color:var(--teal);font-weight:700}
+.srch{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.srch a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:12px;background:#e6f3f6;color:var(--teal);font-weight:700;text-decoration:none}
+.yr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.yr output{font-family:Archivo,sans-serif;font-weight:900;font-size:2.2rem;color:var(--teal);min-width:3.2em}
+.yr input{flex:1;accent-color:var(--orange);min-height:44px}
+.yrline{position:relative;height:1.4em;color:var(--mute);font-size:.85rem;margin:0 10px}
+.yrline span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.yrline span:first-child{transform:none}.yrline span:last-child{transform:translateX(-100%)}
+.era{color:var(--mute);font-size:.95rem;min-height:1.5em}
+@media(max-width:820px){.find{grid-template-columns:1fr}.photo{position:static;max-width:320px}}
+.zoom{position:fixed;inset:0;background:rgba(10,47,56,.85);display:grid;place-items:center;z-index:20;border:0;padding:20px}
+.zoom img{max-width:100%;max-height:90vh;border-radius:6px}
+</style>
+
+<style>
+/* logged overlay */
+.logged{position:fixed;inset:0;display:grid;place-items:center;background:rgba(254,248,244,.88);z-index:30}
+.logged .big{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(3rem,12vw,6rem);color:var(--teal);border:8px solid var(--teal);border-radius:20px;padding:6px 26px;transform:rotate(-8deg);animation:thump .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes thump{0%{transform:scale(2.4) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.logged .dog{position:absolute;bottom:8vh;left:-140px;width:120px;animation:run 2.2s linear forwards}
+@keyframes run{to{left:110vw}}
+</style>
+
+<style>
+/* museum */
+.mus{padding:24px 0 60px}
+.mus h2{font-size:clamp(2.2rem,6vw,3.4rem)}
+.sec{margin-top:34px}
+.sec h3{font-size:1.7rem}
+.sec p.sub{color:var(--mute);margin:6px 0 0}
+.tl{margin-top:16px;background:var(--tile);border:2px solid var(--line);border-radius:22px;padding:16px 18px}
+.tlr{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 4em;gap:12px;align-items:center;min-height:40px}
+.tlr .tr{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,#e5d6c6,#d4bfa8)}
+.tlr .dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--orange);border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.tlr .y{font-family:Archivo,sans-serif;font-weight:900;color:var(--teal)}
+.tlax{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 4em;gap:12px;color:var(--mute);font-size:.85rem}
+.tlax div{position:relative;height:1.4em}
+.tlax div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tlax div span:first-child{transform:none}.tlax div span:last-child{transform:translateX(-100%)}
+@media(max-width:600px){.tlr,.tlax{grid-template-columns:minmax(0,110px) minmax(0,1fr) 3.4em}}
+.fut{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.fut .it{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;gap:10px;align-items:center}
+.fut img{width:54px;height:72px;object-fit:cover;border-radius:4px;flex:none}
+.fut .ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fut .ch .tile{padding:6px 10px;min-height:40px;font-size:.92rem}
+.expert{margin-top:14px;background:#e6f3f6;border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+.expert svg{width:52px;height:52px;flex:none}
+.make{margin-top:34px;background:var(--ink);color:#fff;border-radius:28px 22px 30px 24px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.make h3{font-size:2rem;color:#fff}
+.make p{margin:6px 0 0;color:#cfe3e8}
+.make .st{color:#ffd8b8;min-height:1.5em;margin-top:8px}
+@media(max-width:700px){.make{grid-template-columns:1fr}}
+#sendBox{margin-top:12px}
+.sec > textarea{margin-top:12px}
+</style>
+
+<main id="main" class="wrap" aria-live="polite"></main>
+
+<script src="/data/minipptx.js"></script>
+<script src="/data/b5speak.js"></script>
+<script src="/data/jaypix.js"></script>
+<script src="/data/send.js"></script>
+<script src="/data/b5evidence.js"></script>
+<script>
+{
+"use strict";
+var KEY = "b5.hk.dig.v1";
+var WHO = "HK";
+
+/* ---------- the ten finds ---------- */
+var FINDS = [
+ { id: "tube", name: "The Mystery Tube",
+   guesses: ["A tool for banging in posts", "A handle that slides onto a pole", "Part of a garden gadget"], silly: "A tiny cannon for a hamster",
+   clues: ["Two handles means two hands. Someone made this to push, pull or twist something hard.",
+           "Both ends are open and narrower than the middle. Something long probably slid through it.",
+           "Search for what you can see, not what you think it is. Try the search ideas below."],
+   search: ["black metal tube with two side handles", "heavy metal tube two handles garden tool"],
+   jay: "I have a theory about this one. I am keeping it to myself.", explain: true },
+ { id: "nail", name: "The Crusty Nail",
+   guesses: ["An old nail", "A tent peg", "A bit broken off a tool"], silly: "A fossilised chip",
+   clues: ["One end is wider and flat. That is probably the head.",
+           "Rust grows when iron meets water and air. Lots of rust can mean a long time in wet soil.",
+           "Very old nails were often square, not round. Compare it with photos of old nails."],
+   search: ["old square rusty nail", "how to tell how old a nail is"],
+   jay: "Careful, it is crumbly. Like a biscuit that fell in tea." },
+ { id: "screws", name: "The Screw Twins",
+   guesses: ["Wood screws", "Long nails", "Bolts"], silly: "Two metal worms",
+   clues: ["Look at the heads. They are cone shaped so they sit flat in wood.",
+           "Sharp, spiky threads grip wood. Bolts have finer threads and a nut.",
+           "Measure them. Long screws hold thick wood, like fences, sheds or decking."],
+   search: ["countersunk wood screw", "long screws for fence or decking"],
+   jay: "Twins. One of them is clearly the favourite." },
+ { id: "crank", name: "The Crank",
+   guesses: ["A handle you wind round", "A window opener", "A kind of spanner"], silly: "A boomerang for very small people",
+   clues: ["The square hole fits over a square peg. Turn the handle, the peg turns too.",
+           "It is light grey and not rusty at all. That is a big clue about the metal. Try a magnet.",
+           "Think of things you wind up outside: a washing line, a sunshade, a hose reel."],
+   search: ["crank handle with square hole", "grey metal winding handle"],
+   jay: "This one has been through a lot and it still looks better than my car." },
+ { id: "goldcan", name: "The Gold Can",
+   guesses: ["A drinks can", "A food tin", "A paint pot"], silly: "Treasure (sort of)",
+   clues: ["Look for any letters you can still read. Even two letters can crack it.",
+           "Can designs change every few years. Matching the design tells you roughly when it was made.",
+           "Is there a ring pull, or a hole where one was? Check how the top opens."],
+   search: ["gold and white drinks can old design", "drinks can designs through the years UK"],
+   jay: "No, you cannot keep it. Yes, I checked for treasure first." },
+ { id: "scrunch", name: "The Scrunched Can",
+   guesses: ["A drinks can", "Tin foil", "A crisp packet"], silly: "A robot's sock",
+   clues: ["There is small print on it. Can you find where it was made?",
+           "Some big black letters are still there. Try reading them upside down.",
+           "Search the letters you can read, plus the word can."],
+   search: ["black and gold drinks can", "drinks can small print where made"],
+   jay: "Someone really did not like this can." },
+ { id: "redcan", name: "The Red Can",
+   guesses: ["A fizzy drink can", "A soup tin", "A paint can"], silly: "A time capsule from 1066",
+   clues: ["This one still has its ring pull and its logo. Lucky.",
+           "Look at the bubbles and the white swirl. Brands change their look, so the design is a clue to the date.",
+           "Search for old can designs of this brand and find the one that matches."],
+   search: ["cola can designs by year", "cola can with bubbles design"],
+   jay: "Still fizzy? Do not check." },
+ { id: "silvercan", name: "The Squashed Silver Can",
+   guesses: ["A fizzy drink can", "A tin of beans", "A bit off a car"], silly: "A crushed dream",
+   clues: ["Silver with red and black writing. Which drinks come in a can like that?",
+           "Look for a word written in curly black letters.",
+           "Compare it with photos of old designs to guess the year."],
+   search: ["silver drinks can red writing", "diet cola can old design"],
+   jay: "This can has seen things." },
+ { id: "sandwich", name: "The Rusty Sandwich",
+   guesses: ["A hinge", "A bracket for wood", "Part of a car or bike"], silly: "A toast rack for ants",
+   clues: ["It looks like two flat pieces stacked together. If you hold the real one, do the layers move?",
+           "There are two prongs sticking out at each end. Things with prongs often slot into something.",
+           "Search for what it looks like: flat rusty metal plate with prongs."],
+   search: ["rusty flat metal plate with prongs", "old rusty hinge found in garden"],
+   jay: "My favourite. Nobody knows what it is. Including me.", explain: true },
+ { id: "bolt", name: "The Bolt Kebab",
+   guesses: ["A nut and bolt", "A screw", "A rivet"], silly: "A metal kebab",
+   clues: ["The nut is still on. It was holding something together when it went in the ground.",
+           "The gap between the head and the nut shows how thick the thing was. Measure it.",
+           "Count the sides on the head. Six sides means you turn it with a spanner."],
+   search: ["hex bolt with nut and washers", "what are washers for"],
+   jay: "Hungry? Do not answer that." }
+];
+FINDS.forEach(function(f, i){ f.n = i + 1; f.img = "/hk/img/dig/find-" + (i < 9 ? "0" : "") + (i + 1) + ".jpg"; });
+
+var AXIS = [[1900, "1900"], [1950, "1950"], [2000, "2000"], [2026, "Now"]].map(function(a){ return '<span style="left:' + ((a[0] - 1900) / 126 * 100).toFixed(1) + '%">' + a[1] + '</span>'; }).join("");
+var STEPS = ["First look", "Dig for clues", "Crack it", "Metal and age", "Its story", "Best bit"];
+var DEPTH = { topsoil: "Topsoil: tap and go", subsoil: "Subsoil: a bit more writing", bedrock: "Bedrock: deep digging" };
+
+/* ---------- save ---------- */
+function blank(){ return { v: 1, depth: "topsoil", view: "intro", cur: null, step: 0, f: {}, done: {}, sort: {}, q: "", nugget: false, robin: false }; }
+function load(){
+  try{ var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.f){ var b = blank(); for(var k in s) b[k] = s[k]; return b; } }catch(e){}
+  return blank();
+}
+var S = load();
+var savedT = null;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  var el = document.getElementById("saved"); el.textContent = "Saved";
+  clearTimeout(savedT); savedT = setTimeout(function(){ el.textContent = ""; }, 1600);
+}
+function ans(id){ if(!S.f[id]) S.f[id] = { clues: 0 }; return S.f[id]; }
+function find(id){ for(var i = 0; i < FINDS.length; i++) if(FINDS[i].id === id) return FINDS[i]; return null; }
+function doneList(){ return FINDS.filter(function(f){ return S.done[f.id]; }); }
+
+/* ---------- little helpers ---------- */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var MAIN = document.getElementById("main");
+function speaker(t){ return window.B5Speak ? '<button class="say" data-act="say" data-t="' + esc(t) + '" aria-label="Read it to me">' + SPK + '</button>' : ""; }
+var SPK = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#007291"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.8 3 10.2 0 13" stroke="#ef7724" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function tiles(field, list, a, multi, sillyLast){
+  return '<div class="tiles">' + list.map(function(o, i){
+    var on = multi ? (a[field] || []).indexOf(o) > -1 : a[field] === o;
+    return '<button class="tile' + (on ? " on" : "") + (sillyLast && i === list.length - 1 ? " silly" : "") + '" data-act="tile" data-f="' + field + '" data-v="' + esc(o) + '"' + (multi ? ' data-m="1"' : "") + '>' + esc(o) + '</button>';
+  }).join("") + '</div>';
+}
+function box(field, a, ph, rows){ return '<textarea data-f="' + field + '" rows="' + (rows || 2) + '" placeholder="' + esc(ph) + '">' + esc(a[field] || "") + '</textarea>'; }
+function today(){ var d = new Date(); return d.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] + " " + d.getFullYear(); }
+function jayPix(n){ try{ return window.B5JayPix ? B5JayPix.svg(B5JayPix.pick(n), "Jay") : ""; }catch(e){ return ""; } }
+
+/* ---------- drawings ---------- */
+var ROBIN = '<svg viewBox="0 0 80 70"><ellipse cx="38" cy="38" rx="24" ry="20" fill="#7a5534"/><circle cx="56" cy="24" r="14" fill="#7a5534"/><path d="M30 30c8-8 26-10 30 2 2 10-4 22-16 24-10 0-16-12-14-26z" fill="#ef7724"/><path d="M68 23l10 3-10 3z" fill="#0a2f38"/><circle cx="60" cy="21" r="2.6" fill="#0a2f38"/><path d="M14 36l-12-6 4 12z" fill="#5c3d23"/><path d="M34 56l-2 12M44 56l2 12" stroke="#0a2f38" stroke-width="2.5" stroke-linecap="round"/></svg>';
+var BONNIE = '<svg viewBox="0 0 120 90"><g fill="#8a5a34"><circle cx="40" cy="48" r="18"/><circle cx="58" cy="44" r="18"/><circle cx="74" cy="48" r="16"/><circle cx="92" cy="30" r="16"/><circle cx="80" cy="22" r="9"/><circle cx="104" cy="22" r="9"/></g><g fill="#6b4423"><ellipse cx="80" cy="36" rx="7" ry="13"/><rect x="34" y="58" width="8" height="24" rx="4"/><rect x="50" y="60" width="8" height="22" rx="4"/><rect x="66" y="60" width="8" height="22" rx="4"/><rect x="80" y="58" width="8" height="24" rx="4"/></g><circle cx="96" cy="28" r="2.6" fill="#0a2f38"/><circle cx="104" cy="28" r="2.6" fill="#0a2f38"/><circle cx="109" cy="36" r="3.4" fill="#0a2f38"/></svg>';
+var GLOVE = '<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="10" fill="#fffdf8"/><path d="M12 32V16c0-2 3-2 3 0v6V10c0-2 3-2 3 0v11V9c0-2 3-2 3 0v12V11c0-2 3-2 3 0v13l2-4c1-2 4-1 3 1l-4 10c-1 2-3 3-5 3h-5c-2 0-3-1-3-2z" fill="#007291"/><rect x="11" y="31" width="14" height="4" rx="2" fill="#ef7724"/></svg>';
+var MAGNET = '<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#fffdf8"/><path d="M10 8h8v16a4 4 0 008 0V8h8v16a12 12 0 01-24 0z" fill="#007291"/><rect x="10" y="8" width="8" height="6" fill="#ef7724"/><rect x="26" y="8" width="8" height="6" fill="#ef7724"/></svg>';
+var LENS = '<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#fffdf8"/><circle cx="19" cy="19" r="10" fill="none" stroke="#007291" stroke-width="5"/><path d="M26 26l10 10" stroke="#ef7724" stroke-width="6" stroke-linecap="round"/></svg>';
+var RULER = '<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#fffdf8"/><rect x="5" y="15" width="34" height="14" rx="3" fill="#007291"/><path d="M10 15v6M16 15v4M22 15v6M28 15v4M34 15v6" stroke="#fffdf8" stroke-width="2"/></svg>';
+var TROWEL = '<svg viewBox="0 0 60 60"><rect x="27" y="2" width="7" height="22" rx="3" fill="#8a5a34"/><rect x="29" y="22" width="3" height="8" fill="#7d8d91"/><path d="M14 30h33l-4 18c-2 8-23 8-25 0z" fill="#007291"/><path d="M30 31v20" stroke="#20adca" stroke-width="2"/></svg>';
+
+function sceneSvg(){
+  return '<svg viewBox="0 0 900 420" role="img" aria-label="A trowel digging into layers of soil, with old cans, a nail, a screw and a bolt buried in the ground">' +
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde7cf"/><stop offset="1" stop-color="#fff6ec"/></linearGradient></defs>' +
+  '<rect width="900" height="170" fill="url(#sky)"/><circle cx="120" cy="70" r="44" fill="#ef7724" opacity=".85"/>' +
+  '<g fill="#fff" opacity=".9"><ellipse cx="320" cy="60" rx="54" ry="16"/><ellipse cx="356" cy="50" rx="32" ry="16"/><ellipse cx="700" cy="40" rx="46" ry="13"/></g>' +
+  '<rect y="160" width="900" height="24" fill="#5e9a3c"/><path d="M0 162' + (function(){ var s = ""; for(var x = 0; x <= 900; x += 18) s += " L" + x + " " + (x % 36 ? 150 : 160) + " L" + (x + 9) + " 162"; return s; })() + ' L900 170 L0 170z" fill="#6fae47"/>' +
+  '<rect y="182" width="900" height="84" fill="#6b4a2f"/><rect y="264" width="900" height="80" fill="#8a6440"/><rect y="342" width="900" height="78" fill="#b9b0a4"/>' +
+  '<g fill="#a39a8e"><ellipse cx="80" cy="380" rx="34" ry="16"/><ellipse cx="420" cy="396" rx="44" ry="18"/><ellipse cx="760" cy="372" rx="30" ry="14"/></g>' +
+  '<g fill="#5c3f27" opacity=".7"><circle cx="60" cy="210" r="4"/><circle cx="260" cy="240" r="3"/><circle cx="520" cy="220" r="5"/><circle cx="820" cy="250" r="3"/><circle cx="700" cy="300" r="4"/><circle cx="150" cy="310" r="3"/></g>' +
+  '<g font-family="Archivo,sans-serif" font-weight="900" font-size="17" fill="#fff" opacity=".75"><text x="24" y="206">TOPSOIL</text><text x="24" y="288">SUBSOIL</text><text x="24" y="366" fill="#0a2f38" opacity=".55">BEDROCK</text></g>' +
+  '<g class="bob"><g transform="translate(200 214) rotate(-18)"><rect x="-20" y="-28" width="40" height="56" rx="8" fill="#d33f2f"/><rect x="-20" y="-28" width="40" height="8" rx="4" fill="#c9cfd1"/><path d="M-12 0c8-10 18 4 24-6" stroke="#fff" stroke-width="4" fill="none"/></g></g>' +
+  '<g class="bob b2"><g transform="translate(450 300) rotate(64)"><rect x="-4" y="-34" width="8" height="64" rx="3" fill="#7b4a2a"/><rect x="-10" y="-38" width="20" height="7" rx="3" fill="#7b4a2a"/></g></g>' +
+  '<g class="bob b3"><g transform="translate(650 230) rotate(-30)"><rect x="-5" y="-38" width="10" height="76" fill="#8d8a6f"/><path d="M-9 -30' + (function(){ var s = ""; for(var y = -30; y < 34; y += 8) s += " L9 " + (y + 4) + " L-9 " + (y + 8); return s; })() + '" stroke="#6d6a52" stroke-width="2" fill="none"/><path d="M-14 -40h28l-14 8z" fill="#8d8a6f"/></g></g>' +
+  '<g class="bob b4"><g transform="translate(300 370) rotate(12)"><rect x="-44" y="-5" width="88" height="10" rx="4" fill="#a0602c"/><rect x="-52" y="-13" width="12" height="26" rx="3" fill="#7d4a22"/><rect x="26" y="-11" width="9" height="22" rx="2" fill="#7d4a22"/></g></g>' +
+  '<g class="bob b2"><g transform="translate(820 320) rotate(-8)"><path d="M-26 -10c10-14 44-8 52 4 4 10-12 20-30 18-20-2-28-10-22-22z" fill="#c9cfd1"/><path d="M-14 -2c8-4 20-4 28 2" stroke="#d33f2f" stroke-width="5" fill="none"/></g></g>' +
+  '<g class="trowel"><rect x="592" y="20" width="16" height="70" rx="7" fill="#8a5a34"/><rect x="596" y="88" width="8" height="24" fill="#7d8d91"/><path d="M560 112h80l-10 50c-6 22-54 22-60 0z" fill="#007291"/><path d="M600 114v58" stroke="#20adca" stroke-width="4"/></g>' +
+  '<g id="pile" role="button" aria-label="Soil pile"><path d="M720 164c10-44 40-60 70-60s56 20 66 60z" fill="#6b4a2f"/><circle cx="760" cy="138" r="5" fill="#5c3f27"/><circle cx="800" cy="124" r="4" fill="#5c3f27"/><circle cx="826" cy="146" r="5" fill="#5c3f27"/></g>' +
+  '<g id="nugget"><path d="M766 98c-4-20 14-30 30-26 18 2 26 16 20 30-6 12-44 14-50-4z" fill="#d99a3e"/><g fill="#b6782a"><circle cx="780" cy="88" r="3"/><circle cx="798" cy="82" r="2.5"/><circle cx="806" cy="96" r="3"/><circle cx="788" cy="100" r="2"/></g></g>' +
+  '</svg>';
+}
+
+/* ---------- screens ---------- */
+function go(view){ S.view = view; save(); render(); window.scrollTo(0, 0); }
+function render(){
+  document.querySelectorAll("#depth button").forEach(function(b){ b.classList.toggle("on", b.dataset.d === S.depth); b.title = DEPTH[b.dataset.d]; });
+  if(S.view === "find" && find(S.cur)) return renderFind();
+  if(S.view === "museum") return renderMuseum();
+  if(S.view === "tray") return renderTray();
+  renderIntro();
+}
+
+function renderIntro(){
+  MAIN.innerHTML =
+    '<section class="intro"><div class="scene">' + sceneSvg() + '</div>' +
+    '<div class="intro-txt"><div><h1>The <span>Dig</span></h1>' +
+    '<p class="lead">Ten things came out of the ground. What are they, how old are they, and how did they get down there?</p></div>' +
+    '<div class="go"><button class="btn big" data-act="start">Grab a trowel</button>' +
+    '<span class="small">Do them in any order. Everything saves as you go, and you can stop whenever.</span></div></div></section>';
+  var taps = 0;
+  document.getElementById("pile").addEventListener("click", function(){
+    taps++;
+    if(taps >= 5){ document.getElementById("nugget").classList.add("up"); if(!S.nugget){ S.nugget = true; save(); } }
+  });
+  if(S.nugget) document.getElementById("nugget").classList.add("up");
+}
+
+var JAYLINES = ["Fancy having a go at one? Any one you like.", "Robins follow people who dig, hoping for worms. Keep an eye out.", "No rush. A really good look beats a quick guess.", "Some of these even stumped me. That is the fun bit."];
+function renderTray(){
+  var done = doneList().length, nxt = FINDS.filter(function(f){ return !S.done[f.id]; })[0];
+  var cards = FINDS.map(function(f){
+    return '<button class="card" data-act="open" data-id="' + f.id + '"><img src="' + f.img + '" alt="' + esc(f.name) + '" loading="lazy"><span class="tag">Find ' + f.n + '</span><span class="nm">' + esc(f.name) + '</span>' +
+      (S.done[f.id] ? '<span class="stamp">Logged</span>' : "") + '</button>';
+  }).join("");
+  MAIN.innerHTML =
+    '<section class="tray"><div class="tray-head"><div><h2>The finds tray</h2>' +
+    '<div class="jay"><div class="pix">' + jayPix(new Date().getDate()) + '</div><div class="bubble">' + esc(JAYLINES[(done + new Date().getDate()) % JAYLINES.length]) + '</div></div></div></div>' +
+    '<div class="next">' + (nxt ? '<button class="btn big" data-act="open" data-id="' + nxt.id + '">Next find: ' + esc(nxt.name) + '</button>' : '<button class="btn big teal" data-act="museum">Open your dig museum</button>') +
+    (done && nxt ? '<button class="btn ghost" data-act="museum">Museum and PowerPoint (' + done + ' logged)</button>' : "") + '</div>' +
+    '<div class="gridwrap"><button class="robin" data-act="robin" aria-label="A robin">' + ROBIN + '</button><div class="grid">' + cards + '</div></div>' +
+    '<p class="safe">' + GLOVE + '<span>The real finds are rusty and some are sharp. Gloves on if you hold them, and ask Jay for a magnet if you fancy testing the metal.</span></p></section>';
+}
+
+/* one find, one step at a time */
+function renderFind(){
+  var F = find(S.cur), a = ans(F.id), st = Math.max(0, Math.min(STEPS.length - 1, S.step || 0));
+  if(S.depth === "topsoil" && st === 1 && a.clues < 1) a.clues = 1;
+  var path = STEPS.map(function(n, i){
+    return (i ? '<span class="seg"></span>' : "") + '<button class="' + (i < st ? "done" : i === st ? "now" : "") + '" data-act="step" data-s="' + i + '" aria-label="Step ' + (i + 1) + ': ' + n + '"><i></i></button>';
+  }).join("");
+  MAIN.innerHTML =
+    '<section class="find"><div class="photo"><button data-act="zoom" aria-label="Make the photo bigger"><img src="' + F.img + '" alt="Photo of ' + esc(F.name) + '"><div class="cap"><small>Find ' + F.n + ' of 10</small>' + esc(F.name) + '</div></button>' +
+    '<p class="hint">Tap the photo to make it bigger. On a Chromebook you can also right click it and choose Search image with Google.</p></div>' +
+    '<div><div class="path">' + path + '</div><div class="step">' + stepHtml(F, a, st) + '</div>' +
+    '<div class="nav"><span style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn ghost" data-act="tray">Back to the tray</button>' +
+    (st > 0 ? '<button class="btn ghost" data-act="step" data-s="' + (st - 1) + '">Back a step</button>' : "") + '</span>' +
+    (st < STEPS.length - 1 ? '<button class="btn" data-act="step" data-s="' + (st + 1) + '">Next</button>' : '<button class="btn teal" data-act="log">Log this find</button>') +
+    '</div></div></section>';
+}
+
+function stepHtml(F, a, st){
+  var deep = S.depth === "bedrock", mid = S.depth === "subsoil";
+  var h = function(title, ask){ return '<h3><small>' + STEPS[st] + '</small>' + esc(ask) + speaker(ask) + '</h3>'; };
+  if(st === 0){
+    return h(STEPS[0], "What do you reckon it is?") +
+      '<div class="q">' + (deep ? "" : tiles("guess", F.guesses.concat([F.silly]), a, false, true)) +
+      box("guess", a, deep ? "Your first guess, and why" : "Or type your own guess", deep ? 3 : 2) + '</div>' +
+      '<div class="jay" style="margin-top:18px"><div class="pix">' + jayPix(F.n + 3) + '</div><div class="bubble">' + esc(F.jay) + '</div></div>';
+  }
+  if(st === 1){
+    var layers = F.clues.map(function(c, i){
+      var open = i < a.clues, lock = i > a.clues;
+      return open ? '<div class="layer open l' + i + '"><span class="k">Clue ' + (i + 1) + '</span><span>' + esc(c) + '</span>' + speaker(c) + '</div>'
+        : '<button class="layer l' + i + '" data-act="clue" ' + (lock ? 'disabled style="cursor:default;opacity:.85"' : "") + '><span class="k">Clue ' + (i + 1) + '</span><span>' + (lock ? "Dig the layer above first" : "Tap to dig this layer") + '</span></button>';
+    }).join("");
+    var links = F.search.map(function(t){ return '<a href="https://www.google.com/search?q=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">' + esc(t) + '</a>'; }).join("");
+    return h(STEPS[1], "Dig for clues") +
+      '<p style="margin:8px 0 0;color:var(--mute)">Dig as deep as you like. Every clue you uncover stays uncovered.</p>' +
+      '<div class="layers">' + layers + '</div>' +
+      '<div class="q"><b>Search ideas</b><div class="srch">' + links + '</div></div>' +
+      '<div class="tips"><div class="tipc">' + LENS + '<span>Right click the photo and choose <b>Search image with Google</b>. It looks for things that look the same.</span></div>' +
+      '<div class="tipc">' + MAGNET + '<span>Got a magnet? Steel and iron stick to it. Aluminium does not.</span></div>' +
+      '<div class="tipc">' + RULER + '<span>Measure the real one. Size is a big clue.</span></div></div>';
+  }
+  if(st === 2){
+    return h(STEPS[2], "So, what is it?") +
+      '<div class="q">' + (a.guess ? tiles("what", [a.guess], a) : "") + box("what", a, mid || deep ? "It is a... I think this because..." : "Type what you found out", deep ? 3 : 2) + '</div>' +
+      '<div class="q"><b>How sure are you?</b>' + tiles("sure", ["Bit of a guess", "Fairly sure", "Certain"], a) + '</div>' +
+      (F.explain ? '<div class="q"><b>How did you work it out? (if you fancy)</b>' + box("explain", a, "I looked at... then I searched...", 2) + '</div>' : "");
+  }
+  if(st === 3){
+    var y = a.year || 1990;
+    return h(STEPS[3], "What is it made of, and how old?") +
+      '<div class="q"><b>Made from</b>' + tiles("made", ["Steel or iron", "Aluminium", "Another metal", "Not sure yet"], a) + '</div>' +
+      '<div class="q"><b>Roughly when was it made?</b><div class="yr"><output id="yrOut">' + (a.year ? a.year : "?") + '</output><input type="range" id="yr" min="1900" max="2026" step="1" value="' + y + '" aria-label="Year it was made"></div>' +
+      '<div class="yrline">' + AXIS + '</div><p class="era" id="era">' + esc(era(a.year)) + '</p></div>' +
+      (deep ? '<div class="q"><b>What makes you think that?</b>' + box("whyyear", a, "The design, the rust, the type of ring pull...", 2) + '</div>' : "");
+  }
+  if(st === 4){
+    return h(STEPS[4], "What was it for, and how did it end up underground?") +
+      '<div class="q"><b>Used for</b>' + (deep ? "" : tiles("use", ["Building", "Gardening", "Food and drink", "Fixing things", "Cars or bikes"], a)) +
+      (deep || mid ? box("usemore", a, "It was used to...", 2) : "") + '</div>' +
+      '<div class="q"><b>How did it get there?</b>' + (deep ? "" : tiles("got", ["Dropped by accident", "Thrown away", "Fell off something", "Buried on purpose", "A fox took it"], a, false, true)) +
+      (deep || mid ? box("gotmore", a, "I think it got there because...", 2) : "") + '</div>' +
+      (deep ? '<div class="q"><b>Who might have dropped it, and when?</b>' + box("who", a, "Make your best case", 2) + '</div>' : "");
+  }
+  return h(STEPS[5], "What is the best thing you found out?") +
+    '<div class="q">' + box("fact", a, "The best thing I found out was...", 3) + '</div>' +
+    '<div class="q"><b>How did you find it out?</b>' + tiles("src", ["Google search", "Google Lens", "Asked someone", "Tested or measured it", "A book"], a, true) + '</div>' +
+    (deep ? '<div class="q"><b>Someone digs this up in 2126. What might they think it was?</b>' + box("future", a, "They might think...", 2) + '</div>' : "");
+}
+
+function era(y){
+  if(!y) return "Slide it to your best guess.";
+  if(y < 1940) return "Your great great grandparents' time.";
+  if(y < 1970) return "Around when your grandparents were kids.";
+  if(y < 1995) return "Before mobile phones were in everyone's pocket.";
+  if(y < 2010) return "Around when smartphones first turned up.";
+  return "Pretty recent. Was it really down there long?";
+}
+
+/* ---------- museum and PowerPoint ---------- */
+function renderMuseum(){
+  var D = doneList();
+  if(!D.length){
+    MAIN.innerHTML = '<section class="mus"><h2>Your dig museum</h2><p>Nothing logged yet. Pick any find from the tray and it will turn up here.</p><button class="btn" data-act="tray">To the tray</button></section>';
+    return;
+  }
+  var dated = D.filter(function(f){ return ans(f.id).year; }).sort(function(x, y){ return ans(x.id).year - ans(y.id).year; });
+  var rows = dated.map(function(f){
+    var y = ans(f.id).year, p = ((y - 1900) / 126 * 100).toFixed(1);
+    return '<div class="tlr"><span>' + esc(f.name) + '</span><span class="tr"><i class="dot" style="left:' + p + '%"></i></span><span class="y">' + y + '</span></div>';
+  }).join("");
+  var fut = D.map(function(f){
+    var v = S.sort[f.id];
+    return '<div class="it"><img src="' + f.img + '" alt=""><div><b>' + esc(f.name) + '</b><div class="ch">' +
+      ['Still here in 2126', 'Rotted away by 2126'].map(function(o){ return '<button class="tile' + (v === o ? " on" : "") + '" data-act="sort" data-id="' + f.id + '" data-v="' + o + '">' + o + '</button>'; }).join("") + '</div></div></div>';
+  }).join("");
+  var anySort = D.some(function(f){ return S.sort[f.id]; });
+  MAIN.innerHTML =
+    '<section class="mus"><h2>Your dig museum</h2><p class="sub">' + D.length + ' of 10 finds logged.' + (D.length < 10 ? ' The rest will join when you log them.' : ' The whole tray. Nice digging.') + '</p>' +
+    '<div class="next"><button class="btn ghost" data-act="tray">Back to the tray</button></div>' +
+    '<div class="sec"><h3>When were they made?</h3><p class="sub">Your best guesses, oldest first.</p><div class="tl">' +
+    (rows || '<p>Pick a year for a find and it will land on the timeline.</p>') +
+    (rows ? '<div class="tlax"><span></span><div>' + AXIS + '</div><span></span></div>' : "") + '</div></div>' +
+    '<div class="sec"><h3>The 2126 dig</h3><p class="sub">Someone digs here in a hundred years. Which finds will still be there?</p><div class="fut">' + fut + '</div>' +
+    (anySort ? '<div class="expert">' + TROWEL + '<div><b>What the experts reckon</b><br>It depends a lot on the soil. Wet or acidic soil eats metal faster. Aluminium cans do not rust like steel, so they can hang around for a very long time. Iron and steel rust away, but slowly: archaeologists still dig up Roman iron nails nearly 2000 years old.<br><br><b>Where you would use this:</b> this is how archaeologists date a dig. The metal, the rust and the design on each find tell them roughly when that layer was made. Time travel with a trowel.</div></div>' : "") + '</div>' +
+    '<div class="sec"><h3>A question for Jay?</h3><p class="sub">If you fancy, write a question about the dig. It goes on the last slide.</p>' + box("q", S, "I wonder...", 2) + '</div>' +
+    '<div class="make"><div><h3>Make my PowerPoint</h3><p>One slide for every logged find with its photo and what you found out, plus your timeline and the 2126 dig.</p><p class="st" id="pst" aria-live="polite"></p></div>' +
+    '<button class="btn big" data-act="pptx">Make it</button></div>' +
+    '<div class="sec"><h3>Send it to Jay</h3><div id="sendBox"></div></div></section>';
+  var sb = document.getElementById("sendBox");
+  try{ if(!localStorage.getItem("base5.who.v1")) localStorage.setItem("base5.who.v1", WHO); }catch(e){}
+  if(window.Base5Send && Base5Send.mount){ try{ Base5Send.mount(sb, { tool: "The Dig", getText: summaryText, filename: "the-dig" }); }catch(e){} }
+}
+
+function list(a, k){ var v = a[k]; return Array.isArray(v) ? v.join(", ") : (v || ""); }
+function fields(F){
+  var a = ans(F.id), out = [];
+  function add(l, v){ v = String(v || "").trim(); if(v) out.push([l, v]); }
+  add("My first guess", a.guess);
+  add("What it is", [a.what, a.sure ? "(" + a.sure.toLowerCase() + ")" : ""].join(" "));
+  add("Made from", a.made);
+  add("Made around", a.year ? a.year + (a.whyyear ? ". " + a.whyyear : "") : "");
+  add("Used for", [a.use, a.usemore].filter(Boolean).join(". "));
+  add("How it got there", [a.got, a.gotmore].filter(Boolean).join(". "));
+  add("Who dropped it", a.who);
+  add("Best thing I found out", a.fact);
+  add("How I worked it out", a.explain);
+  add("In 2126 they might think", a.future);
+  add("How I found out", list(a, "src"));
+  return out;
+}
+function summaryText(){
+  var t = "The Dig, " + WHO + ", " + today() + "\n";
+  doneList().forEach(function(F){
+    t += "\nFind " + F.n + ": " + F.name + "\n";
+    fields(F).forEach(function(r){ t += "  " + r[0] + ": " + r[1] + "\n"; });
+    if(S.sort[F.id]) t += "  In 2126: " + S.sort[F.id] + "\n";
+  });
+  if(S.q) t += "\nMy question for Jay: " + S.q + "\n";
+  return t;
+}
+
+var C = { paper: "FEF8F4", tile: "FFFDF8", ink: "0A2F38", teal: "007291", orange: "EF7724", soil: "6B4A2F", soil2: "8A6440", rock: "B9B0A4", grass: "5E9A3C", mute: "4D6670", white: "FFFFFF" };
+function T(x, y, w, h, paras, o){ var s = { t: "text", x: x, y: y, w: w, h: h, paras: paras, anchor: "t", inset: 0.05 }; for(var k in (o || {})) s[k] = o[k]; return s; }
+function P(text, size, color, bold, align, after){ return { align: align || "l", after: after == null ? 4 : after, runs: [{ text: text, size: size, color: color || C.ink, bold: !!bold }] }; }
+function soilBand(sh){ sh.push({ t: "rect", x: 0, y: 7.02, w: 13.333, h: 0.12, fill: C.grass }, { t: "rect", x: 0, y: 7.14, w: 13.333, h: 0.36, fill: C.soil }); }
+function foot(sh){ sh.push(T(0.5, 7.16, 12.3, 0.3, [P(WHO + "  |  The Dig  |  " + today(), 10, C.white, false, "r", 0)])); }
+
+function imgBytes(src){ return fetch(src).then(function(r){ return r.arrayBuffer(); }).then(function(b){ return new Uint8Array(b); }); }
+
+function buildSlides(){
+  var D = doneList();
+  return Promise.all(D.map(function(f){ return imgBytes(f.img); })).then(function(imgs){
+    var IMG = {}; D.forEach(function(f, i){ IMG[f.id] = imgs[i]; });
+    var slides = [];
+    /* title */
+    var sh = [
+      { t: "rect", x: 0, y: 5.55, w: 13.333, h: 0.25, fill: C.grass }, { t: "rect", x: 0, y: 5.8, w: 13.333, h: 0.85, fill: C.soil },
+      { t: "rect", x: 0, y: 6.65, w: 13.333, h: 0.85, fill: C.soil2 },
+      { t: "rect", x: 0.7, y: 0.7, w: 1.3, h: 0.16, fill: C.orange },
+      T(0.65, 1.0, 7.2, 1.6, [P("The Dig", 66, C.ink, true)]),
+      T(0.7, 2.55, 6.6, 1.4, [P("What came out of the ground, what it is, and how old it might be.", 22, C.teal, true)]),
+      T(0.7, 4.2, 6.6, 0.8, [P("Research by " + WHO + "  |  " + today(), 16, C.orange, true)]),
+      T(0.7, 6.0, 9, 0.5, [P(D.length + " of 10 finds investigated", 14, C.white, true)])
+    ];
+    D.slice(0, 4).forEach(function(f, i){
+      var x = 8.3 + (i % 2) * 2.2, y = 0.5 + Math.floor(i / 2) * 2.5 + (i % 2) * 0.3;
+      sh.push({ t: "rect", x: x - 0.08, y: y - 0.08, w: 1.81, h: 2.36, fill: C.white });
+      sh.push({ t: "img", x: x, y: y, w: 1.65, h: 2.2, data: IMG[f.id], ext: "jpeg" });
+    });
+    slides.push({ bg: C.paper, shapes: sh });
+    /* one per find */
+    D.forEach(function(F){
+      var rows = fields(F);
+      if(S.sort[F.id]) rows.push(["In the 2126 dig", S.sort[F.id]]);
+      var half = Math.ceil(rows.length / 2), cols = [rows.slice(0, half), rows.slice(half)];
+      var colParas = cols.map(function(c){
+        var total = c.reduce(function(n, r){ return n + r[1].length + r[0].length; }, 0);
+        var ls = total > 520 ? 11 : total > 320 ? 12 : 13, vs = total > 520 ? 12 : total > 320 ? 14 : 16, out = [];
+        c.forEach(function(r){ out.push(P(r[0], ls, C.teal, true, "l", 1)); out.push(P(r[1], vs, C.ink, false, "l", 10)); });
+        return out;
+      });
+      var s = [
+        T(0.6, 0.35, 9.8, 0.9, [P(F.name, 32, C.teal, true)]),
+        { t: "rect", x: 11.2, y: 0.48, w: 1.55, h: 0.55, fill: C.orange, round: true },
+        T(11.2, 0.48, 1.55, 0.55, [P("Find " + F.n, 16, C.white, true, "ctr", 0)], { anchor: "ctr" }),
+        { t: "rect", x: 0.55, y: 1.35, w: 3.9, h: 5.4, fill: C.white },
+        { t: "img", x: 0.7, y: 1.5, w: 3.6, h: 4.8, data: IMG[F.id], ext: "jpeg" },
+        T(0.7, 6.32, 3.6, 0.36, [P("Dug up and photographed for The Dig", 10, C.mute, false, "ctr", 0)]),
+        T(4.85, 1.4, 3.95, 5.5, colParas[0].length ? colParas[0] : [P("Investigated, notes to follow.", 16, C.mute)]),
+        T(9.0, 1.4, 3.85, 5.5, colParas[1])
+      ];
+      soilBand(s); foot(s);
+      slides.push({ bg: C.paper, shapes: s });
+    });
+    /* timeline */
+    var dated = D.filter(function(f){ return ans(f.id).year; }).sort(function(x, y){ return ans(x.id).year - ans(y.id).year; });
+    if(dated.length){
+      var X0 = 0.9, W = 11.5, s2 = [T(0.6, 0.35, 12, 0.9, [P("When were they made?", 32, C.teal, true)]), T(0.6, 1.1, 12, 0.5, [P("My best guesses, oldest first", 16, C.mute)]),
+        { t: "rect", x: X0, y: 4.05, w: W, h: 0.08, fill: C.ink }];
+      [1900, 1925, 1950, 1975, 2000, 2026].forEach(function(y){
+        var x = X0 + (y - 1900) / 126 * W;
+        s2.push({ t: "rect", x: x - 0.02, y: 3.95, w: 0.04, h: 0.28, fill: C.ink }, T(x - 0.5, 4.27, 1, 0.35, [P(String(y), 11, C.mute, false, "ctr", 0)]));
+      });
+      var lastX = [-9, -9];
+      dated.forEach(function(f, i){
+        var y = ans(f.id).year, cx = X0 + (y - 1900) / 126 * W, lvl = i % 2, tx = Math.max(cx - 0.55, lastX[lvl] + 1.2, 0.3);
+        tx = Math.min(tx, 13.333 - 1.4); lastX[lvl] = tx;
+        s2.push({ t: "rect", x: cx - 0.13, y: 3.96, w: 0.26, h: 0.26, fill: C.orange, round: true });
+        var ty = lvl ? 4.7 : 1.75;
+        s2.push({ t: "rect", x: tx - 0.04, y: ty - 0.04, w: 1.18, h: 1.5, fill: C.white }, { t: "img", x: tx, y: ty, w: 1.08, h: 1.44, data: IMG[f.id], ext: "jpeg" });
+        s2.push(T(tx - 0.1, lvl ? ty + 1.48 : ty - 0.02 - 0.5, 1.3, 0.5, [P(f.name.replace(/^The /, ""), 10, C.ink, true, "ctr", 0), P(String(y), 10, C.orange, true, "ctr", 0)], { anchor: lvl ? "t" : "b" }));
+      });
+      soilBand(s2); foot(s2);
+      slides.push({ bg: C.paper, shapes: s2 });
+    }
+    /* 2126 */
+    var here = D.filter(function(f){ return S.sort[f.id] === "Still here in 2126"; }), gone = D.filter(function(f){ return S.sort[f.id] === "Rotted away by 2126"; });
+    if(here.length || gone.length){
+      var col = function(x, title, arr, fill){ return [{ t: "rect", x: x, y: 1.55, w: 5.8, h: 3.6, fill: fill, round: true },
+        T(x + 0.3, 1.7, 5.2, 3.3, [P(title, 20, C.white, true, "l", 8)].concat(arr.length ? arr.map(function(f){ return P(f.name, 16, C.white, false, "l", 4); }) : [P("None", 16, C.white)]))]; };
+      var s3 = [T(0.6, 0.35, 12, 0.9, [P("The 2126 dig", 32, C.teal, true)])].concat(col(0.6, "Still here in 2126", here, C.teal), col(6.9, "Rotted away by 2126", gone, C.soil2));
+      s3.push(T(0.6, 5.35, 12.1, 1.5, [P("It depends a lot on the soil. Aluminium cans do not rust like steel, so they can last a very long time. Iron and steel rust away slowly: Roman iron nails nearly 2000 years old still get dug up.", 14, C.ink)]));
+      soilBand(s3); foot(s3);
+      slides.push({ bg: C.paper, shapes: s3 });
+    }
+    if(String(S.q || "").trim()){
+      var s4 = [T(0.6, 0.35, 12, 0.9, [P("My question for Jay", 32, C.teal, true)]), { t: "rect", x: 0.6, y: 1.6, w: 12.1, h: 3.4, fill: C.tile, round: true },
+        T(1.0, 1.9, 11.3, 2.9, [P(S.q, 26, C.ink, true)], { anchor: "ctr" })];
+      soilBand(s4); foot(s4); slides.push({ bg: C.paper, shapes: s4 });
+    }
+    if(S.nugget){
+      var s5 = [T(0.6, 0.35, 12, 0.9, [P("Bonus find", 32, C.orange, true)]), { t: "rect", x: 4.6, y: 2.0, w: 4.1, h: 2.4, fill: "D99A3E", round: true },
+        T(0.6, 4.8, 12.1, 1.2, [P("One ancient chicken nugget. Not scored. Do not eat.", 22, C.ink, true, "ctr")])];
+      soilBand(s5); foot(s5); slides.push({ bg: C.paper, shapes: s5 });
+    }
+    return slides;
+  });
+}
+
+function makePptx(btn){
+  var st = document.getElementById("pst");
+  if(!window.B5Pptx){ st.textContent = "The slide maker did not load. A quick refresh usually sorts it."; return; }
+  btn.disabled = true; st.textContent = "Building your slides...";
+  buildSlides().then(function(slides){
+    B5Pptx.download(WHO + " The Dig.pptx", slides);
+    st.textContent = "Done. Look in your Downloads for " + WHO + " The Dig.pptx (" + slides.length + " slides).";
+  }).catch(function(){
+    st.textContent = "That did not quite work. Have another go in a moment.";
+  }).then(function(){ btn.disabled = false; });
+}
+
+/* ---------- events ---------- */
+var robinLines = ["Robins follow gardeners around, waiting for worms to turn up. This one is hoping you dig some more.", "Tweet. (That means good work in robin.)", "Jay says this is the best bird. Jay says that about every bird."];
+var robinN = 0;
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]"); if(!b) return;
+  var act = b.dataset.act;
+  if(act === "start"){ go("tray"); return; }
+  if(act === "tray"){ go("tray"); return; }
+  if(act === "museum"){ go("museum"); return; }
+  if(act === "open"){ S.cur = b.dataset.id; S.step = S.done[S.cur] ? 0 : (ans(S.cur).step || 0); go("find"); return; }
+  if(act === "step"){ S.step = +b.dataset.s; ans(S.cur).step = S.step; save(); renderFind(); window.scrollTo(0, 0); return; }
+  if(act === "clue"){ var a = ans(S.cur); a.clues = Math.min(3, (a.clues || 0) + 1); save(); renderFind(); return; }
+  if(act === "tile"){
+    var a2 = S.view === "find" ? ans(S.cur) : S, f = b.dataset.f, v = b.dataset.v;
+    if(b.dataset.m){ var arr = a2[f] || []; var i = arr.indexOf(v); if(i > -1) arr.splice(i, 1); else arr.push(v); a2[f] = arr; }
+    else a2[f] = a2[f] === v ? "" : v;
+    save(); renderFind(); return;
+  }
+  if(act === "say"){ if(window.B5Speak){ if(B5Speak.busy()) B5Speak.stop(); else B5Speak.say(b.dataset.t); } return; }
+  if(act === "zoom"){
+    var z = document.createElement("button"); z.className = "zoom"; z.setAttribute("aria-label", "Close the big photo");
+    z.innerHTML = '<img src="' + find(S.cur).img + '" alt="">'; z.onclick = function(){ z.remove(); }; document.body.appendChild(z); z.focus(); return;
+  }
+  if(act === "log"){
+    var id = S.cur; S.done[id] = true; ans(id).step = 0; S.view = "tray"; save();
+    var o = document.createElement("div"); o.className = "logged"; o.innerHTML = '<div class="big">Logged</div><div class="dog">' + BONNIE + '</div>';
+    document.body.appendChild(o);
+    setTimeout(function(){ o.remove(); render(); window.scrollTo(0, 0); }, 1700);
+    try{ if(window.B5Evidence) B5Evidence.flush(); }catch(err){}
+    return;
+  }
+  if(act === "sort"){ S.sort[b.dataset.id] = S.sort[b.dataset.id] === b.dataset.v ? "" : b.dataset.v; save(); renderMuseum(); return; }
+  if(act === "pptx"){ makePptx(b); return; }
+  if(act === "robin"){
+    b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+    var bub = document.querySelector(".tray .bubble"); if(bub) bub.textContent = robinLines[robinN++ % robinLines.length];
+    if(!S.robin){ S.robin = true; save(); }
+  }
+});
+document.addEventListener("input", function(e){
+  var t = e.target;
+  if(t.id === "yr"){ var a = ans(S.cur); a.year = +t.value; document.getElementById("yrOut").textContent = a.year; document.getElementById("era").textContent = era(a.year); save(); return; }
+  if(t.dataset && t.dataset.f){
+    var a2 = S.view === "find" ? ans(S.cur) : S; a2[t.dataset.f] = t.value; save();
+    document.querySelectorAll('.tile[data-f="' + t.dataset.f + '"]').forEach(function(x){ if(!x.dataset.m) x.classList.toggle("on", x.dataset.v === t.value); });
+  }
+});
+document.getElementById("depth").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  S.depth = b.dataset.d; save(); render();
+});
+document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ var z = document.querySelector(".zoom"); if(z) z.remove(); } });
+
+render();
+
+if(window.B5Evidence) B5Evidence.start({ slug: "hk-the-dig", title: "The Dig", subject: "Project", kind: "game",
+  line: function(){ var n = doneList().length; return "Researched " + n + " of 10 objects dug out of the ground in The Dig: identifying each one, what it is made of, roughly when it was made and how it ended up underground."; } });
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
    Written by /teacher/folders.html (or by hand: keep the same shape). ASCII only. */
 window.B5FOLDER = {
  "who": "HK",
- "updated": "2026-10-18T19:42:01Z",
+ "updated": "2026-12-15T08:40:00Z",
  "data": {
   "v": 2,
   "messages": [
@@ -13,6 +13,13 @@ window.B5FOLDER = {
    }
   ],
   "activities": [
+   {
+    "id": "a-the-dig",
+    "title": "The Dig",
+    "href": "/hk/the-dig.html",
+    "date": "2026-12-15",
+    "note": "Ten real things that came out of the ground. Fancy working out what they are and how old? Any order, as many as you like. At the end it turns into a PowerPoint."
+   },
    {
     "id": "a-idealab",
     "title": "Idea Lab",
