@@ -317,6 +317,14 @@ ICONS = {
         eyes(25, 39, 40, 2.6) +
         '<path d="M26 48q6 4 12 0" fill="none" stroke="%s" stroke-width="2.5" stroke-linecap="round"/>' % K +
         '<path d="M31 47l2 4 2-4z" fill="%s"/>' % P),
+    "icons/jaygotchi": (P,
+        '<ellipse cx="32" cy="34" rx="21" ry="25" fill="%s"/>' % T +
+        '<rect x="17" y="16" width="30" height="23" rx="4" fill="%s"/>' % P +
+        '<ellipse cx="32" cy="29" rx="9" ry="7.5" fill="%s"/>' % C +
+        eyes(28.5, 35.5, 28, 1.9) +
+        '<circle cx="22" cy="49" r="3.4" fill="%s"/>' % O +
+        '<circle cx="32" cy="51" r="3.4" fill="%s"/>' % O +
+        '<circle cx="42" cy="49" r="3.4" fill="%s"/>' % O),
     "icons/coin-op": (P,
         '<path d="M18 6h28v52H18z" fill="%s"/>' % T +
         '<rect x="20" y="8" width="24" height="8" rx="2" fill="%s"/>' % O +

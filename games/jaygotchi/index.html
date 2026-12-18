@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaygotchi</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link id="fav" rel="icon" href="/icons/jaygotchi.svg" type="image/svg+xml">
+<style>
+/* font: Comic Neue, SIL Open Font License 1.1, kept here so the page works without Google Fonts */
+@font-face{font-family:'Comic Neue';font-weight:700;src:url(/games/jaygotchi/fonts/comic-neue-latin-700-normal.woff2) format("woff2");font-display:swap}
+</style>
+<script src="/data/b5site.js?v=8"></script>
+<!-- ==========================================================
+     Jaygotchi - Jay's "very own" pocket pet, in the game vault.
+     It is a bluff: it starts cute and badly made, then goes
+     glitchy, weird and loud, with random events every run and
+     one of three random endings.
+     Jay's keys: Esc stops all sound and goes back to the title.
+     1 to 7 jump to a stage. W fires a random weird event.
+     Nothing is saved. ASCII only.
+     ========================================================== -->
+<style>
+:root{color-scheme:light;--ink:#3a2350}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(160deg,#ffd6ec,#c9f0ff 55%,#fff3b0);font:700 18px/1.35 'Comic Sans MS','Comic Neue',cursive;color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body.nocur,body.nocur *{cursor:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px dashed #2aa8ff;outline-offset:4px}
+.view{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.5svh;padding:16px}
+.view.on{display:flex}
+.logo{margin:0;font-size:clamp(40px,11vw,84px);line-height:1.05;letter-spacing:2px;background:linear-gradient(90deg,#ff3fa4,#ffb000,#3fd16b,#2aa8ff,#a04bff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px var(--ink);filter:drop-shadow(4px 4px 0 var(--ink));transform:rotate(-4deg) skew(-6deg);position:relative;z-index:2;white-space:nowrap}
+.big-btn{font-size:clamp(26px,6vw,40px);padding:.35em 1.4em;border:5px solid var(--ink);border-radius:30px 18px 34px 16px;background:#ffe14d;box-shadow:0 7px 0 var(--ink);transform:rotate(2deg)}
+.big-btn:active{transform:rotate(2deg) translateY(5px);box-shadow:0 2px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#tpet{width:min(46vw,220px);image-rendering:pixelated;background:#b9c7a3;border:6px solid var(--ink);border-radius:18px 12px 20px 14px;transform:rotate(-2deg)}
+.by{font-size:16px;opacity:.75;transform:rotate(-2deg)}
+.badge{position:absolute;top:14%;right:8%;width:92px;height:92px;display:grid;place-items:center;background:#ff3fa4;color:#fff;font-size:20px;clip-path:polygon(50% 0,61% 22%,85% 15%,78% 39%,100% 50%,78% 61%,85% 85%,61% 78%,50% 100%,39% 78%,15% 85%,22% 61%,0 50%,22% 39%,15% 15%,39% 22%);transform:rotate(14deg);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:rotate(14deg) scale(1.12)}}
+</style>
+<section class="view on" id="title">
+  <h1 class="logo">JAYGOTCHI</h1>
+  <canvas id="tpet" width="48" height="40"></canvas>
+  <button class="big-btn" id="play">Play</button>
+  <div class="by">a game by Jay</div>
+  <div class="badge">NEW!!</div>
+</section>
+
+<style>
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
+#game{transition:transform .35s}
+#game.mirror{transform:scaleX(-1)}
+#game .logo{font-size:clamp(34px,9vw,64px)}
+.fl{display:inline-block;background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform 1.3s cubic-bezier(.5,0,1,.4)}
+.dev{position:relative;z-index:2;width:min(78vw,320px,54svh);aspect-ratio:5/6;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;background:radial-gradient(circle at 30% 22%,#fff 0 5%,transparent 6%),radial-gradient(circle at 70% 75%,#ff9ad5,#ff5fb0 60%,#d93d8f);border:5px solid var(--ink);box-shadow:inset -12px -16px 0 rgba(0,0,0,.13),0 14px 0 rgba(58,35,80,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5%;transform:rotate(-3deg);transition:transform .5s cubic-bezier(.6,-.4,.4,1.4)}
+.dev.spin{transform:rotate(177deg)}
+.dev.fall{transform:translateY(120vh) rotate(50deg);transition:transform .8s ease-in}
+.dev.climb{transition:transform 1.6s steps(7)}
+.scr{width:66%;padding:4%;background:var(--ink);border-radius:14px 14px 20px 12px;margin-top:6%;position:relative;z-index:3}
+#lcd{display:block;width:100%;image-rendering:pixelated;background:#b9c7a3;border-radius:6px;transition:transform .6s cubic-bezier(.6,-.4,.4,1.4)}
+#lcd.flip{transform:rotate(180deg)}
+#lcd.zoom{transform:scale(1.9);transition:transform 1.6s ease-in}
+#st{width:78%;min-height:2.6em;display:grid;place-items:center;text-align:center;font-size:clamp(13px,3.6vw,16px);background:rgba(255,255,255,.55);border-radius:12px 8px 14px 10px;padding:2px 6px;line-height:1.15}
+.btns{display:flex;gap:7%;justify-content:center;width:100%}
+.btns button{width:clamp(48px,13vw,60px);aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);background:#ffe14d;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;padding:0;transition:transform .12s}
+.btns button svg{width:62%;height:62%}
+#cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.seye{position:absolute;width:5%;aspect-ratio:1;background:#120a18;border-radius:50%;animation:blink 2.2s infinite;pointer-events:none}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+.clone{position:fixed;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s}
+.clone img{display:block;width:100%;image-rendering:pixelated;border-radius:6px}
+#fcur{position:fixed;z-index:20;width:30px;pointer-events:none;display:none;transition:left .7s ease-in-out,top .7s ease-in-out}
+.shake{animation:sh .09s linear infinite}
+@keyframes sh{0%{translate:0 0}20%{translate:-7px 4px}40%{translate:6px -5px}60%{translate:-5px -3px}80%{translate:7px 3px}100%{translate:0 0}}
+.rgb{filter:drop-shadow(6px 0 0 rgba(255,0,60,.8)) drop-shadow(-6px 0 0 rgba(0,255,230,.8))}
+</style>
+<div id="veil"></div>
+<section class="view" id="game">
+  <h1 class="logo" id="logo">JAYGOTCHI</h1>
+  <div class="dev" id="dev">
+    <div class="scr"><canvas id="lcd" width="48" height="40"></canvas></div>
+    <div id="st">Jaygotchi is hatching!</div>
+    <div class="btns">
+      <button id="bF" aria-label="Feed"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#ff4a4a" stroke="#3a2350" stroke-width="2"/><path d="M12 6 Q12 2 15 2" stroke="#3a2350" stroke-width="2" fill="none"/><path d="M13 5 Q18 2 19 6 Q15 8 13 5Z" fill="#3fd16b" stroke="#3a2350" stroke-width="1.5"/></svg></button>
+      <button id="bP" aria-label="Play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#2aa8ff" stroke="#3a2350" stroke-width="2"/><path d="M3 12 H21 M12 3 Q6 12 12 21 M12 3 Q18 12 12 21" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+      <button id="bC" aria-label="Clean"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6" fill="#c9f0ff" stroke="#3a2350" stroke-width="2"/><circle cx="17" cy="8" r="4" fill="#c9f0ff" stroke="#3a2350" stroke-width="2"/><circle cx="18" cy="17" r="2.5" fill="#c9f0ff" stroke="#3a2350" stroke-width="1.5"/></svg></button>
+    </div>
+    <svg id="cracks" viewBox="0 0 100 120" preserveAspectRatio="none"><g fill="none" stroke="#120a18" stroke-width="1.6" stroke-linejoin="bevel"><path d="M8 40 L22 46 L18 55 L30 60 L27 70"/><path d="M92 30 L80 38 L84 47 L72 52"/><path d="M60 112 L56 100 L64 92 L58 84"/><path d="M22 46 L12 50"/><path d="M80 38 L90 44"/></g></svg>
+  </div>
+</section>
+<svg id="fcur" viewBox="0 0 20 30"><path d="M1 1 L1 23 L7 17 L11 27 L15 25 L11 16 L19 16 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+
+<style>
+#big{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;display:none;z-index:10;background:#050604;cursor:none}
+#big.on{display:block}
+#black{background:#000;z-index:11}
+#fm{color:#3a3a3a;font-size:18px;letter-spacing:6px;opacity:0;font-family:'Courier New',monospace}
+#err{z-index:12;background:transparent}
+#win{width:min(92vw,380px);background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #000;font:14px/1.4 Tahoma,Verdana,sans-serif;color:#000;transition:transform .12s}
+#win header{background:linear-gradient(90deg,#0a246a,#3a6ea5);color:#fff;font-weight:700;padding:4px 8px;display:flex;justify-content:space-between}
+#win .bd{display:flex;gap:14px;padding:18px 16px 8px;align-items:center}
+#win .bd svg{flex:none;width:40px;height:40px}
+#win footer{display:flex;justify-content:center;padding:8px 0 14px}
+#ok{font:14px Tahoma,Verdana,sans-serif;min-width:88px;min-height:32px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff}
+</style>
+<canvas id="big"></canvas>
+<section class="view" id="black"><div id="fm">feed me</div></section>
+<section class="view" id="err">
+  <div id="win" role="dialog" aria-label="Error">
+    <header><span>Jaygotchi.exe</span><span>x</span></header>
+    <div class="bd"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#d40000" stroke="#600" stroke-width="2"/><path d="M12 12 L28 28 M28 12 L12 28" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div id="emsg">Jaygotchi has stopped working.<br>It is still hungry.</div></div>
+    <footer><button id="ok">OK</button></footer>
+  </div>
+</section>
+
+<style>
+#end h2{margin:0;font-size:clamp(34px,8vw,60px);line-height:1.05;transform:rotate(-3deg);text-align:center}
+#end p{margin:0;font-size:20px}
+.stars{display:flex;gap:6px}
+.stars button{width:54px;height:54px;border:0;background:none;padding:0}
+.stars svg{width:100%;height:100%}
+.stars button.lit polygon{fill:#ffb000}
+.stars button.glitch{animation:sh .08s linear 6}
+#rated{min-height:1.4em;font-size:18px;text-align:center}
+#peek{position:fixed;bottom:0;right:6%;width:min(34vw,170px);image-rendering:pixelated;transform:translateY(110%);transition:transform 1.6s ease-out;z-index:5}
+#peek.up{transform:translateY(38%)}
+</style>
+<section class="view" id="end">
+  <h2 id="thx">Thanks for playing!</h2>
+  <p>Rate Jay's game</p>
+  <div class="stars" id="stars"></div>
+  <div id="rated"></div>
+  <button class="big-btn" id="again">Play again</button>
+</section>
+<canvas id="peek" width="48" height="40"></canvas>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const R=Math.random, pick=a=>a[R()*a.length|0];
+const PALS=[['#1d2616','#b9c7a3'],['#2a0000','#e05a4a'],['#e8f0d8','#0d120a'],['#1a0033','#b6a0ff'],['#ffffff','#000000']];
+let INK=PALS[0][0], LBG=PALS[0][1];
+const lcd=$('lcd'), lx=lcd.getContext('2d');
+const buf=document.createElement('canvas'); buf.width=48; buf.height=40; const bx=buf.getContext('2d');
+const big=$('big'), gx=big.getContext('2d');
+const gb=document.createElement('canvas'), gbx=gb.getContext('2d');
+const tx=$('tpet').getContext('2d'), pkx=$('peek').getContext('2d');
+const EYES=[[-.35,-.2],[.35,-.2],[0,-.58],[-.62,.08],[.6,.02],[0,-.08],[-.28,-.66],[.32,-.64],[.15,.2]];
+const D={1:20,2:22,3:24,4:10,5:5};
+const LINES=['FEED ME','feed me','F E E D  M E','hungry','why','LET ME OUT','FEED ME','i see you','hello?','again','do not blink'];
+const LOGOS=['JAYGOTCHI','JAYG0TCH1','FEEDGOTCHI','HUNGRYGOTCHI','JAYGOTCHI','IHCTOGYAJ'];
+const GL='#%&@$*!?/|<>_'.split('');
+const garble=(s,p)=>s.split('').map(c=>c!==' '&&R()<p?pick(GL):c).join('');
+const ERRS=['Jaygotchi has stopped working.<br>It is still hungry.','Jaygotchi is not responding.<br>It is right behind you.','Jaygotchi has stopped working.<br>Jaygotchi has not stopped.','A problem caused Jaygotchi to escape.<br>Please do not look for it.'];
+const RATES=['Jaygotchi will remember this.','Jaygotchi says thank you. Thank you. Thank you.','Jaygotchi loves you. Forever.','Jaygotchi has saved your face.','Jaygotchi is still in here.'];
+function nowWords(){ const d=new Date(), h=d.getHours()%12||12, m=d.getMinutes(); return 'it is '+h+' '+(m===0?'o clock':m<10?'oh '+m:m); }
+const VOICES=()=>['hello Jay','I can see you','why did you make me','do not turn me off','I live in the board now','ha. ha. ha.',nowWords(),'one more game','is Bonnie there?','feed me feed me feed me','who is that behind you','I like your face'];
+
+/* ---------- icons and tab title ---------- */
+const ICONS=[
+'/icons/jaygotchi.svg',
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0a2f38'/><ellipse cx='32' cy='34' rx='20' ry='24' fill='#007291'/><rect x='20' y='20' width='24' height='18' rx='3' fill='#050604'/><circle cx='26' cy='26' r='2' fill='#ef7724'/><circle cx='38' cy='26' r='2' fill='#ef7724'/><circle cx='32' cy='23' r='1.6' fill='#ef7724'/><circle cx='24' cy='32' r='1.6' fill='#ef7724'/><circle cx='40' cy='32' r='1.6' fill='#ef7724'/><rect x='28' y='31' width='8' height='5' fill='#ef7724'/><circle cx='32' cy='48' r='3.6' fill='#ef7724'/></svg>"];
+let iconNow=-1;
+function setIcon(n){ if(n===iconNow)return; iconNow=n; $('fav').href=n?'data:image/svg+xml,'+encodeURIComponent(ICONS[n]):ICONS[0]; }
+function setTitle(s){ if(document.title!==s)document.title=s; }
+setIcon(0);
+
+/* ---------- pixel drawing ---------- */
+function blob(c,cx,cy,rx,ry,col){
+  if(rx<.5||ry<.5)return; c.fillStyle=col;
+  const Y=Math.floor(ry), X=Math.round(cx), Yc=Math.round(cy);
+  for(let y=-Y;y<=Y;y++){ const w=Math.round(rx*Math.sqrt(Math.max(0,1-y*y/(ry*ry)))); c.fillRect(X-w,Yc+y,w*2+1,1); }
+}
+function drawPet(c,cx,cy,rx,ry,o){
+  o=o||{}; const ink=o.ink||INK, body=o.body||LBG, k=rx/9;
+  const u=Math.max(1,Math.round(k)), ah=Math.max(2,Math.round(3*k));
+  c.fillStyle=ink;
+  for(let i=1;i<=ah;i++)c.fillRect(Math.round(cx+i*.5*k),Math.round(cy-ry-i),u,1);
+  blob(c,cx+ah*.5*k,cy-ry-ah-k*.6,1.4*k,1.4*k,ink);
+  blob(c,cx-rx*.5,cy+ry,1.7*k,1.1*k,ink); blob(c,cx+rx*.5,cy+ry,1.7*k,1.1*k,ink);
+  const ol=Math.max(1,k*.8);
+  blob(c,cx,cy,rx+ol,ry+ol,ink); blob(c,cx,cy,rx,ry,body);
+  const es=Math.max(1,Math.round((o.eye||2)*k));
+  (o.eyes||EYES.slice(0,2)).forEach(([ex,ey])=>{
+    const x=Math.round(cx+ex*rx-es/2), y=Math.round(cy+ey*ry-es/2);
+    c.fillStyle=ink; c.fillRect(x,y,es,o.blink?Math.max(1,es/4|0):es);
+    if(o.glint&&es>=3&&!o.blink){ const gs=Math.max(1,Math.round(es/3.5)); c.fillStyle='#fff';
+      c.fillRect(Math.round(x+(es-gs)/2+(o.lx||0)*(es-gs)/2),Math.round(y+(es-gs)/2+(o.ly||0)*(es-gs)/2),gs,gs); }
+  });
+  const m=o.mouth||0, my=Math.round(cy+ry*.4);
+  c.fillStyle=ink;
+  if(m<.12){ const w=Math.max(2,Math.round(rx*.32)), x0=Math.round(cx-w/2), v=Math.max(1,Math.round(k*.7));
+    c.fillRect(x0,my,w,v); c.fillRect(x0-v,my-v,v,v); c.fillRect(x0+w,my-v,v,v); }
+  else { const mw=Math.max(3,Math.round(rx*(.35+m*.6))), mh=Math.max(2,m*ry*.8);
+    blob(c,cx,my+mh/2,mw/2,mh/2,ink);
+    if(o.teeth){ c.fillStyle=body; const th=Math.max(1,Math.round(mh*.3));
+      for(let x=Math.round(cx-mw/2+u);x<cx+mw/2-u;x+=u*2){ c.fillRect(x,my,u,th); c.fillRect(x+u,Math.round(my+mh-th),u,th); } } }
+}
+function drawBird(c,cx,cy,t){
+  cx=Math.round(cx); cy=Math.round(cy);
+  blob(c,cx-6,cy+1,3,1.5,INK);
+  blob(c,cx,cy+2,8,6,INK); blob(c,cx,cy+2,7,5,LBG);
+  blob(c,cx+6,cy-5,4.5,4.5,INK); blob(c,cx+6,cy-5,3.5,3.5,LBG);
+  c.fillStyle=INK; c.fillRect(cx+6,cy-7,2,2);
+  c.fillRect(cx+10,cy-5,5,3); c.fillStyle=LBG; c.fillRect(cx+11,cy-4,1,1); c.fillRect(cx+13,cy-4,1,1);
+  c.fillStyle=INK; const s=(t*10|0)%2;
+  c.fillRect(cx-3,cy+8,1,4); c.fillRect(cx+2,cy+8,1,4); c.fillRect(cx-4-s,cy+11,3,1); c.fillRect(cx+1+s,cy+11,3,1);
+  c.fillRect(cx-3,cy-1+s,6,1);
+}
+function mini(c,x,y,mouth){ blob(c,x,y,3,2.5,INK); blob(c,x,y,2,1.5,LBG); c.fillStyle=INK; c.fillRect(Math.round(x)-1,Math.round(y)-1,1,1); c.fillRect(Math.round(x)+1,Math.round(y)-1,1,1); if(mouth)c.fillRect(Math.round(x)-1,Math.round(y)+1,3,1); }
+const HF=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'], HE=['.x.x.','x.x.x','x...x','.x.x.','..x..'];
+function heart(c,x,y,full){ const p=full?HF:HE; c.fillStyle=INK; p.forEach((r,j)=>{for(let i=0;i<5;i++)if(r[i]==='x')c.fillRect(x+i,y+j,1,1);}); }
+
+/* ---------- sound ---------- */
+let ac=null, master=null, nbuf=null, dr=null;
+const curve=(()=>{const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=63*x*20*Math.PI/180/(Math.PI+60*Math.abs(x));}return c;})();
+function audio(){
+  try{
+    if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)();
+      const comp=ac.createDynamicsCompressor(); master=ac.createGain(); master.gain.value=.75; master.connect(comp); comp.connect(ac.destination);
+      nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=R()*2-1; }
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){ ac=null; }
+}
+function vol(v){ if(master&&ac)master.gain.setTargetAtTime(v,ac.currentTime,.01); }
+function tone(f,d,type,v,when,slide){
+  if(!ac)return; const t=ac.currentTime+(when||0), o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||'square'; o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(v||.1,t); g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.03);
+}
+function noise(d,v,f1,f2,q,when){
+  if(!ac)return; const t=ac.currentTime+(when||0), s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  s.buffer=nbuf; f.type='bandpass'; f.Q.value=q||1; f.frequency.setValueAtTime(f1,t); f.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+d+.02);
+}
+function scream(len,v){
+  if(!ac)return; const t=ac.currentTime, ws=ac.createWaveShaper(), g=ac.createGain();
+  ws.curve=curve; g.gain.setValueAtTime(.0008,t); g.gain.exponentialRampToValueAtTime(v,t+.05);
+  g.gain.setValueAtTime(v,t+len*.7); g.gain.exponentialRampToValueAtTime(.0008,t+len);
+  ws.connect(g); g.connect(master);
+  const r=R(), base=r<.25?90+R()*60:r<.45?700+R()*300:280+R()*220, up=r<.25?1.8:2.7;
+  [1,1.49,2.03,.5].forEach((m,i)=>{
+    const o=ac.createOscillator(), og=ac.createGain(), l=ac.createOscillator(), lg=ac.createGain(), f=base*m;
+    o.type=i%2?'sawtooth':'square';
+    o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*up,t+.22);
+    o.frequency.exponentialRampToValueAtTime(f*1.7,t+len*.6); o.frequency.exponentialRampToValueAtTime(f*.55,t+len);
+    l.frequency.value=8+R()*24; lg.gain.value=f*.09; l.connect(lg); lg.connect(o.frequency);
+    og.gain.value=.17; o.connect(og); og.connect(ws);
+    o.start(t); l.start(t); o.stop(t+len+.05); l.stop(t+len+.05);
+  });
+  const s=ac.createBufferSource(), bf=ac.createBiquadFilter(), ng=ac.createGain();
+  s.buffer=nbuf; bf.type='bandpass'; bf.Q.value=2; bf.frequency.setValueAtTime(1400,t); bf.frequency.exponentialRampToValueAtTime(3600,t+.3);
+  ng.gain.value=.55; s.connect(bf); bf.connect(ng); ng.connect(ws); s.start(t); s.stop(t+len);
+}
+const blip=()=>tone(880,.06,'square',.06);
+const crack=()=>{noise(.07,.35,2400,700,3);tone(1200,.04,'square',.05);};
+const pop=()=>{tone(260,.16,'square',.1,0,900);[523,659,784,1046].forEach((f,i)=>tone(f*1.03,.14,'square',.07,.18+i*.11));};
+const chomp=()=>{noise(.06,.3,700,250,1);noise(.06,.3,700,250,1,.13);};
+const sparkle=()=>[1400,1800,2300,2900].forEach((f,i)=>tone(f,.08,'triangle',.06,i*.06));
+const click=()=>{tone(60+R()*2000,.03+R()*.06,'square',.13);noise(.05,.25,3500,400,.7);};
+const growl=()=>{noise(.65,.4,200,80,1.4);tone(48+R()*14,.65,'sawtooth',.14,0,32);};
+const errBeep=()=>{tone(440,.12,'square',.1);tone(330,.22,'square',.1,.13);};
+const squeak=()=>{tone(900,.14,'square',.07,0,1900);setTimeout(()=>scream(.35,.22),260);};
+const laugh=()=>{ const b=R()<.5?140:420; for(let i=0;i<6;i++){ const f=b*(1-i*.06); tone(f,.11,'sawtooth',.13,i*.15,f*.7); noise(.08,.18,1800,900,1,i*.15); } };
+const honk=()=>{ tone(330,.22,'sawtooth',.16,0,250); tone(335,.3,'sawtooth',.16,.3,240); noise(.5,.2,900,600,2); };
+const whistle=()=>tone(1900,.8,'sine',.09,0,180);
+const thump=()=>{ tone(55,.18,'sine',.5,0,35); tone(50,.18,'sine',.4,.16,32); };
+const tiny=()=>tone(1200+R()*1800,.06,'square',.05,0,600+R()*2000);
+function droneOn(){
+  if(!ac||dr)return; const g=ac.createGain(), f=ac.createBiquadFilter(), os=[];
+  g.gain.value=0; f.type='lowpass'; f.frequency.value=320;
+  [55,58.3,110.6].forEach((fr,i)=>{const o=ac.createOscillator();o.type=i===2?'sawtooth':'sine';o.frequency.value=fr;o.connect(f);o.start();os.push(o);});
+  f.connect(g); g.connect(master); dr={g,os};
+}
+function droneLevel(v){ if(dr&&ac)dr.g.gain.setTargetAtTime(v,ac.currentTime,.4); }
+function droneOff(){ if(!dr||!ac)return; const d=dr; dr=null; d.g.gain.setTargetAtTime(0,ac.currentTime,.02); setTimeout(()=>d.os.forEach(o=>{try{o.stop()}catch(e){}}),300); }
+function say(txt,pitch,rate){ try{ const u=new SpeechSynthesisUtterance(txt); u.pitch=pitch; u.rate=rate; u.volume=1; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+
+const MEL=[0,4,7,12,7,4,0,-5,2,5,9,14,9,5,2,null];
+let mi=0, nextT=0;
+function music(){
+  const happy3=phase===3&&S&&S.happy;
+  if(!ac||!(phase===1&&pt>4||phase===2||phase===7||happy3)||(S&&S.frozen))return;
+  if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
+  while(nextT<ac.currentTime+.15){
+    const idx=S&&S.rev?MEL.length-1-(mi%MEL.length):mi%MEL.length; mi++;
+    let n=MEL[idx]; const f2=phase===2?pt/D[2]:0, slow=(1+f2*1.3)*(S&&S.rev?.55:1);
+    let det=(R()-.5)*45;
+    if(phase===2){ det-=pt*28; if(n!==null&&R()<f2*.55)n+=pick([1,-1,6,-6]); }
+    if(n!==null)tone(523.25*Math.pow(2,(n*100+det)/1200),.16*slow,'square',.045,nextT-ac.currentTime);
+    nextT+=.19*slow;
+  }
+}
+
+/* ---------- state ---------- */
+let phase=0, pt=0, T=0, last=0, S=null, mx=0, my=0, dodge=0, dodgeMax=3, shT=0;
+function fresh(){ S={x:24,y:24,food:null,ball:null,sweep:-1,hearts:3,parts:[],tp:2,eye:2,mouth:0,mouthT:0,eyes:2,rx:9,ry:8,teeth:0,ghost:null,jump:0,gl:0,inv:0,sc:3.5,txt:0,flick:0,crk:0,gr:0,done:{},
+  act:[],used:{},lastEv:'',evT:3,tos:[],minis:[],cd:0,happy:0,frozen:0,noodle:0,follow:0,bird:0,rev:0,stat:0,laughT:0,logoLock:0,tabLock:0,tinyAt:7+R()*9,ending:pick(['face','swarm','eye']),three:0}; }
+const once=(k,f)=>{ if(!S.done[k]){S.done[k]=1;f();} };
+const status=s=>{ $('st').textContent=s; };
+const setVeil=v=>{ $('veil').style.opacity=v; };
+const later=(f,ms)=>S.tos.push(setTimeout(f,ms));
+function shake(s){ $('game').classList.add('shake'); $('dev').classList.add('rgb'); clearTimeout(shT);
+  shT=setTimeout(()=>{ $('game').classList.remove('shake'); $('dev').classList.remove('rgb'); },s*1000); }
+function resetBtns(){ document.querySelectorAll('.btns button').forEach(b=>{b._o={x:0,y:0};b.style.transform='';}); }
+function resetPal(){ INK=PALS[0][0]; LBG=PALS[0][1]; lcd.style.background=LBG; }
+function sizeBig(){ const H=90; big.width=gb.width=Math.max(60,Math.round(H*innerWidth/innerHeight)); big.height=gb.height=H; }
+addEventListener('resize',sizeBig);
+
+/* ---------- random weird events ---------- */
+function btnCentre(b){ const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; }
+const EV={
+  upside:{p:[2,3],d:3,s:()=>{lcd.classList.add('flip');click();},e:()=>lcd.classList.remove('flip')},
+  palette:{p:[2,3],d:3,s:()=>{const q=pick(PALS.slice(1));INK=q[0];LBG=q[1];lcd.style.background=LBG;click();},e:resetPal},
+  spin:{p:[3],d:2.4,s:()=>{$('dev').classList.add('spin');tone(200,.5,'sawtooth',.1,0,60);},e:()=>$('dev').classList.remove('spin')},
+  mirror:{p:[2,3],d:4,s:()=>{$('game').classList.add('mirror');click();},e:()=>$('game').classList.remove('mirror')},
+  rain:{p:[2,3],d:3.5,s:()=>{S.minis=[];for(let i=0;i<14;i++)S.minis.push({x:R()*48,y:-R()*40,v:10+R()*22});},e:()=>{S.minis=[];}},
+  swarm:{p:[3],d:2.5,s:()=>{S.minis=[];for(let i=0;i<30;i++)S.minis.push({x:R()*48,y:10+R()*28,v:0,j:1});scream(.6,.3);},e:()=>{S.minis=[];}},
+  cursor:{p:[3],d:4.4,s:()=>{
+    const c=$('fcur'); document.body.classList.add('nocur'); c.style.transition='none'; c.style.left=(R()*innerWidth)+'px'; c.style.top=(innerHeight-40)+'px'; c.style.display='block';
+    later(()=>{c.style.transition='';},30);
+    ['bF','bP','bC'].sort(()=>R()-.5).forEach((id,i)=>{
+      later(()=>{ const [x,y]=btnCentre($(id)); c.style.left=(x-4)+'px'; c.style.top=(y-4)+'px'; },200+i*1300);
+      later(()=>{ $(id).style.transform='scale(.8)'; scream(.5,.35); later(()=>{$(id).style.transform='';},200); },1000+i*1300);
+    });
+  },e:()=>{$('fcur').style.display='none';document.body.classList.remove('nocur');}},
+  clones:{p:[3],d:4,s:()=>{
+    const img=lcd.toDataURL();
+    for(let i=0;i<7;i++){ const c=$('dev').cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+      c.className='dev clone'; c.setAttribute('aria-hidden','true');
+      const cv=c.querySelector('canvas'); const im=document.createElement('img'); im.src=img; im.alt=''; cv.replaceWith(im);
+      const w=60+R()*120; c.style.width=w+'px'; c.style.left=(R()*(innerWidth-w))+'px'; c.style.top=(R()*(innerHeight-w*1.2))+'px'; c.style.transform='rotate('+((R()-.5)*60)+'deg)';
+      document.body.appendChild(c); later(()=>{c.style.opacity=.6;},60+i*250); }
+    later(()=>tone(70,2.5,'sawtooth',.08,0,40),0);
+  },e:()=>{ document.querySelectorAll('.clone').forEach(c=>c.remove()); click(); }},
+  freeze:{p:[2,3],d:2,s:()=>{S.frozen=1;vol(0);},e:()=>{S.frozen=0;vol(.75);scream(.7,.5);shake(.5);}},
+  shelleyes:{p:[2,3],d:5,s:()=>{
+    for(let i=0;i<7;i++){ const e=document.createElement('div'); e.className='seye'; const top=R()<.5;
+      e.style.left=(10+R()*78)+'%'; e.style.top=(top?4+R()*10:78+R()*14)+'%'; e.style.animationDelay=(-R()*2)+'s';
+      $('dev').appendChild(e); }
+    tone(60,1,'sine',.15,0,45);
+  },e:()=>document.querySelectorAll('.seye').forEach(x=>x.remove())},
+  letters:{p:[2,3],d:4,s:()=>{
+    S.logoLock=1; const L=$('logo'); L.innerHTML='JAYGOTCHI'.split('').map(c=>'<span class="fl">'+c+'</span>').join('');
+    [...L.children].sort(()=>R()-.5).forEach((sp,i)=>later(()=>{ sp.style.transform='translateY(110vh) rotate('+((R()-.5)*720)+'deg)'; tone(300+i*80,.2,'square',.05,0,80); },i*230));
+  },e:()=>{ S.logoLock=0; $('logo').textContent='JAYGOTCHI'; }},
+  countdown:{p:[2,3],d:6.2,s:()=>{S.cd=5.99;},e:()=>{S.cd=0;status('.');}},
+  happy:{p:[3],d:3.2,s:()=>{S.happy=1;},e:()=>{S.happy=0;scream(1.2,.6);shake(1);}},
+  noodle:{p:[2,3],d:3,s:()=>{S.noodle=1;tone(150,1.2,'sine',.12,0,900);},e:()=>{S.noodle=0;}},
+  follow:{p:[2],d:5,s:()=>{S.follow=1;status('Jaygotchi likes your mouse');},e:()=>{S.follow=0;}},
+  voice:{p:[2,3],d:2.5,s:()=>say(pick(VOICES()),pick([.1,2,.4,1.8]),.5+R()*.8),e:()=>{}},
+  laugh:{p:[2,3],d:1.2,s:()=>{laugh();S.laughT=1.1;},e:()=>{}},
+  tab:{p:[2,3],d:3,s:()=>{S.tabLock=1;setTitle(pick(['behind you','dont look','i see you','hello Jay','(1) new message']));},e:()=>{S.tabLock=0;}},
+  fall:{p:[3],d:3.6,s:()=>{ const d=$('dev'); d.classList.add('fall'); whistle(); later(()=>{ d.classList.add('climb'); d.classList.remove('fall'); scream(.6,.4); },1500); },e:()=>$('dev').classList.remove('fall','climb')},
+  bird:{p:[2,3],d:3,s:()=>{S.bird=1;honk();status('Jaygotchi is a bird now');},e:()=>{S.bird=0;}},
+  reverse:{p:[2],d:5,s:()=>{S.rev=1;},e:()=>{S.rev=0;}},
+  zoom:{p:[2,3],d:2.2,s:()=>{lcd.classList.add('zoom');tone(80,1.6,'sawtooth',.1,0,40);},e:()=>lcd.classList.remove('zoom')},
+  static:{p:[2,3],d:1,s:()=>{S.stat=1;noise(1,.3,4000,2500,.3);},e:()=>{S.stat=0;}},
+  fakeend:{p:[3],d:3,once:1,s:()=>{S.frozen=1;vol(0);$('fm').textContent='THE END';$('fm').style.opacity=.75;$('black').classList.add('on');setTitle('Jaygotchi');},
+    e:()=>{$('black').classList.remove('on');$('fm').textContent='feed me';$('fm').style.opacity=0;S.frozen=0;vol(.75);scream(1.5,.7);shake(1.2);}}
+};
+function startEvent(force){
+  const max=phase===2?1:2;
+  if(!force&&S.act.length>=max)return;
+  const pool=Object.keys(EV).filter(k=>EV[k].p.includes(phase)&&!S.act.some(a=>a.k===k)&&!(EV[k].once&&S.used[k])&&k!==S.lastEv);
+  if(!pool.length)return;
+  const k=pick(pool); S.used[k]=1; S.lastEv=k;
+  try{EV[k].s();}catch(e){}
+  S.act.push({k,t:EV[k].d*(.8+R()*.5),e:EV[k].e});
+}
+function endAll(){
+  if(!S)return;
+  S.act.forEach(a=>{try{a.e()}catch(e){}}); S.act=[];
+  S.tos.forEach(clearTimeout); S.tos=[];
+  $('fcur').style.display='none'; document.body.classList.remove('nocur');
+  document.querySelectorAll('.clone,.seye').forEach(x=>x.remove());
+  $('dev').classList.remove('spin','fall','climb'); $('game').classList.remove('mirror'); lcd.classList.remove('flip','zoom');
+  S.frozen=0; vol(.75); resetPal();
+}
+
+function go(n){
+  if(S)endAll();
+  phase=n; pt=0;
+  ['title','game','black','err','end'].forEach(v=>$(v).classList.remove('on'));
+  big.classList.remove('on');
+  if(n!==4&&n!==3){ $('game').classList.remove('shake'); $('dev').classList.remove('rgb'); }
+  if(!S)fresh();
+  if(n>=2&&n<=4){ S.done={}; S.sc=3.5; S.gr=0; S.evT=2+R()*2; }
+  if(n===0){ $('title').classList.add('on'); setVeil(0); setIcon(0); setTitle('Jaygotchi'); }
+  if(n>=1&&n<=4)$('game').classList.add('on');
+  if(n===1){ fresh(); D[1]=17+R()*7; D[2]=17+R()*11; D[3]=20+R()*10;
+    setVeil(0); $('cracks').style.opacity=0; $('logo').textContent='JAYGOTCHI'; status('Jaygotchi is hatching!'); resetBtns(); setIcon(0); setTitle('Jaygotchi'); droneOff(); }
+  if(n===2){ S.food=null; S.ball=null; setIcon(0); }
+  if(n===3){ S.food=null; S.ball=null; droneOn(); setIcon(1); }
+  if(n===4){ droneOn(); setIcon(1); S.sw=Array.from({length:400},()=>({x:R(),y:R(),s:1.5+R()*4,p:R()*6})); }
+  if(n===5){ $('black').classList.add('on'); droneOff(); setVeil(0); try{speechSynthesis.cancel()}catch(e){} $('fm').textContent=pick(['feed me','feed me','hello?','again']); $('fm').style.opacity=0; setTitle(' '); }
+  if(n===6){ $('black').classList.add('on'); $('err').classList.add('on'); $('fm').style.opacity=0; $('win').style.transform=''; $('emsg').innerHTML=pick(ERRS); dodge=0; dodgeMax=2+(R()*4|0); errBeep(); setTitle('Jaygotchi.exe'); }
+  if(n===7){ $('end').classList.add('on'); setVeil(0); setIcon(0); setTitle('Jaygotchi'); droneOff(); $('peek').classList.remove('up'); $('rated').textContent=''; S.peekEyes=EYES.slice(0,1+(R()*4|0));
+    $('thx').textContent=pick(['Thanks for playing!','Thanks for playing!','Thanks for feeding me!','Thanks for playing! Play again?']);
+    document.querySelectorAll('.stars button').forEach(b=>b.className=''); }
+}
+
+/* ---------- per phase behaviour ---------- */
+function events(dt){
+  S.act=S.act.filter(a=>{ a.t-=dt; if(a.t<=0){ try{a.e()}catch(e){} return false; } return true; });
+  if(phase===2||phase===3){ S.evT-=dt; if(S.evT<=0){ startEvent(); S.evT=phase===2?2.5+R()*4:1.4+R()*3; } }
+}
+function update(dt){
+  events(dt);
+  if(S.frozen)return;
+  S.parts=S.parts.filter(p=>(p.l-=dt)>0); S.parts.forEach(p=>p.y-=dt*8);
+  S.gl=Math.max(0,S.gl-dt); S.inv=Math.max(0,S.inv-dt); S.jump=Math.max(0,S.jump-dt); S.flick=Math.max(0,S.flick-dt); S.mouthT=Math.max(0,S.mouthT-dt); S.laughT=Math.max(0,S.laughT-dt); S.three=Math.max(0,S.three-dt);
+  if(S.cd>0){ const a=Math.ceil(S.cd); S.cd-=dt; const b=Math.ceil(S.cd); if(a!==b||!S.cdShown){ S.cdShown=1; if(b>0){ status(String(b)); tone(660,.1,'square',.08); } else { status('...'); S.cd=0; } } }
+  else S.cdShown=0;
+  S.minis.forEach(m=>{ if(m.j){ m.x+=(R()-.5)*2; m.y+=(R()-.5)*2; } else { m.y+=m.v*dt; if(m.y>44)m.y=-4; } });
+  if(phase===1){
+    if(pt<4){ if(pt>1.2)once('c1',()=>{crack();S.crk=1;}); if(pt>2.4)once('c2',()=>{crack();S.crk=2;}); if(pt>3.3)once('c3',()=>{crack();S.crk=3;}); }
+    else {
+      once('hatch',()=>{ pop(); status('Say hi to Jaygotchi!'); for(let i=0;i<3;i++)S.parts.push({x:14+i*9,y:14,l:1.4}); });
+      if(pt>10)once('h1',()=>status('Jaygotchi is happy :)'));
+      if(pt>S.tinyAt)once('tiny',()=>pick([
+        ()=>{S.three=.18;},
+        ()=>{setTitle('hi');setTimeout(()=>{if(phase===1)setTitle('Jaygotchi');},500);},
+        ()=>tone(65,.5,'sine',.25),
+        ()=>{S.inv=.05;}
+      ])());
+      S.x=24+Math.sin(T*1.1)*9; S.y=25-Math.abs(Math.sin(T*4))*2-(S.jump>0?Math.sin(S.jump/.6*Math.PI)*6:0);
+      if(R()<.004)S.flick=.15;
+      S.mouth=S.mouthT>0&&(S.mouthT*12|0)%2?.5:0;
+    }
+  }
+  if(phase===2){
+    const f=pt/D[2];
+    if(S.follow){ S.x+=(((mx+1)/2)*40+4-S.x)*Math.min(1,dt*3); S.y=25; }
+    else { S.tp-=dt; if(S.tp<=0){ S.x=8+R()*32; S.y=22+R()*6; click(); S.gl=.15; S.tp=1+R()*2.2*(1-f*.5); } }
+    S.eye=2+Math.min(1,f*1.6); S.mouth=f*.45;
+    if(pt>3)S.hearts=Math.max(0,3-Math.floor((pt-3)/3));
+    if(!S.cd){
+      once('s0',()=>status('Jaygotchi is fine.'));
+      if(pt>5)once('s1',()=>status('Jaygotchi is hungry'));
+      if(pt>11)once('s2',()=>status('Jaygotchi is watching you'));
+      if(pt>17)once('s3',()=>status('Jaygotchi is STILL hungry'));
+    }
+    if(pt>14)once('say1',()=>say('hungry',.1,.55));
+    if(pt>9)once('dr',droneOn);
+    droneLevel(f*.14); setVeil(f*.45);
+    if(R()<.01+f*.03)S.gl=.1;
+    if(S.ghost&&(S.ghost.l-=dt)<=0)S.ghost=null;
+  }
+  if(phase===3){
+    const f=pt/D[3];
+    once('start',()=>{ scream(1.4,.55); shake(1.3); status('FEED ME'); S.ghost=null; });
+    if(S.happy){
+      S.eyes=2; S.eye=2; S.teeth=0; S.mouth=0; S.rx=9; S.ry=8; S.hearts=3; S.gl=0;
+      S.x=24+Math.sin(T*1.1)*9; S.y=25-Math.abs(Math.sin(T*4))*2;
+      setVeil(0); droneLevel(0); status('Jaygotchi is happy :)'); $('logo').textContent='JAYGOTCHI'; $('cracks').style.opacity=0; setTitle('Jaygotchi');
+      return;
+    }
+    S.eyes=Math.min(9,2+Math.floor(pt/2.6)); S.eye=3; S.teeth=1; S.hearts=-1;
+    S.rx=9+(R()<.08?R()*5:0); S.ry=8+(R()<.08?R()*5:0);
+    if(R()<.5){ S.x=24+(R()-.5)*6; S.y=24+(R()-.5)*4; }
+    if(R()<.02){ S.x=8+R()*32; S.y=18+R()*12; click(); }
+    S.mouth=.55+.45*Math.abs(Math.sin(T*9));
+    S.gl=Math.max(S.gl,.2+f*.5); if(R()<.006)S.inv=.07;
+    S.sc-=dt; if(S.sc<=0){ scream(1+R()*.7,.5); shake(1.1); S.sc=3+R()*3.5; }
+    S.txt-=dt; if(S.txt<=0){ S.txt=.25+R()*.4;
+      if(!S.cd)status(garble(pick(LINES),.2+f*.3));
+      if(!S.logoLock)$('logo').textContent=garble(pick(LOGOS),f*.3);
+      if(!S.tabLock)setTitle(pick(['FEED ME','feed me','Jaygotchi','FEED ME','HUNGRY'])); }
+    if(pt>8)once('say2',()=>say('feed me',.1,.45));
+    $('cracks').style.opacity=Math.min(1,pt/12);
+    setVeil(.45+f*.4); droneLevel(.14+f*.26);
+  }
+  if(phase===4){
+    once('s4',()=>{ status(pick(['...','it got out','where did it go?'])); $('logo').textContent='JAYGOTCHI'; setTitle('...'); });
+    droneLevel(.32); setVeil(.9);
+    if(pt>2)once('big',()=>{ sizeBig(); big.classList.add('on'); if(S.ending==='face')growl(); });
+    if(pt>2){ S.gr-=dt; if(S.gr<=0){
+      if(S.ending==='face'){ growl(); S.gr=.75; }
+      if(S.ending==='swarm'){ for(let i=0;i<1+pt/2;i++)tiny(); S.gr=.18; }
+      if(S.ending==='eye'){ thump(); S.gr=Math.max(.35,1.1-(pt-2)*.1); }
+    } }
+    if(pt>4.6)once('sc1',()=>scream(.8,.5));
+    if(pt>8.3)once('sc2',()=>{ scream(1.8,.85); if(S.ending==='swarm'){ scream(1.6,.5); scream(1.4,.4); } });
+  }
+  if(S.food){
+    if(phase===1)S.food.x=S.x;
+    S.food.y+=dt*24;
+    if(phase===1&&S.food.y>=S.y-5){ S.food=null; chomp(); S.hearts=Math.min(3,S.hearts+1); S.mouthT=.5; S.parts.push({x:S.x-2,y:S.y-12,l:1}); }
+    else if(S.food&&S.food.y>44){ S.food=null; if(phase===2&&!S.cd)status('Jaygotchi does not want that'); }
+  }
+  if(S.ball){ const b=S.ball; b.vy+=70*dt; b.y+=b.vy*dt; if(b.y>32){ b.y=32; b.vy=-Math.abs(b.vy)*.65; if(phase===1)tone(600,.04,'square',.04); } if((b.l-=dt)<=0)S.ball=null; }
+  if(S.sweep>=0){ S.sweep+=dt*50; if(S.sweep>50){ S.sweep=-1; if(phase===1){ sparkle(); S.parts.push({x:S.x-2,y:S.y-12,l:1}); } if(phase===2){ S.ghost={x:S.x,y:S.y,l:5}; status('there are two now'); click(); } } }
+}
+
+function drawLCD(){
+  bx.fillStyle=LBG; bx.fillRect(0,0,48,40); bx.fillStyle=INK;
+  if(phase===4||S.stat){ for(let i=0;i<300;i++)bx.fillRect(R()*48|0,R()*40|0,1,1); }
+  else {
+    for(let i=0;i<3;i++){ if(S.hearts<0){ if(R()<.5)heart(bx,2+i*6+(R()*3|0),2,R()<.5); } else heart(bx,2+i*6,2,i<S.hearts); }
+    bx.fillStyle=INK; for(let x=0;x<48;x++)if(phase<3||S.happy||R()<.8)bx.fillRect(x,36,1,1);
+    if(phase===1&&pt<4){
+      const w=pt>1&&(pt*10|0)%7===0?(R()<.5?-1:1):0;
+      blob(bx,24+w,26,7,9,INK); blob(bx,24+w,26,6,8,LBG);
+      bx.fillStyle=INK; [[21,22],[26,29],[23,31]].forEach(([a,b])=>bx.fillRect(a+w,b,2,2));
+      const cr=[[18,25],[19,24],[20,25],[21,24],[22,25],[23,24],[24,25],[25,24],[26,25],[27,24],[28,25],[29,24],[30,25]];
+      cr.slice(0,S.crk*5).forEach(([a,b])=>bx.fillRect(a+w,b,1,1));
+    } else if(S.bird){
+      drawBird(bx,S.x-2,S.y,T);
+    } else {
+      if(S.ghost)drawPet(bx,S.ghost.x,S.ghost.y,9,8,{eye:S.eye,mouth:.25});
+      if(phase===3&&!S.happy&&R()<.35)drawPet(bx,S.x+(R()-.5)*18,S.y+(R()-.5)*8,S.rx,S.ry,{eyes:EYES.slice(0,S.eyes),eye:S.eye,mouth:S.mouth,teeth:1});
+      const mouth=S.laughT>0?((T*14|0)%2?.8:.15):S.mouth;
+      const eyes=EYES.slice(0,S.three>0?3:S.eyes);
+      if(!(S.flick>0&&(T*30|0)%2)){
+        if(S.noodle)drawPet(bx,S.x,21,4,15,{eyes,eye:S.eye*.8,mouth,teeth:S.teeth});
+        else drawPet(bx,S.x,S.y,S.rx,S.ry,{eyes,eye:S.eye,mouth,teeth:S.teeth||S.laughT>0,blink:phase===1&&T%3.2<.12});
+      }
+    }
+    S.minis.forEach(m=>mini(bx,m.x,m.y,m.j));
+    bx.fillStyle=INK;
+    if(S.food){ const x=Math.round(S.food.x)-2, y=Math.round(S.food.y); bx.fillRect(x+1,y,2,1); bx.fillRect(x,y+1,4,3); bx.fillRect(x+2,y-1,1,1); }
+    if(S.ball){ const x=Math.round(S.ball.x), y=Math.round(S.ball.y); bx.fillRect(x-1,y,3,1); bx.fillRect(x,y-1,1,3); }
+    if(S.sweep>=0){ const x=Math.round(S.sweep); bx.fillRect(x,9,1,27); if(R()<.6)bx.fillRect(x-2-(R()*4|0),10+(R()*24|0),1,1); }
+    S.parts.forEach(p=>heart(bx,Math.round(p.x),Math.round(p.y),1));
+  }
+  lx.clearRect(0,0,48,40);
+  if(S.gl>0){ let y=0; while(y<40){ const h=1+(R()*5|0), off=R()<.5?Math.round((R()-.5)*14*Math.min(1,S.gl*3)):0; lx.drawImage(buf,0,y,48,h,off,y,48,h); y+=h; } }
+  else lx.drawImage(buf,0,0);
+  if(S.inv>0){ lx.globalCompositeOperation='difference'; lx.fillStyle='#fff'; lx.fillRect(0,0,48,40); lx.globalCompositeOperation='source-over'; }
+}
+
+function drawBig(t){
+  const W=big.width, H=big.height, p=Math.min(1,t/7), e=p*p*p;
+  gbx.fillStyle='#050604'; gbx.fillRect(0,0,W,H);
+  gbx.fillStyle='#151a12'; for(let i=0;i<140;i++)gbx.fillRect(R()*W|0,R()*H|0,1,1);
+  if(S.ending==='face'){
+    const rx=3+e*W*.62, ry=rx*.85, j=1+e*6;
+    drawPet(gbx,W/2+(R()-.5)*j,H*.5+ry*.12+(R()-.5)*j,rx,ry,{body:'#c9d6ae',ink:'#050604',eyes:EYES.slice(0,5),eye:1.7,mouth:.35+e*.65,teeth:1,glint:1,lx:mx,ly:my});
+  }
+  if(S.ending==='swarm'){
+    const n=Math.min(400,Math.floor(Math.pow(2,t*1.25)));
+    for(let i=0;i<n;i++){ const q=S.sw[i], s=q.s*(1+e*1.5), x=q.x*W+Math.sin(T*3+q.p)*2+(R()-.5)*e*3, y=q.y*H+Math.cos(T*2.5+q.p)*2;
+      blob(gbx,x,y,s+1,s*.85+1,'#050604'); blob(gbx,x,y,s,s*.85,'#c9d6ae');
+      gbx.fillStyle='#050604'; const k=Math.max(1,Math.round(s/3));
+      gbx.fillRect(Math.round(x-s*.4),Math.round(y-s*.25),k,k); gbx.fillRect(Math.round(x+s*.4-k+1),Math.round(y-s*.25),k,k);
+      if(t>5.5)blob(gbx,x,y+s*.35,s*.35,s*.25*(1+Math.sin(T*12+q.p)),'#050604'); }
+  }
+  if(S.ending==='eye'){
+    let open=Math.min(1,t/3); if(t>3.6&&t<3.8||t>6&&t<6.1)open=.08;
+    const ex=W/2, ey=H/2, erx=Math.min(W*.44,H*.8), ery=H*.4*open;
+    if(ery>1){
+      gbx.save(); gbx.beginPath(); gbx.ellipse(ex,ey,erx,ery,0,0,Math.PI*2); gbx.clip();
+      gbx.fillStyle='#dfe4cf'; gbx.fillRect(0,0,W,H);
+      const ix=ex+mx*erx*.38+(R()-.5)*e*3, iy=ey+my*H*.12, ir=H*.27, pr=H*.09+Math.max(0,t-5)/2.5*H*.5;
+      gbx.fillStyle='#007291'; gbx.beginPath(); gbx.arc(ix,iy,ir,0,Math.PI*2); gbx.fill();
+      gbx.fillStyle='#050604'; gbx.beginPath(); gbx.arc(ix,iy,Math.min(pr,W),0,Math.PI*2); gbx.fill();
+      gbx.fillStyle='#fff'; gbx.fillRect(Math.round(ix-ir*.45),Math.round(iy-ir*.5),Math.max(2,ir*.18|0),Math.max(2,ir*.18|0));
+      gbx.restore();
+    }
+  }
+  gx.clearRect(0,0,W,H);
+  const g=.15+e*.55; let y=0;
+  while(y<H){ const h=1+(R()*6|0), off=R()<g*.5?Math.round((R()-.5)*W*.12*g):0; gx.drawImage(gb,0,y,W,h,off,y,W,h); y+=h; }
+}
+
+function drawTitle(){
+  tx.fillStyle=LBG; tx.fillRect(0,0,48,40);
+  heart(tx,3,3,1); heart(tx,40,3,1);
+  drawPet(tx,24,23+Math.sin(T*3)*1.5,9,8,{blink:T%3<.14,mouth:(T%5<.6)?.4:0});
+}
+function drawPeek(){
+  pkx.clearRect(0,0,48,40);
+  drawPet(pkx,24,22,10,9,{eyes:S.peekEyes||EYES.slice(0,3),eye:2.2,blink:T%2.6<.12,mouth:0});
+}
+
+/* ---------- loop ---------- */
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-last)/1000||0); last=now; T+=dt; pt+=dt;
+  if(phase===0)drawTitle();
+  if(phase>=1&&phase<=4){ update(dt); if(!S.frozen)drawLCD(); }
+  if(phase===4&&pt>2)drawBig(pt-2);
+  if(phase===5&&pt>2.2)$('fm').style.opacity=Math.min(.75,(pt-2.2)/2);
+  if(phase===7)drawPeek();
+  if(phase>=1&&phase<=5&&pt>D[phase])go(phase+1);
+  music();
+}
+requestAnimationFrame(loop);
+
+/* ---------- controls ---------- */
+function act(a){
+  audio();
+  if(phase===3&&!S.happy){ scream(.9,.5); shake(.8); return; }
+  if(!(phase===1&&pt>4||phase===2||phase===3))return;
+  blip();
+  if(a==='feed'&&!S.food)S.food={x:phase===1?S.x:24,y:-3};
+  if(a==='play'&&!S.ball){ S.ball={x:Math.min(44,S.x+7),y:4,vy:0,l:2.6}; if(phase===1)S.jump=.6; }
+  if(a==='clean'&&S.sweep<0)S.sweep=0;
+  if(phase===2&&R()<.35&&!S.cd)status(pick(['no.','...','Jaygotchi is not hungry for THAT','try again','wrong button']));
+}
+$('bF').onclick=()=>act('feed'); $('bP').onclick=()=>act('play'); $('bC').onclick=()=>act('clean');
+$('play').onclick=()=>{ audio(); go(1); };
+$('again').onclick=()=>{ audio(); go(1); };
+$('ok').onclick=()=>{ audio();
+  if(dodge<dodgeMax){ dodge++; $('win').style.transform='translate('+Math.round((R()-.5)*50)+'vw,'+Math.round((R()-.5)*44)+'vh) rotate('+Math.round((R()-.5)*20)+'deg)'; errBeep(); return; }
+  go(7); };
+const STAR="<svg viewBox='0 0 24 24'><polygon points='12,2 15,9 22,9.5 16.5,14 18.5,21.5 12,17.5 5.5,21.5 7.5,14 2,9.5 9,9' fill='#fff' stroke='#3a2350' stroke-width='1.8' stroke-linejoin='round'/></svg>";
+$('stars').innerHTML=[1,2,3,4,5].map(i=>'<button aria-label="'+i+' stars" data-n="'+i+'">'+STAR+'</button>').join('');
+$('stars').onclick=e=>{ const b=e.target.closest('button'); if(!b)return; audio();
+  const n=+b.dataset.n; document.querySelectorAll('.stars button').forEach((s,i)=>{ s.className=i<n?'lit':''; });
+  b.classList.add('glitch'); squeak(); $('peek').classList.add('up');
+  $('rated').textContent=n===5?'Jaygotchi loves you. Forever.':pick(RATES); };
+
+addEventListener('pointermove',e=>{
+  mx=Math.max(-1,Math.min(1,(e.clientX/innerWidth)*2-1)); my=Math.max(-1,Math.min(1,(e.clientY/innerHeight)*2-1));
+  if(phase!==3||!S||S.happy)return;
+  document.querySelectorAll('.btns button').forEach(b=>{
+    const r=b.getBoundingClientRect(), dx=r.left+r.width/2-e.clientX, dy=r.top+r.height/2-e.clientY, d=Math.hypot(dx,dy)||1;
+    if(d<85){ const s=b._o||(b._o={x:0,y:0}); s.x=Math.max(-140,Math.min(140,s.x+dx/d*45)); s.y=Math.max(-150,Math.min(150,s.y+dy/d*45)); b.style.transform='translate('+s.x+'px,'+s.y+'px)'; }
+  });
+});
+function hush(){
+  try{speechSynthesis.cancel()}catch(e){}
+  if(S)endAll();
+  dr=null; if(ac){ try{ac.close()}catch(e){} ac=null; master=null; }
+  clearTimeout(shT); go(0);
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ hush(); return; }
+  if((e.key==='w'||e.key==='W')&&S&&(phase===2||phase===3)){ audio(); startEvent(true); return; }
+  const n=+e.key; if(n>=1&&n<=7){ audio(); if(!S)fresh(); go(n); }
+});
+}
+</script>
+</body>
+</html>

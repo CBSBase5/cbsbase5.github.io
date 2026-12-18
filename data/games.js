@@ -54,6 +54,12 @@ window.B5GAMES = {
 
   games: [
     {
+      id:"jaygotchi", title:"Jaygotchi", href:"/games/jaygotchi/",
+      blurb:"Jay made you a pocket pet. Hatch it, feed it, play with it and keep it happy. It might be a little bit rough round the edges.",
+      meta:"One tiny pet &middot; three buttons &middot; turn the sound up",
+      tags:["fun"], added:"2026-12-18", art:"/games/art/jaygotchi/box.webp", fill:"plum", motif:"heart", year:"Hatched today"
+    },
+    {
       id:"boxman", title:"Box-man: Unboxed!", href:"/games/boxman/",
       blurb:"LW's film, now a game. Pick a hero, fight your way through the City, the Mansion and Dream Land, and deliver justice to Box-man in his lair. Then see what is inside the sealed box.",
       meta:"Four levels &middot; nine heroes &middot; Box-man mode &middot; leaderboard &middot; saves on this computer",

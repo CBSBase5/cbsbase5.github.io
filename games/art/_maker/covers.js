@@ -7,6 +7,18 @@ function ext(col, n, dark){
 function T(txt, style){ return '<span style="display:inline-block;'+style+'">'+txt+'</span>'; }
 
 var COVERS = {
+  "jaygotchi": {
+    vars:{base:"#b8306f",base2:"#5c1440",accent:"#ffe14d",sub:"#c9f0ff",ribbon:"#ffe14d",ribbonInk:"#3a2350",s1:"#ff3fa4",s2:"#2aa8ff",s3:"#ffe14d"},
+    chip:"PET",
+    title:T("JAYGOTCHI","font:900 104px/0.95 Archivo;color:#fffdf8;-webkit-text-stroke:5px #3a2350;paint-order:stroke fill;"+ext("#ff3fa4",8,"#000")),
+    sub:"YOUR VERY OWN PET",
+    ribbon:"FEED &middot; PLAY &middot; CUDDLE",
+    burst:["1","BEST FRIEND!"],
+    tag:"A GAME BY JAY",
+    small:"Hatch it, feed it, play with it and keep it happy. What could go wrong?",
+    players:"1<br>PLAYER",
+    spine:T("JAYGOTCHI","font:900 46px/1 Archivo;color:#fffdf8;"+ext("#ff3fa4",4,"#000"))
+  },
   "coin-op": {
     vars:{base:"#2a1450",base2:"#170a30",accent:"#ff5fc0",sub:"#7dff9c",ribbon:"#f2c94c",ribbonInk:"#2a1450",s1:"#ff5fc0",s2:"#20adca",s3:"#f2c94c"},
     chip:"ARCADE",

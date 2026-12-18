@@ -36,6 +36,7 @@ ICON_MAP = [
     ("/practice/good-goose.html", "/icons/good-goose.svg"),
     ("/practice/goblin-watch.html", "/icons/goblin-watch.svg"),
     ("/practice/coin-op.html", "/icons/coin-op.svg"),
+    ("/games/jaygotchi/", "/icons/jaygotchi.svg"),
     ("/games/fifty-fifty/", "/icons/fifty-fifty.svg"),
     ("/practice/the-hush.html", "/icons/the-hush.svg"),
     ("/practice/sankofa.html", "/icons/sankofa.svg"),
